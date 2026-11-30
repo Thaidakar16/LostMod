@@ -1088,7 +1088,7 @@ Boot_ClearWram:
         .loop4: STA.W $3800,Y
                 INY
                 INY
-                CPY.W #$0054
+                CPY.W #$0050
                 BCC .loop4
 
                 PLB
@@ -6377,6 +6377,16 @@ SwapP1P2vars:
                 LDX.W P2Bg2rowDmaDest0
                 STX.W P1Bg2rowDmaDest0
                 STA.W P2Bg2rowDmaDest0
+
+                LDA.W tilemapBaseLeft
+                LDX.W tilemapBaseRight
+                STX.W tilemapBaseLeft
+                STA.W tilemapBaseRight
+
+                LDA.W tilemapBaseBg2Left
+                LDX.W tilemapBaseBg2Right
+                STX.W tilemapBaseBg2Left
+                STA.W tilemapBaseBg2Right
 
                 LDA.W modFlags
                 EOR.W #$0002

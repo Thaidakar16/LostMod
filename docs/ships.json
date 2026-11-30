@@ -151,5 +151,12 @@
         "caption": "6px screen divider/6px hud divider"
       }
     ]
+  },
+  {
+    "id": "week6-2",
+    "week": "Week 6",
+    "version": 2,
+    "notes": "Broken",
+    "details": "details/week6-2.txt"
   }
 ]

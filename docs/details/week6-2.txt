@@ -1,0 +1,2 @@
+I made a realization this week! My work for the past mont is pointless! So, I started to fix it. However, I made that discovery too late in the week, so, I'm only halfway through the refactor. As such, I will not put an image or video here as even I don't know what it looks like. It probably looks like garbage, if it even runs.
+If you want to know more about the realization and the big change, see /reference/thoughts/i_did_a_stupid.md in the repository. 

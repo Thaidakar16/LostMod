@@ -204,7 +204,7 @@ A2AL7                   = $4378    ; ch7 HDMA table addr low (running)
 A2AH7                   = $4379    ; ch7 HDMA table addr high (running)
 NTRL7                   = $437A    ; ch7 HDMA line counter
 
-; WRAM variables    
+; WRAM variables
 zp_00                   = $0000  ; refs=44 (r27/w17) [LDA:27,STA:17], 18 site(s); indexed (,X/,Y) -> array/table
 zp_02                   = $0002  ; refs=9 (r6/w3) [LDA:4,STX:2,LDX:2,STA:1], 6 site(s); indexed (,X/,Y) -> array/table
 zp_03                   = $0003  ; refs=9 (r9/w0) [LDA:9], 7 site(s); indexed (,X/,Y) -> array/table
@@ -267,7 +267,7 @@ zp_5A                   = $005A  ; refs=3 (r1/w2) [STY:1,LDA:1,STA:1], 2 site(s)
 Bg2tileVisualPtr        = $005C  ; refs=12 (r9/w3) [LDA:9,STA:2,STX:1], 4 site(s); indexed (,X/,Y) -> array/table
 zp_5E                   = $005E  ; refs=3 (r1/w2) [STY:1,LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
 
-;dunno why these have 2 names, im too scared to overwrite the name on either. 
+;dunno why these have 2 names, im too scared to overwrite the name on either.
 zp_60                   = $0060  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 zp_62                   = $0062  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 zp_64                   = $0064  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
@@ -653,8 +653,8 @@ palCycleExtraListPtr    = $1987  ; refs=3 (r2/w1) [LDA:2,STA:1], 3 site(s); inde
 tileAttrOr              = $1997  ; refs=12 (r10/w2) [ORA:8,LDA:2,STZ:1,STX:1], 3 site(s)
 tileAttrOrBg2           = $1999  ; refs=12 (r10/w2) [ORA:8,LDA:2,STZ:1,STX:1], 3 site(s)
 ram_199B                = $199B  ; refs=2 (r0/w2) [STZ:1,STX:1], 1 site(s)
-tilemapBaseHi           = $199D  ; refs=5 (r4/w1) [LDY:3,STA:1,LDX:1], 4 site(s)
-tilemapBaseBg2Hi        = $199F  ; refs=4 (r3/w1) [LDY:2,STA:1,LDX:1], 3 site(s)
+tilemapBaseRight        = $199D  ; refs=5 (r4/w1) [LDY:3,STA:1,LDX:1], 4 site(s)
+tilemapBaseBg2Right     = $199F  ; refs=4 (r3/w1) [LDY:2,STA:1,LDX:1], 3 site(s)
 ram_19A1                = $19A1  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 camMaxX                 = $19A3  ; refs=5 (r4/w1) [CMP:2,LDA:2,STA:1], 3 site(s)
 camMaxY                 = $19A5  ; refs=5 (r4/w1) [CMP:2,LDA:2,STA:1], 3 site(s)
@@ -697,9 +697,9 @@ vramDmaVmaddC           = $19E6  ; refs=4 (r4/w0) [LDA:3,LDX:1], 3 site(s)
 bg12nbaShadow           = $19E7  ; shadow of BG12NBA (BG1/2 char base) for the current scene
 vramDmaVmaddAB          = $19E8  ; refs=4 (r4/w0) [LDA:3,ADC:1], 4 site(s)
 ram_19E9                = $19E9  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
-tilemapBaseLo           = $19EA  ; refs=6 (r6/w0) [LDY:3,LDX:2,LDA:1], 5 site(s)
+tilemapBaseLeft         = $19EA  ; refs=6 (r6/w0) [LDY:3,LDX:2,LDA:1], 5 site(s)
 ram_19EB                = $19EB  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
-tilemapBaseBg2Lo        = $19EC  ; refs=4 (r4/w0) [LDY:2,LDA:1,LDX:1], 3 site(s)
+tilemapBaseBg2Left      = $19EC  ; refs=4 (r4/w0) [LDY:2,LDA:1,LDX:1], 3 site(s)
 ram_19ED                = $19ED  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 tilemapVramAddr         = $19EE  ; VRAM word address used as base for tilemap clears/uploads
 bg1scShadow             = $19EF  ; shadow of BG1SC (BG1 tilemap base/size) for the current scene
@@ -842,39 +842,57 @@ tempVertHigh        = $0562
 tempVertLo          = $0564
 
 ;Renames of existing variables:
-; colDmaVramDest0         = $16CD   ;reused
-; colDmaLen0              = $16CF   ;reused
-; colDmaVramDest1         = $16D1
-; colDmaLen1              = $16D3
-; rowDmaVramDest0         = $16D5   ;reused
-; rowDmaLen0              = $16D7   ;reused
-; rowDmaVramDest1         = $16D9   ;reused
-; rowDmaLen1              = $16DB   ;reused
-; rowDmaVramDest2         = $16DD
-; rowDmaLen2              = $16DF
-; Bg2colDmaVramDest0      = $16E1   ;reused
-; Bg2colDmaLen0           = $16E3   ;reused
-; Bg2colDmaVramDest1      = $16E5
-; Bg2colDmaLen1           = $16E7
-; Bg2rowDmaVramDest0      = $16E9   ;reused
-; Bg2rowDmaLen0           = $16EB   ;reused
-; Bg2rowDmaVramDest1      = $16ED   ;reused
-; Bg2rowDmaLen1           = $16EF   ;reused
-; Bg2rowDmaVramDest2      = $16F1
-; Bg2rowDmaLen2           = $16F3
+; colDmaVramDest0         = $16CD   ;reused by P1
+; colDmaLen0              = $16CF   ;reused by P1
+; colDmaVramDest1         = $16D1   ;reused by P1
+; colDmaLen1              = $16D3   ;reused by P1
+; rowDmaVramDest0         = $16D5   ;reused by P1
+
+; rowDmaLen0              = $16D7   ;reused by P2
+; rowDmaVramDest1         = $16D9   ;reused by P2
+; rowDmaLen1              = $16DB   ;reused by P2
+; rowDmaVramDest2         = $16DD   ;reused by P2
+; rowDmaLen2              = $16DF   ;reused by P2
+
+; Bg2colDmaVramDest0      = $16E1   ;reused by P1
+; Bg2colDmaLen0           = $16E3   ;reused by P1
+; Bg2colDmaVramDest1      = $16E5   ;reused by P1
+; Bg2colDmaLen1           = $16E7   ;reused by P1
+; Bg2rowDmaVramDest0      = $16E9   ;reused by P1
+
+; Bg2rowDmaLen0           = $16EB   ;reused by P2
+; Bg2rowDmaVramDest1      = $16ED   ;reused by P2
+; Bg2rowDmaLen1           = $16EF   ;reused by P2
+; Bg2rowDmaVramDest2      = $16F1   ;reused by P2
+; Bg2rowDmaLen2           = $16F3   ;reused by P2
 
 P1colDmaDest0       = $16CD
-P2colDmaDest0       = $16CF ;using the old length vars bc my lengths are static
+P1colDmaLen0        = $16CF
+P1colDmaDest1       = $16D1
+P1colDmaLen1        = $16D3
+
 P1rowDmaDest0       = $16D5
-P2rowDmaDest0       = $16D7
-P1rowDmaDest1       = $16D9
-P2rowDmaDest1       = $16DB
+
+P2colDmaDest0       = $16D7
+P2colDmaLen0        = $16D9
+P2colDmaDest1       = $16DB
+P2colDmaLen1        = $16DD
+
+P2rowDmaDest0       = $16DF
+
 P1Bg2colDmaDest0    = $16E1
-P2Bg2colDmaDest0    = $16E3
+P1Bg2colDmaLen0     = $16E3
+P1Bg2colDmaDest1    = $16E5
+P1Bg2colDmaLen1     = $16E7
+
 P1Bg2rowDmaDest0    = $16E9
-P2Bg2rowDmaDest0    = $16EB
-P1Bg2rowDmaDest1    = $16ED
-P2Bg2rowDmaDest1    = $16EF
+
+P2Bg2colDmaDest0    = $16EB
+P2Bg2colDmaLen0     = $16ED
+P2Bg2colDmaDest1    = $16EF
+P2Bg2colDmaLen1     = $16F1
+
+P2Bg2rowDmaDest0    = $16F3
 
 
 ;Secondary copy vals
@@ -884,9 +902,6 @@ player2CamX             = $7E3824
 player2LastCamX         = $7E3826
 refillP2ColTileX        = $7E3828
 refillP2RowTileY        = $7E382A
-snapCam2YOffset         = $7E382C
-refillP2SnapRowTileY    = $7E382E
-p2rowLenFlags           = $7E3830
 p2tilemapUploadMask     = $7E3832
 p2ram_0356              = $7E3834
 p2ram_0358              = $7E3836
@@ -901,154 +916,97 @@ parallax2CamX           = $7E3844
 parallax2LastCamX       = $7E3846
 refillBg2P2ColTileX     = $7E3848
 refillBg2P2RowTileY     = $7E384A
-bg2SnapCam2YOffset      = $7E384C
-refillP2SnapBg2RowTileY = $7E384E
 
-snapCam2YTileOffset     = $7E3850
-bg2SnapCam2YTileOffset  = $7E3852
 
-rowLenFlags             = $7E3810
-
-snapCamYOffset          = $7E3812
-snapCamYTileOffset      = $7E3814
-bg2SnapCamYOffset       = $7E3816
-bg2SnapCamYTileOffset   = $7E3818
-
-; i have no idea if these are safe values to use
-refillSnapRowTileY      = $0566
-refillSnapBg2RowTileY   = $0568
-
-;i could probably use 0x38E0 to 0x39FF for the columns. 
+;i could probably use 0x38E0 to 0x39FF for the columns.
 ;but, we could also use the original queuing space! either work and ill make it easy to switch
-;but, using the original opens up 0x38E0 to 0x39FF if needed. 
+;but, using the original opens up 0x38E0 to 0x39FF if needed.
 
 ;the original queuing space is 0x16F5 to 0x1935 which is 0x240. I only need 0x120
 ; If I wanted to, I could potentially load the entire column instead of just 9 metatiles of it.
-; that would cost 0x80 per column, or 0x200. I think it is work the extra effort! 
+; that would cost 0x80 per column, or 0x200. I think it is work the extra effort!
 ;It makes the logic on the upload side faster and much easier. We would only need one destword.
 
 ;for the sake of legibility, and because I can, i wont start at 16F5. i will use 0x1700 to 0x1900, which is still in the range
 ;(again, ill make this easy to change on a dime)
 
-;columns:
-;P1col = 1700, 1702, 1740, 1742
-;P2col = 1780, 1782, 17C0, 17C2
-
-;P1Bg2col = 1800, 1802, 1840, 1842
-;P2Bg2col = 1880, 1882, 18C0, 18C2
-
-
 ;rows:
-;P1row0 = 3A00, 3A02, 3A40, 3A42
-;P1row1 = 3A80, 3A82, 3AC0, 3AC2
-;P1row2 = 3B00, 3B02, 3B40, 3B42
+;P1row = 1700, 1702, 1740, 1742
+;P2row = 1780, 1782, 17C0, 17C2
 
-;P2row0 = 3B80, 3B82, 3BC0, 3BC2
-;P2row1 = 3C00, 3C02, 3C40, 3C42
-;P2row2 = 3C80, 3C82, 3CC0, 3CC2
+;P1Bg2row = 1800, 1802, 1840, 1842
+;P2Bg2row = 1880, 1882, 18C0, 18C2
 
-;P1Bg2row0 = 3D00, 3D02, 3D40, 3D42
-;P1Bg2row1 = 3D80, 3D82, 3DC0, 3DC2
-;P1Bg2row2 = 3E00, 3E02, 3E40, 3E42
 
-;P2Bg2row0 = 3E80, 3E82, 3EC0, 3EC2
-;P2Bg2row1 = 3F00, 3F02, 3F40, 3F42
-;P2Bg2row2 = 3F80, 3F82, 3FC0, 3FC2 (ends on 3FFF, right before $4000)
+;columns:
+;P1col = 3E30, 3E32, 3E64, 3E66
+;P2col = 3EB0, 3EB2, 3EE4, 3EE6
+
+;P1Bg2col = 3F18, 3F1A, 3F4C, 3F4E
+;P2Bg2col = 3F98, 3F9A, 3FCC, 3FCE (ends on 3FFF, right before $4000)
 
 ;smt=StagedMetaTile
-!P1colSmtLU = $1700
+
+;========================================
+;               COLUMNS
+;  13 metatiles tall = 26 tiles = $34 bytes per strip
+;  Total per column = $68 bytes (ends at $3FFF)
+;========================================
+
+;P1 col ($3E30 - $3E97)
+!P1colSmtLU = $3E30
 !P1colSmtLD = !P1colSmtLU+$2
-!P1colSmtRU = !P1colSmtLU+$40
-!P1colSmtRD = !P1colSmtLU+$42
+!P1colSmtRU = !P1colSmtLU+$34
+!P1colSmtRD = !P1colSmtLU+$36
 
-!P2colSmtLU  = !P1colSmtLU+$80
-!P2colSmtLD  = !P2colSmtLU+$2
-!P2colSmtRU  = !P2colSmtLU+$40
-!P2colSmtRD  = !P2colSmtLU+$42
+;P2 col ($3EB0 - $3F17)
+!P2colSmtLU = !P1colSmtLU+$80
+!P2colSmtLD = !P2colSmtLU+$2
+!P2colSmtRU = !P2colSmtLU+$34
+!P2colSmtRD = !P2colSmtLU+$36
 
-!P1Bg2colSmtLU  = !P2colSmtLU+$80
-!P1Bg2colSmtLD  = !P1Bg2colSmtLU+$2
-!P1Bg2colSmtRU  = !P1Bg2colSmtLU+$40
-!P1Bg2colSmtRD  = !P1Bg2colSmtLU+$42
+;P1 BG2 col ($3F18 - $3F7F)
+!P1Bg2colSmtLU = $3F18
+!P1Bg2colSmtLD = !P1Bg2colSmtLU+$2
+!P1Bg2colSmtRU = !P1Bg2colSmtLU+$34
+!P1Bg2colSmtRD = !P1Bg2colSmtLU+$36
 
-!P2Bg2colSmtLU  = !P1Bg2colSmtLU+$80
-!P2Bg2colSmtLD  = !P2Bg2colSmtLU+$2
-!P2Bg2colSmtRU  = !P2Bg2colSmtLU+$40
-!P2Bg2colSmtRD  = !P2Bg2colSmtLU+$42
-
-
-;===============================
-;            ROWS
-;===============================
-
-;P1 rows
-!P1row0smtLU = $7E3A00
-!P1row0smtRU = !P1row0smtLU+$2
-!P1row0smtLD = !P1row0smtLU+$40
-!P1row0smtRD = !P1row0smtLU+$42
-
-!P1row1smtLU = !P1row0smtLU+$80
-!P1row1smtRU = !P1row1smtLU+$2
-!P1row1smtLD = !P1row1smtLU+$40
-!P1row1smtRD = !P1row1smtLU+$42
-
-!P1row2smtLU  = !P1row1smtLU+$80
-!P1row2smtRU  = !P1row2smtLU+$2
-!P1row2smtLD  = !P1row2smtLU+$40
-!P1row2smtRD  = !P1row2smtLU+$42
+;P2 BG2 col ($3F98 - $3FFF
+!P2Bg2colSmtLU = !P1Bg2colSmtLU+$80
+!P2Bg2colSmtLD = !P2Bg2colSmtLU+$2
+!P2Bg2colSmtRU = !P2Bg2colSmtLU+$34
+!P2Bg2colSmtRD = !P2Bg2colSmtLU+$36
 
 
-;P2 rows
-!P2row0smtLU  = !P1row2smtLU+$80
-!P2row0smtRU  = !P2row0smtLU+$2
-!P2row0smtLD  = !P2row0smtLU+$40
-!P2row0smtRD  = !P2row0smtLU+$42
+;========================================
+;                ROWS
+;  16 metatiles wide = 32 tiles = $40 bytes per strip
+;  Total per row = $80 bytes
+;========================================
 
-!P2row1smtLU  = !P2row0smtLU+$80
-!P2row1smtRU  = !P2row1smtLU+$2
-!P2row1smtLD  = !P2row1smtLU+$40
-!P2row1smtRD  = !P2row1smtLU+$42
+;P1 row ($1700 - $177F)
+!P1rowSmtLU = $1700
+!P1rowSmtRU = !P1rowSmtLU+$2
+!P1rowSmtLD = !P1rowSmtLU+$40
+!P1rowSmtRD = !P1rowSmtLU+$42
 
-!P2row2smtLU  = !P2row1smtLU+$80
-!P2row2smtRU  = !P2row2smtLU+$2
-!P2row2smtLD  = !P2row2smtLU+$40
-!P2row2smtRD  = !P2row2smtLU+$42
+;P2 row ($1780 - $17FF)
+!P2rowSmtLU = !P1rowSmtLU+$80
+!P2rowSmtRU = !P2rowSmtLU+$2
+!P2rowSmtLD = !P2rowSmtLU+$40
+!P2rowSmtRD = !P2rowSmtLU+$42
 
+;P1 BG2 row ($1800 - $187F)
+!P1Bg2rowSmtLU = !P2rowSmtLU+$80
+!P1Bg2rowSmtRU = !P1Bg2rowSmtLU+$2
+!P1Bg2rowSmtLD = !P1Bg2rowSmtLU+$40
+!P1Bg2rowSmtRD = !P1Bg2rowSmtLU+$42
 
-;P1 BG2 rows
-!P1Bg2row0smtLU  = !P2row2smtLU+$80
-!P1Bg2row0smtRU  = !P1Bg2row0smtLU+$2
-!P1Bg2row0smtLD  = !P1Bg2row0smtLU+$40
-!P1Bg2row0smtRD  = !P1Bg2row0smtLU+$42
-
-!P1Bg2row1smtLU  = !P1Bg2row0smtLU+$80
-!P1Bg2row1smtRU  = !P1Bg2row1smtLU+$2
-!P1Bg2row1smtLD  = !P1Bg2row1smtLU+$40
-!P1Bg2row1smtRD  = !P1Bg2row1smtLU+$42
-
-!P1Bg2row2smtLU  = !P1Bg2row1smtLU+$80
-!P1Bg2row2smtRU  = !P1Bg2row2smtLU+$2
-!P1Bg2row2smtLD  = !P1Bg2row2smtLU+$40
-!P1Bg2row2smtRD  = !P1Bg2row2smtLU+$42
-
-
-;P2 BG2 rows
-!P2Bg2row0smtLU  = !P1Bg2row2smtLU+$80
-!P2Bg2row0smtRU  = !P2Bg2row0smtLU+$2
-!P2Bg2row0smtLD  = !P2Bg2row0smtLU+$40
-!P2Bg2row0smtRD  = !P2Bg2row0smtLU+$42
-
-!P2Bg2row1smtLU  = !P2Bg2row0smtLU+$80
-!P2Bg2row1smtRU  = !P2Bg2row1smtLU+$2
-!P2Bg2row1smtLD  = !P2Bg2row1smtLU+$40
-!P2Bg2row1smtRD  = !P2Bg2row1smtLU+$42
-
-!P2Bg2row2smtLU  = !P2Bg2row1smtLU+$80
-!P2Bg2row2smtRU  = !P2Bg2row2smtLU+$2
-!P2Bg2row2smtLD  = !P2Bg2row2smtLU+$40
-!P2Bg2row2smtRD  = !P2Bg2row2smtLU+$42
-
-
+;P2 BG2 row ($1880 - $18FF)
+!P2Bg2rowSmtLU = !P1Bg2rowSmtLU+$80
+!P2Bg2rowSmtRU = !P2Bg2rowSmtLU+$2
+!P2Bg2rowSmtLD = !P2Bg2rowSmtLU+$40
+!P2Bg2rowSmtRD = !P2Bg2rowSmtLU+$42
 
                        ORG $808000
 
@@ -1116,7 +1074,7 @@ Boot_ClearWram:
                 INY                                             ;80804D|
                 CPY.W #$0000                                    ;80804E|
                 BCC .loop3
-                
+
 
                 PHB
                 SEP #$30
@@ -1126,12 +1084,12 @@ Boot_ClearWram:
                 REP #$30
 
                 LDA.W #$0000
-                LDY.W #$0010      
-        .loop4: STA.W $3800,Y     
-                INY               
-                INY               
-                CPY.W #$0054      
-                BCC .loop4        
+                LDY.W #$0010
+        .loop4: STA.W $3800,Y
+                INY
+                INY
+                CPY.W #$0054
+                BCC .loop4
 
                 PLB
                 JSL.L InitGameState                             ;808053|81809E
@@ -1154,7 +1112,7 @@ MainLoop:
                 JSR.W GiveUpDialog_TriggerGate                  ;808070|8083B6      ;Not relevant to this step of the mod
                 JSR.W ProcessPendingRequests                    ;808073|80814E      ;Will need to initialize P2 here...
                 LDA.W gameModeFlags                             ;808076|8019E3
-                BIT.W #$0008                                    ;808079|      
+                BIT.W #$0008                                    ;808079|
                 BEQ .Gameplay                                   ;80807E|80811B
                 JMP.W .TimeDoor                                 ;80807E|80811B
 
@@ -1185,10 +1143,10 @@ MainLoop:
                 JSR.W BuildSpriteOam                            ;8080A9|80E0B7      ;Might be relevant
                 JSR.W SetupVramGpDmaCh5_GfxSet                  ;8080AC|80E860      ;Not relevant to this step of the mod
                 JSR.W SnapshotCameras                           ;8080AF|80BFBB      ;Needs different outputs for the NMI/Fblank
-                
+
                 LDA.W #$0002                                    ;8080B2|
                 JSR.W WaitVBlankCmd                             ;8080B5|808145
-                
+
                 JSL.L UpdateAllAutoVikingSwaps                  ;8080B8|81822C      ;Not relevant to this step of the mod, but make sure we have reset to normal
                 JSR.W CollectObjectTouchQueries                 ;8080BC|80A449      ;Can reach camera, might be relevant
                 JSR.W CameraFollowStep2                         ;8080BF|8085C2      ;THE BIG PLAYER! rerun w/ swapped vals
@@ -1198,16 +1156,16 @@ MainLoop:
                 JSR.W SwapP1P2vars
                 JSR.W CameraFollowStep2
                 JSR.W SwapP1P2vars
-                
+
              +: JSR.W UpdateOAMPosition_Step2                   ;8080C2|80E032      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080C5|80E0B7      ;Might be relevant
                 JSR.W SetupVramGpDmaCh5_Frame                   ;8080C8|80E885      ;Not relevant to this step of the mod
                 JSL.L UpdateScreenShake                         ;8080CB|81815B      ;Adjust NMI/Fblank to update this for both players
                 JSR.W SnapshotCameras                           ;8080CF|80BFBB      ;Needs different outputs for the NMI/Fblank
-                
+
                 LDA.W #$0004                                    ;8080D2|
                 STA.W vblankCmd                                 ;8080D5|800333
-                
+
                 JSR.W CameraFollowStep3                         ;8080D8|8085FC      ;Same as before
                 LDA.W modFlags
                 BIT.W #$0001
@@ -1403,6 +1361,7 @@ sub_8081FD:
                 LDA.W #$000C                                    ;808213|
                 JMP.W WaitVBlankCmd                             ;808216|808145
 
+                LDA.W #$000C                                    ;808213|
 
 ; --------------------------------------------------------
 ;  UpdatePaletteCycling   [20 ins, returns RTS]
@@ -1894,7 +1853,7 @@ CameraFollowActiveViking:
                 STZ.W camFollowDistUp                           ;808521|8003FC
                 STZ.W camFollowDistDown                         ;808524|8003FA
                 JSR.W UpdateBg2AutoScroll                       ;808527|808636
-                
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BNE .mod_thresholds
@@ -1906,7 +1865,7 @@ CameraFollowActiveViking:
                 STA.W tempVertLo
                 BRA .proceed
 
-        .mod_thresholds: 
+        .mod_thresholds:
         ;UNDECIDED!!! to match the centering of the original game, 40-50 should be used (maybe 40-48, but idk)
         ;However, this leaves cases where the bottom of the level is not visible. I think ill leave it for now, but might adjust later.
         ;(also can be fixed with look up/down feature later)
@@ -1941,9 +1900,9 @@ CameraFollowActiveViking:
                 SBC.B playerCamX                                ;808557|000044   ;subtract current cam
                 SBC.W #$0080                                    ;808559|         ;result = target cam - current cam = difference
                 BMI .skip2                                      ;80855C|808573   ;if the result is negative, current cam is greater than target
-                BEQ .skip2                                      ;80855E|808573   
-                CMP.W #$0010                                    ;808560|         ;if pos, then cam is less than difference. 
-                BCC +                                           ;808563|808568   
+                BEQ .skip2                                      ;80855E|808573
+                CMP.W #$0010                                    ;808560|         ;if pos, then cam is less than difference.
+                BCC +                                           ;808563|808568
                 LDA.W #$0010                                    ;808565|         ;if the distance is greater than 0x10, cap for cam speed
 
              +: STA.W camFollowDistRight                        ;808568|8003F8
@@ -2219,7 +2178,7 @@ CheckVikingOnScreen:
                 LDY.W p1vikingIdx,X                             ;8086F6|8003D8
                 CPY.W #$0006                                    ;8086F9|
                 BCS .skip2                                      ;8086FC|80873A ;exit if player does not have a valid active viking
-                
+
                 LDA.W modFlags                                ;INSERT| If mod is active, do not check for if players's vikings are offscreen
                 BIT.W #$0001
                 BNE .skip
@@ -5892,8 +5851,8 @@ modFlagSet:
 
                 STZ.W modFlags
 
-                LDA.W numPlayers  
-                CMP.W #$0001 
+                LDA.W numPlayers
+                CMP.W #$0001
                 BEQ .exit       ;do not enable in single player mode
 
                 LDA.W levelIndex
@@ -5963,7 +5922,7 @@ sub_809B89:
 ;    callers: ScreenReinitHdmaOff
 ;    writes HW: BG12NBA, BG1SC, BG2SC, BG34NBA, BG3HOFS, BG3SC, BG3VOFS, CGADSUB, CGWSEL, OBSEL
 ;    writes:    tmp32, ram_033C, backdropColorR, backdropColorG, backdropColorB, backdropColorR2 ...
-;    reads:     tmp32, objSizeMode, ram_19E5, bg12nbaShadow, ram_19E9, tilemapBaseLo ...
+;    reads:     tmp32, objSizeMode, ram_19E5, bg12nbaShadow, ram_19E9, tilemapBaseLeft ...
 ; --------------------------------------------------------
 oam_809BC3:
                 SEP #$20                                        ;809BC3|
@@ -6022,14 +5981,14 @@ oam_809BC3:
                 LSR A                                           ;809C08|
                 STA.W BG34NBA                                   ;809C09|80210C
                 REP #$20                                        ;809C0C|
-                LDA.W tilemapBaseLo                             ;809C0E|8019EA
+                LDA.W tilemapBaseLeft                           ;809C0E|8019EA
                 CLC                                             ;809C11|
                 ADC.W #$0400                                    ;809C12|
-                STA.W tilemapBaseHi                             ;809C15|80199D
-                LDA.W tilemapBaseBg2Lo                          ;809C18|8019EC
+                STA.W tilemapBaseRight                          ;809C15|80199D
+                LDA.W tilemapBaseBg2Left                        ;809C18|8019EC
                 CLC                                             ;809C1B|
                 ADC.W #$0400                                    ;809C1C|
-                STA.W tilemapBaseBg2Hi                          ;809C1F|80199F
+                STA.W tilemapBaseBg2Right                       ;809C1F|80199F
                 LDA.W tilemapVramAddr                           ;809C22|8019EE
                 CLC                                             ;809C25|
                 ADC.W #$0400                                    ;809C26|
@@ -6058,7 +6017,7 @@ oam_809BC3:
 ;  sub_809C5C   [32 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    levelTileMapPtr, zp_52, tileVisualPtr, zp_56
-;    reads:     gameModeFlags, ram_19E4, tilemapBaseLo, ram_19F5, ram_19F7, ram_19F9
+;    reads:     gameModeFlags, ram_19E4, tilemapBaseLeft, ram_19F5, ram_19F7, ram_19F9
 ;    calls:     sub_80BCCD, DecompressGfxEntry
 ; --------------------------------------------------------
 sub_809C5C:
@@ -6093,7 +6052,7 @@ sub_809C5C:
 
 
          .skip: PHX                                             ;809C8F|
-                LDX.W tilemapBaseLo                             ;809C90|8019EA
+                LDX.W tilemapBaseLeft                           ;809C90|8019EA
                 LDA.W ram_19F5                                  ;809C93|8019F5
                 JSR.W DecompressGfxEntry                        ;809C96|80BD06
                 PLX                                             ;809C99|
@@ -6223,7 +6182,7 @@ ExpandLevelTilemap:
 
                 LDX.B expandNewEnd                              ;INSERT|
 
-                
+
                 PLD                                             ;INSERT|
                 RTS                                             ;INSERT|
 
@@ -6240,19 +6199,19 @@ ShiftObjPlacementBoxes:
                 STA.W ram_19CF
 
                 LDY.W #$0000                                    ;INSERT| ;set index to zero and we will count up by 000E bc the layout is weird idk
-         .loop: 
+         .loop:
                 LDA.W placeX,Y                                 ;load X pos
                 CMP #$FFFF                                     ;check for exit flag
                 BEQ .exit                                      ;if exit flag, exit
-                CLC 
-                ADC #$0020                                     ;add 32 to X pos ;no, im not going to safeguard it... i dont think any levels are long enough for it to be a problem                                           
+                CLC
+                ADC #$0020                                     ;add 32 to X pos ;no, im not going to safeguard it... i dont think any levels are long enough for it to be a problem
                 STA.W placeX,Y                                 ;store new X pos
-                TYA                                            
-                CLC                                            
-                ADC.W #$000E                                   
-                TAY                                            
+                TYA
+                CLC
+                ADC.W #$000E
+                TAY
                 BRA .loop                                      ;loop back to the top
-         
+
          .exit: PLY
                 PLX
                 PLA
@@ -6298,31 +6257,6 @@ SwapP1P2vars:
                 LDX.W refillP2RowTileY
                 STX.W refillRowTileY
                 STA.W refillP2RowTileY
-
-                LDA.W snapCamYOffset
-                LDX.W snapCam2YOffset
-                STX.W snapCamYOffset
-                STA.W snapCam2YOffset
-
-                LDA.W snapCamYTileOffset
-                LDX.W snapCam2YTileOffset
-                STX.W snapCamYTileOffset
-                STA.W snapCam2YTileOffset
-
-                LDA.W bg2SnapCamYTileOffset
-                LDX.W bg2SnapCam2YTileOffset
-                STX.W bg2SnapCamYTileOffset
-                STA.W bg2SnapCam2YTileOffset
-
-                LDA.W refillSnapRowTileY
-                LDX.W refillP2SnapRowTileY
-                STX.W refillSnapRowTileY
-                STA.W refillP2SnapRowTileY
-
-                LDA.W rowLenFlags
-                LDX.W p2rowLenFlags
-                STX.W rowLenFlags
-                STA.W p2rowLenFlags
 
                 LDA.W tilemapUploadMask
                 LDX.W p2tilemapUploadMask
@@ -6393,94 +6327,58 @@ SwapP1P2vars:
                 STX.W refillBg2RowTileY
                 STA.W refillBg2P2RowTileY
 
-                LDA.W bg2SnapCamYOffset
-                LDX.W bg2SnapCam2YOffset
-                STX.W bg2SnapCamYOffset
-                STA.W bg2SnapCam2YOffset
-
-                LDA.W refillSnapBg2RowTileY
-                LDX.W refillP2SnapBg2RowTileY
-                STX.W refillSnapBg2RowTileY
-                STA.W refillP2SnapBg2RowTileY
-
-                LDA.W modFlags
-                BIT.W #$0002
-                BNE +
 
                 LDA.W P1colDmaDest0
                 LDX.W P2colDmaDest0
                 STX.W P1colDmaDest0
                 STA.W P2colDmaDest0
 
+                LDA.W P1colDmaLen0
+                LDX.W P2colDmaLen0
+                STX.W P1colDmaLen0
+                STA.W P2colDmaLen0
+
+                LDA.W P1colDmaDest1
+                LDX.W P2colDmaDest1
+                STX.W P1colDmaDest1
+                STA.W P2colDmaDest1
+
+                LDA.W P1colDmaLen1
+                LDX.W P2colDmaLen1
+                STX.W P1colDmaLen1
+                STA.W P2colDmaLen1
+
                 LDA.W P1rowDmaDest0
                 LDX.W P2rowDmaDest0
                 STX.W P1rowDmaDest0
                 STA.W P2rowDmaDest0
-
-                LDA.W P1rowDmaDest1
-                LDX.W P2rowDmaDest1
-                STX.W P1rowDmaDest1
-                STA.W P2rowDmaDest1
 
                 LDA.W P1Bg2colDmaDest0
                 LDX.W P2Bg2colDmaDest0
                 STX.W P1Bg2colDmaDest0
                 STA.W P2Bg2colDmaDest0
 
+                LDA.W P1Bg2colDmaLen0
+                LDX.W P2Bg2colDmaLen0
+                STX.W P1Bg2colDmaLen0
+                STA.W P2Bg2colDmaLen0
+
+                LDA.W P1Bg2colDmaDest1
+                LDX.W P2Bg2colDmaDest1
+                STX.W P1Bg2colDmaDest1
+                STA.W P2Bg2colDmaDest1
+
+                LDA.W P1Bg2colDmaLen1
+                LDX.W P2Bg2colDmaLen1
+                STX.W P1Bg2colDmaLen1
+                STA.W P2Bg2colDmaLen1
+
                 LDA.W P1Bg2rowDmaDest0
                 LDX.W P2Bg2rowDmaDest0
                 STX.W P1Bg2rowDmaDest0
                 STA.W P2Bg2rowDmaDest0
 
-                LDA.W P1Bg2rowDmaDest1
-                LDX.W P2Bg2rowDmaDest1
-                STX.W P1Bg2rowDmaDest1
-                STA.W P2Bg2rowDmaDest1
-                BRA ++
-
-             +: LDA.W P1colDmaDest0
-                CLC
-                ADC.W #$0400
-                LDX.W P2colDmaDest0
-                STX.W P1colDmaDest0
-                STA.W P2colDmaDest0
-
-                LDA.W P1rowDmaDest0
-                CLC
-                ADC.W #$0400
-                LDX.W P2rowDmaDest0
-                STX.W P1rowDmaDest0
-                STA.W P2rowDmaDest0
-
-                LDA.W P1rowDmaDest1
-                CLC
-                ADC.W #$0400
-                LDX.W P2rowDmaDest1
-                STX.W P1rowDmaDest1
-                STA.W P2rowDmaDest1
-
-                LDA.W P1Bg2colDmaDest0
-                CLC
-                ADC.W #$0400
-                LDX.W P2Bg2colDmaDest0
-                STX.W P1Bg2colDmaDest0
-                STA.W P2Bg2colDmaDest0
-
-                LDA.W P1Bg2rowDmaDest0
-                CLC
-                ADC.W #$0400
-                LDX.W P2Bg2rowDmaDest0
-                STX.W P1Bg2rowDmaDest0
-                STA.W P2Bg2rowDmaDest0
-
-                LDA.W P1Bg2rowDmaDest1
-                CLC
-                ADC.W #$0400
-                LDX.W P2Bg2rowDmaDest1
-                STX.W P1Bg2rowDmaDest1
-                STA.W P2Bg2rowDmaDest1
-
-            ++: LDA.W modFlags
+                LDA.W modFlags
                 EOR.W #$0002
                 STA.W modFlags
 
@@ -6747,11 +6645,11 @@ ComputeCameraBounds:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
-                
+
                 LDA.W #$0070
                 STA.W tmp32
                 BRA +
-     
+
      .original: LDA.W #$0000
                 STA.W tmp32
 
@@ -6854,7 +6752,7 @@ ComputeCameras:
                 LDA.W camMaxX                                   ;809E89|8019A3
 
              +: STA.B playerCamX                                ;809E8C|000044   ; playerCamX = clamp(followObjX-128, 0, camMaxX)
-                
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BEQ .original
@@ -6885,23 +6783,6 @@ ComputeCameras:
 
              +: STA.B playerCamY                                ;809EAD|000046   ; playerCamY = clamp(followObjY-(224-hudYOffset)/2, 0, camMaxY)
                                                                                  ; playerCamY = clamp(followObjY-56, 0, camMaxY)
-
-                                    ;INSERT
-         .loop: 
-                CMP.W #$0070
-                BCC .done
-                SBC.W #$0070        ; carry is set here from the CMP
-                BRA .loop
-
-         .done: STA.B tmp32
-                LDA.B playerCamY
-                SEC 
-                SBC.B tmp32
-                STA.L snapCamYOffset
-                LSR A : LSR A : LSR A : LSR A
-                STA.L snapCamYTileOffset
-
-
                 LDA.W parallaxScaleX                            ;809EAF|801A06
                 STA.B mulMultiplicand                           ;809EB2|0000AC
                 LDA.B playerCamX                                ;809EB4|000044
@@ -6922,22 +6803,6 @@ ComputeCameras:
                 STA.W bg2CamYFrac                               ;809ED9|8016B3
                 LDA.B zp_B3                                     ;809EDC|0000B3
                 STA.W parallaxCamY                              ;809EDE|8016A7
-
-
-         .loop2:                                                ;INSERT
-                CMP.W #$0070
-                BCC .done2
-                SBC.W #$0070        ; carry is set here from the CMP
-                BRA .loop2
-
-        .done2: STA.B tmp32
-                LDA.W parallaxCamY
-                SEC
-                SBC.W tmp32
-                STA.L bg2SnapCamYOffset
-                LSR A : LSR A : LSR A : LSR A
-                STA.L bg2SnapCamYTileOffset
-
                 RTS                                             ;809EE1|
 
 
@@ -6952,7 +6817,7 @@ ComputeCameras:
 ppucfg_809EE2:
                 LDA.W #$0015                                    ;809EE2|
                 STA.W mainScreenShadow                          ;809EE5|800394
-                
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BEQ .original
@@ -6965,7 +6830,7 @@ ppucfg_809EE2:
      .original: JSR.W FillTilemapFull                           ;809EE8|80C086
              +: LDX.W ram_1A00                                  ;809EEB|801A00
                 BMI .skip                                       ;809EEE|809EFC
-                
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BEQ .original2
@@ -7262,7 +7127,7 @@ RunGameplayFrame_NoBlank:
                 JSR.W SwapP1P2vars
                 JSR.W CameraFollowStep3                  ;80A0B5|808515
                 JSR.W SwapP1P2vars
-  
+
              +: JSR.W FlagOffscreenObjects                      ;80A0F1|80F018
                 JSR.W RefillTilemapsOnScroll                    ;80A0F4|80C080
                 JSR.W UpdateOAMPosition_Step3                   ;80A0F7|80E037
@@ -7600,12 +7465,12 @@ sub_80A2C7:
                 INY                                             ;80A31F|
                 LDA.B [tileVisualPtr],Y                         ;80A320|000054
                 STA.W ram_0477,X                                ;80A322|800477
-                LDY.W tilemapBaseLo                             ;80A325|8019EA
+                LDY.W tilemapBaseLeft                           ;80A325|8019EA
                 LDA.B zp_6C                                     ;80A328|00006C
                 AND.W #$003F                                    ;80A32A|
                 CMP.W #$0020                                    ;80A32D|
                 BCC +                                           ;80A330|80A338
-                LDY.W tilemapBaseHi                             ;80A332|80199D
+                LDY.W tilemapBaseRight                          ;80A332|80199D
                 AND.W #$001F                                    ;80A335|
 
              +: STY.B tmp32                                     ;80A338|000032
@@ -7940,7 +7805,7 @@ RunOneObjectScript:
 ;    stores the hit in objTouchSlots; the normal pass tests that bit, sets objTarget and calls.
 ;--------------------------------------------------------------
 Op_CallIfPlayerTouchType:
-                LDA.W objTableEnd                               ;80A4A2|800380 ;temporarily pretend that the vikings are the only objects 
+                LDA.W objTableEnd                               ;80A4A2|800380 ;temporarily pretend that the vikings are the only objects
                 PHA                                             ;80A4A5|       ;(so other objects dont set off the flag)
                 LDA.W #$0006                                    ;80A4A6|
                 STA.W objTableEnd                               ;80A4A9|800380
@@ -10297,13 +10162,13 @@ Op_RequestGroundSnap:
 
 ; --------------------------------------------------------
 ;  ProcessObjectFloorCollision   [~123 ins, returns RTS]
-;    description: Iterates through all active objects, checks 
-;                 terrain classes beneath their bounding box, 
+;    description: Iterates through all active objects, checks
+;                 terrain classes beneath their bounding box,
 ;                 and handles vertical floor snapping and culling.
 ;    callers: MainLoop
-;    writes:    curObjIdx, objFlags, tmp32, objBoxTop, 
+;    writes:    curObjIdx, objFlags, tmp32, objBoxTop,
 ;               objBoxBottom, objY, objMoveY
-;    reads:     curObjIdx, objActive, objBoxBottom, objFlags, 
+;    reads:     curObjIdx, objActive, objBoxBottom, objFlags,
 ;               objVelY, objX, objTableEnd, objBoxTop, objY
 ;    calls:     GetTerrainClassAtPixel, CalculateSlopeHeight, FindObjectAtEdgeX_RightEntry
 ; --------------------------------------------------------
@@ -10340,7 +10205,7 @@ ProcessObjectFloorCollision:
                 BEQ .applyStandardSnap                          ;80B081|80B0AC
                 CMP.W #$0001                                    ;80B083|
                 BNE .checkSecondaryTerrain                      ;80B086|80B0C4
-                
+
                 ; Secondary terrain check offset
                 LDY.B curObjIdx                                 ;80B088|000042
                 LDX.W objX,Y                                    ;80B08A|801179
@@ -10358,7 +10223,7 @@ ProcessObjectFloorCollision:
                 CMP.W #$0003                                    ;80B0A7|
                 BNE .checkSecondaryTerrain                      ;80B0AA|80B0C4
 
-    .applyStandardSnap: 
+    .applyStandardSnap:
                 LDY.B curObjIdx                                 ;80B0AC|000042
                 LDA.W objBoxBottom,Y                            ;80B0AE|800F49
                 AND.W #$000F                                    ;80B0B1|
@@ -10366,7 +10231,7 @@ ProcessObjectFloorCollision:
                 JMP.W .applyVerticalAdjustment                  ;80B0B5|80B147
 
 
-    .handleSlopeOffset: 
+    .handleSlopeOffset:
                 LDY.B curObjIdx                                 ;80B0B8|000042
                 JSR.W CalculateSlopeHeight                      ;80B0BA|80B177
                 CLC                                             ;80B0BD|
@@ -10374,7 +10239,7 @@ ProcessObjectFloorCollision:
                 JMP.W .applyVerticalAdjustment                  ;80B0C1|80B147
 
 
-    .checkSecondaryTerrain: 
+    .checkSecondaryTerrain:
                 LDY.B curObjIdx                                 ;80B0C4|000042
                 CPY.W #$0006                                    ;80B0C6|
                 BCS .inspectFloorGeometry                       ;80B0C9|80B0D6
@@ -10384,7 +10249,7 @@ ProcessObjectFloorCollision:
                 JMP.W .nextObject                               ;80B0D3|80B16A
 
 
-    .inspectFloorGeometry: 
+    .inspectFloorGeometry:
                 LDY.B curObjIdx                                 ;80B0D6|000042
                 LDX.W objX,Y                                    ;80B0D8|801179
                 LDA.W objBoxBottom,Y                            ;80B0DB|800F49
@@ -10409,7 +10274,7 @@ ProcessObjectFloorCollision:
                 CMP.W #$0003                                    ;80B105|
                 BNE .nextObject                                 ;80B108|80B16A
 
-    .parseGroundMask: 
+    .parseGroundMask:
                 TYA                                             ;80B10A|
                 CLC                                             ;80B10B|
                 ADC.W #$0010                                    ;80B10C|
@@ -10437,7 +10302,7 @@ ProcessObjectFloorCollision:
                 BRA .applyVerticalAdjustment                    ;80B13D|80B147
 
 
-    .slopeAdjustment: 
+    .slopeAdjustment:
                 LDY.B curObjIdx                                 ;80B13F|000042
                 JSR.W CalculateSlopeHeight                      ;80B141|80B177
                 SBC.W #$0010                                    ;80B144|
@@ -11003,7 +10868,7 @@ sub_80B435:
 
 
 ; --------------------------------------------------------
-;  checkSelectPause (not confirmed)  [14 ins, returns RTS] 
+;  checkSelectPause (not confirmed)  [14 ins, returns RTS]
 ;    callers: MainLoop
 ;    reads:     joy1Pressed, joy2Pressed, gameModeFlags
 ;    calls:     selectMenuHandler
@@ -11039,7 +10904,7 @@ selectMenuHandler:
                 LDA.W p1vikingIdx,X                             ;80B54E|8003D8
                 BMI .exit                                       ;80B551|80B5B2
 
-         .loop: LDA.W vblankCmd                                 ;80B553|800333   ; poll vblankCmd (wait for NMI to consume) 
+         .loop: LDA.W vblankCmd                                 ;80B553|800333   ; poll vblankCmd (wait for NMI to consume)
                 BNE .loop                                       ;80B556|80B553
                 STX.B curObjIdx                                 ;80B558|000042
                 JSR.W sub_80891D                                ;80B55A|80891D
@@ -12477,7 +12342,7 @@ StreamByteToVram:
 ;  DecompressToWram   [49 ins, returns ?]
 ;    callers: sub_80BCCD
 ;    writes:    zp_10, zp_12, zp_14, zp_15, zp_18, zp_1A ...
-;    reads:     zp_10, zp_12 
+;    reads:     zp_10, zp_12
 ; --------------------------------------------------------
 DecompressToWram:
                 LDA.B $07,S                                     ;80BE69|S+0007
@@ -12594,7 +12459,7 @@ sub_80BF04:
 loc_80BF08:
                 INC.B zp_10                                     ;80BF08|000010
                 BNE .skip                                       ;80BF0A|80BF19
-                
+
                 INC.B zp_12                                     ;80BF0C|000012  ; Bank Check: increment bank if we hit a bank boundry
                 LDY.B zp_12                                     ;80BF0E|000012
                 LDA.W data_80F437,Y                             ;80BF10|80F437
@@ -12604,7 +12469,7 @@ loc_80BF08:
 
          .skip: INC.B zp_18                                     ;80BF19|000018
                 BNE .skip2                                      ;80BF1B|80BF2A
-                
+
                 INC.B zp_1A                                     ;80BF1D|00001A ; Bank Check: increment bank if we hit a bank boundry
                 LDY.B zp_1A                                     ;80BF1F|00001A
                 LDA.W data_80F437,Y                             ;80BF21|80F437
@@ -12714,7 +12579,7 @@ loc_80BF38:
 ;     bg1CamX ($16B5) <- playerCamX (playerCamX)
 ;     bg1CamY ($16B7) <- playerCamY (playerCamY) - hudYOffset   ($0340)
 ;     bg2CamX ($16B9) <- parallaxCamX ($16A5)   [parallax-scaled]
-;     bg2CamY ($16BB) <- parallaxCamY ($16A7) - hudYOffset  
+;     bg2CamY ($16BB) <- parallaxCamY ($16A7) - hudYOffset
 ;     scrollDirty ($16A3) <- 1
 ;
 ;   hudYOffset   is $30 (48px) in split layout, else 0 -- so in
@@ -12727,36 +12592,19 @@ loc_80BF38:
 SnapshotCameras:
                 LDA.B playerCamX                                ;80BFBB|000044
                 STA.W bg1CamX                                   ;80BFBD|8016B5
-                
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .original
-
-                LDA.B playerCamY
-                SEC 
-                SBC.L snapCamYOffset
-                BRA +
 
      .original: LDA.B playerCamY                                ;80BFC0|000046
                 SEC                                             ;80BFC2|
                 SBC.W hudYOffset                                ;80BFC3|800340   ; - hudYOffset   $0340 ($30 in split layout, else 0): shift bg1CamY down
-             +: STA.W bg1CamY                                   ;80BFC6|8016B7
+                STA.W bg1CamY                                   ;80BFC6|8016B7
 
                 LDA.W parallaxCamX                              ;80BFC9|8016A5
                 STA.W bg2CamX                                   ;80BFCC|8016B9
-                
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .bg2Orig
-                LDA.W parallaxCamY
-                SEC
-                SBC.L bg2SnapCamYOffset
-                BRA +
 
       .bg2Orig: LDA.W parallaxCamY
                 SEC
                 SBC.W hudYOffset
-             +: STA.W bg2CamY
+                STA.W bg2CamY
                 LDA.W #$0001                                    ;80BFD9|
                 STA.W scrollDirty                               ;80BFDC|8016A3   ; scrollDirty=1 -> LatchBgScroll will recompute scroll shadows
                 RTS                                             ;80BFDF|
@@ -12805,13 +12653,13 @@ LatchBgScroll:
                 STA.W bg1ScrollYLo                              ;80BFF9|8016BF   ; -> BG1 scroll Y shadow
                 LDA.W bg2CamX                                   ;80BFFC|8016B9   ; bg2CamX
                 STA.W bg2ScrollXLo                              ;80BFFF|8016C1   ; -> BG2 scroll X shadow   ; bg2ScrollX = bg2CamX directly (no scrollAdjust on BG2)
-                
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BEQ .original2
                 LDA.W bg2CamY
                 AND.W #$007F
-                BRA + 
+                BRA +
 
     .original2: LDA.W bg2CamY                                   ;80C002|8016BB   ; bg2CamY
              +: STA.W bg2ScrollYLo                              ;80C005|8016C3   ; -> BG2 scroll Y shadow
@@ -12932,7 +12780,7 @@ ProcessTilemapEdits:
                 JSR.W UploadTilemapRowBg2                       ;80C078|80CBFF
 
 
-                ; MODDED P1 
+                ; MODDED P1
              +: LDA.W tilemapUploadMask                         ;INSERT|8003AE
                 BIT.W #$0010                                    ;INSERT|
                 BEQ +                                           ;INSERT|
@@ -12981,8 +12829,6 @@ ProcessTilemapEdits:
          .exit: STZ.W tilemapUploadMask                         ;80C07B|8003AE
                 LDA.W #$0000
                 STA.L p2tilemapUploadMask
-                STA.L rowLenFlags
-                STA.L p2rowLenFlags
                 SEC                                             ;80C07E|
                 RTS                                             ;80C07F|
 
@@ -12993,10 +12839,10 @@ ProcessTilemapEdits:
 ;    calls:     RefillTilemapOnScrollBg1, RefillTilemapOnScrollBg2
 ; --------------------------------------------------------
 RefillTilemapsOnScroll:
-                LDA.W modFlags 
+                LDA.W modFlags
                 BIT.W #$0001
                 BEQ +
-                
+
                 JSL.L RefillTilemapOnScrollBg1Mod
                 JSL.L RefillTilemapOnScrollBg2Mod
                 JSR.W SwapP1P2vars
@@ -13004,7 +12850,7 @@ RefillTilemapsOnScroll:
                 JSL.L RefillTilemapOnScrollBg2Mod
                 JSR.W SwapP1P2vars
                 RTS
-                
+
 
              +: JSR.W RefillTilemapOnScrollBg1                  ;80C080|80C176
                 JMP.W RefillTilemapOnScrollBg2                  ;80C083|80C7D9
@@ -13026,7 +12872,7 @@ FillTilemapFull:
                 AND.W #$FFFE                                    ;80C08E|
                 STA.W refillColTileX                            ;80C091|8016C5
                 TAX                                             ;80C094|
-                
+
                 LDA.B playerCamY                                ;80C095|000046
                 STA.W playerLastCamY                            ;80C097|8016AB
                 LSR A                                           ;80C09A|
@@ -13035,7 +12881,7 @@ FillTilemapFull:
                 AND.W #$FFFE                                    ;80C09D|
                 STA.W refillRowTileY                            ;80C0A0|8016C7
                 TAY                                             ;80C0A3|
-                
+
                 LDA.W gameModeFlags                             ;80C0A4|8019E3
                 BIT.W #$000A                                    ;80C0A7|
                 BNE .exit                                       ;80C0AA|80C0D1
@@ -13060,12 +12906,12 @@ FillTilemapFull:
                 PLA                                             ;80C0C5|
                 PLY                                             ;80C0C6|
                 PLX                                             ;80C0C7|
-           
+
                 INX                                             ;80C0C8|
                 INX                                             ;80C0C9|
                 INC A                                           ;80C0CA|
                 INC A                                           ;80C0CB|
-  
+
                 CMP.W #$0024                                    ;80C0CC|
                 BNE .loop                                       ;80C0CF|80C0BC
 
@@ -13234,17 +13080,17 @@ ScrollCameraUp:
 
 RefillTilemapOnScrollBg1:
                 ;Vertical refill
-                LDA.W playerLastCamY                            ;80C176|8016AB   
-                AND.W #$FFF8                                    ;80C179|         
-                STA.B tmp32                                     ;80C17C|000032   
-                LDA.B playerCamY                                ;80C17E|000046   
-                AND.W #$FFF8                                    ;80C180|         
+                LDA.W playerLastCamY                            ;80C176|8016AB
+                AND.W #$FFF8                                    ;80C179|
+                STA.B tmp32                                     ;80C17C|000032
+                LDA.B playerCamY                                ;80C17E|000046
+                AND.W #$FFF8                                    ;80C180|
 
                 SEC                                             ;80C183|
                 SBC.B tmp32                                     ;80C184|000032   ; A = new snapped camY - old snapped camY: 0 = same row, nonzero = crossed at least one row
                 BEQ .refillX                                    ;80C186|80C192   ; no vertical crossing -> skip straight to the horizontal check
                 BPL .goDown                                     ;80C188|80C18F   ; positive delta = camera moved DOWN -> refill the row revealed at the bottom
-                
+
                 JSR.W RefillRowUp                               ;80C18A|80C269   ; negative delta = camera moved UP -> refill the row revealed at the top
                 BRA .refillX                                    ;80C18D|80C192
 
@@ -13257,12 +13103,12 @@ RefillTilemapOnScrollBg1:
                 LDA.B playerCamX                                ;80C19A|000044   ; load the current camera X position
                 AND.W #$FFF0                                    ;80C19C|         ; align to the metatile boundary
                 SEC                                             ;80C19F|         ; set carry flag for subtraction
-                SBC.B tmp32                                     ;80C1A0|000032   ; subract the floored values: 
+                SBC.B tmp32                                     ;80C1A0|000032   ; subract the floored values:
 
                 BEQ .updateLastCam                              ;80C1A2|80C1AE   ; if the difference is zero, no horizontal movement occurred, so skip the refill logic
-                
+
                 BPL +                                           ;80C1A4|80C1AB   ; if the difference is positive, the camera moved right
-                
+
                 JSR.W RefillColumnLeft                          ;80C1A6|80C1E4   ; otherwise, the camera moved left, so refill the left column
                 BRA .updateLastCam                              ;80C1A9|80C1AE   ; after handling the refill, update the last camera position
 
@@ -13270,7 +13116,7 @@ RefillTilemapOnScrollBg1:
 
 
                 ; update the last camera X position for the next frame's comparison
-    .updateLastCam: 
+    .updateLastCam:
                 LDA.B playerCamX                                ;80C1AE|000044   ; load the current camera X position
                 STA.W playerLastCamX                            ;80C1B0|8016A9   ; and store it as the last camera X position for the next frame's comparison
                 LDA.B playerCamY                                ;80C1B3|000046   ; load the current camera Y position
@@ -13367,7 +13213,7 @@ RefillRowDown:
              +: STA.W refillRowTileY                            ;80C21B|8016C7
                 LDA.B playerCamY                                ;80C21E|000046   ; step 2: is camY sitting on the first half of the metatile, or the second half?
                 AND.W #$0008                                    ;80C220|         ; (bit3 = the 8px sub-position within the current metatile row)
-                BEQ .firstHalf                                  ;80C223|80C241   ; bit3 CLEAR (on a metatile) -> the "first half" path below (.skip)
+                BEQ .farHalf                                  ;80C223|80C241   ; bit3 CLEAR (on a metatile) -> the "first half" path below (.skip)
                                                                                         ; bit3 SET (mid-metatile, i.e. we just crossed into a new row) -> fall
                                                                                         ; through and stage the row one metatile-row AHEAD right now:
                 LDX.W refillColTileX                            ;80C225|8016C5
@@ -13384,11 +13230,12 @@ RefillRowDown:
                 JMP.W scanBoxPrepVertical_down                  ;80C23E|80EED3   ; tail-call: sprite/object clip-window setup for the bottom edge
 
 
-    .firstHalf: LDA.B playerCamY                                ;80C241|000046   ; step 3 (aligned case): how far did camY move THIS FRAME compared to the
+      .farHalf: LDA.B playerCamY                                ;80C241|000046   ; step 3 (aligned case): how far did camY move THIS FRAME compared to the
                 SEC                                             ;80C243|         ; last latched camera (playerLastCamY, set back in RefillTilemapOnScrollBg1)?
                 SBC.W playerLastCamY                            ;80C244|8016AB
                 CMP.W #$0009                                    ;80C247|         ; moved less than 9px this frame -> the mid-metatile branch above already
                 BCC .exit                                       ;80C24A|80C268   ; staged everything needed for a normal single-row step; nothing more to do
+
                 LDX.W refillColTileX                            ;80C24C|8016C5   ; moved 9px+ in one frame (fast scroll / teleport / level-load jump) ->
                 DEX                                             ;80C24F|         ; the mid-metatile branch's one-row catch-up wasn't enough, so stage a
                 DEX                                             ;80C250|         ; SECOND row further out to cover the extra distance:
@@ -13401,7 +13248,6 @@ RefillRowDown:
                 LDA.W #$0002                                    ;80C25F|
                 JSR.W SetTilemapUpdateBits                          ;80C262|80C044
                 JMP.W scanBoxPrepVertical_down                  ;80C265|80EED3
-
 
          .exit: RTS                                             ;80C268|
 
@@ -13426,7 +13272,7 @@ RefillRowUp:
              +: STA.W refillRowTileY                            ;80C278|8016C7
                 LDA.B playerCamY                                ;80C27B|000046   ; step 2: same metatile-alignment check as RefillRowDown, but NOTE THE
                 AND.W #$0008                                    ;80C27D|         ; POLARITY IS FLIPPED (BNE here vs BEQ there) -- this is deliberate, not
-                BNE .skip                                       ;80C280|80C29B   ; a bug: rounding DOWN to an even tile lands on a different side of the
+                BNE .farHalf                                       ;80C280|80C29B   ; a bug: rounding DOWN to an even tile lands on a different side of the
                                                                                         ; boundary depending on scroll direction, so "aligned" vs "mid-metatile"
                                                                                         ; swap which branch is the immediate/near one for up vs down.
                                                                                         ; bit3 CLEAR (aligned) -> near case, stage the row right now:
@@ -13443,11 +13289,12 @@ RefillRowUp:
                 JMP.W scanBoxPrepVertical_up                    ;80C298|80EEE7   ; tail-call: sprite/object clip-window setup for the top edge
 
 
-         .skip: LDA.W playerLastCamY                            ;80C29B|8016AB   ; step 3 (mid-metatile / "far" case): distance moved this frame, computed
+      .farHalf: LDA.W playerLastCamY                            ;80C29B|8016AB   ; step 3 (mid-metatile / "far" case): distance moved this frame, computed
                 SEC                                             ;80C29E|         ; as OLD-minus-NEW here (camY is DEcreasing while scrolling up, so this
                 SBC.B playerCamY                                ;80C29F|000046   ; order keeps the result positive) -- compare to RefillRowDown's NEW-minus-OLD
                 CMP.W #$0009                                    ;80C2A1|         ; moved less than 9px this frame -> the near case already covered it,
                 BCC .exit                                       ;80C2A4|80C2BD   ; nothing more to do
+
                 LDX.W refillColTileX                            ;80C2A6|8016C5   ; moved 9px+ (fast scroll/teleport) -> stage a second, closer-in catch-up
                 DEX                                             ;80C2A9|         ; row: X = refillColTileX-2 as usual, Y = refillRowTileY UNCHANGED (no
                 DEX                                             ;80C2AA|         ; DEY this time) with a signed offset of 0
@@ -13458,13 +13305,12 @@ RefillRowUp:
                 JSR.W SetTilemapUpdateBits                          ;80C2B7|80C044
                 JMP.W scanBoxPrepVertical_up                    ;80C2BA|80EEE7
 
-
          .exit: RTS                                             ;80C2BD|
 ; --------------------------------------------------------
 ;  BuildTilemapCol   [53 ins, returns RTS]
 ;    callers: FillTilemapFull, RefillColumnRight, RefillColumnLeft
 ;    writes:    tmp32, tmp34, colDmaVramDest0, colDmaLen0, colDmaVramDest1, colDmaLen1
-;    reads:     tmp32, tmp34, refillColTileX, colDmaVramDest0, colDmaLen0, tilemapBaseHi ...
+;    reads:     tmp32, tmp34, refillColTileX, colDmaVramDest0, colDmaLen0, tilemapBaseRight ...
 ;    calls:     FetchConvertMetatileCol
 ; --------------------------------------------------------
 
@@ -13506,7 +13352,7 @@ BuildTilemapCol:
                 ROR A                                           ;80C2C8|         ; metatile-grid coordinate that levelTileMapPtr is actually indexed by
                 TAY                                             ;80C2C9|         ; (see FetchConvertMetatileCol -- despite the "tileX/tileY" naming there,
                 STZ.B tmp34                                     ;80C2CA|000034   ; the level array itself is one word per 16x16 METATILE, not per 8x8 tile).
-                
+
          .loop: JSR.W FetchConvertMetatileCol                   ;80C2CC|80C324   ; X (metatile-col, held constant all loop -- this builds ONE column) and
                                                                                         ; Y (metatile-row, incremented below) are FetchConvertMetatileCol's inputs
                 INY                                             ;80C2CF|         ; next metatile-row down
@@ -13516,17 +13362,17 @@ BuildTilemapCol:
                 STA.B tmp34                                     ;80C2D6|000034
                 CMP.W #$0040                                    ;80C2D8|         ; column loop runs 16 metatile-rows ($34: 0,4,..,3C; ends at #$0040)
                 BCC .loop                                       ;80C2DB|80C2CC
-                
-                LDY.W tilemapBaseLo                             ;80C2DD|8019EA   ; --- from here: figure out WHERE in VRAM this column lands ---
+
+                LDY.W tilemapBaseLeft                           ;80C2DD|8019EA   ; --- from here: figure out WHERE in VRAM this column lands ---
                 PLA                                             ;80C2E0|         ; restore the signed col offset (the earlier PHA)
                 CLC                                             ;80C2E1|
                 ADC.W refillColTileX                            ;80C2E2|8016C5
                 AND.W #$003F                                    ;80C2E5|   ; mod-64 then mod-32 BG wrap: destWord = (A+refillColTileX) AND #$3F; >=#$20 picks the $199D quadrant & re-masks AND #$1F
                 CMP.W #$0020                                    ;80C2E8|
                 BCC +                                           ;80C2EB|80C2F3
-                LDY.W tilemapBaseHi                             ;80C2ED|80199D
+                LDY.W tilemapBaseRight                          ;80C2ED|80199D
                 AND.W #$001F                                    ;80C2F0|
-             +: STY.B tmp32                                     ;80C2F3|000032   ; tmp32 = the chosen VRAM quadrant base (tilemapBaseLo or -Hi)
+             +: STY.B tmp32                                     ;80C2F3|000032   ; tmp32 = the chosen VRAM quadrant base (tilemapBaseLeft or -Hi)
                 CLC                                             ;80C2F5|
                 ADC.B tmp32                                     ;80C2F6|000032   ; A = quadrant base + destWord (a first-pass VRAM word address, refined below)
                 STA.W colDmaVramDest0                           ;80C2F8|8016CD   ; provisionally the SAME base for both possible DMA runs, corrected next
@@ -13719,20 +13565,17 @@ BuildTilemapRow:
                 CLC                                             ;80C3E8|         ; (4 bytes/metatile: 2 BG words for the row's top tile-line, 2 for its
                 ADC.W #$0004                                    ;80C3E9|         ; bottom tile-line -- see FetchConvertMetatileRow)
                 STA.B tmp34                                     ;80C3EC|000034
-                CMP.W #$0050                                    ;80C3EE|         ; row loop runs 16 metatile-cols ($34: 0,4,..,4C; ends at #$0050)
-                BCC .loop                                       ;80C3F1|80C3E2   ; NOTE: 0..$4C step 4 is actually 20 iterations, not 16 -- the header
-                                                                                ; comment above (and the original disassembly note) undercounts this;
-                                                                                ; the column loop in BuildTilemapCol really is 16 (to #$0040), but
-                                                                                ; this row loop covers 20 metatile-columns (40 tiles) of horizontal
-                                                                                ; look-ahead/staging buffer, not 16.
-                LDX.W tilemapBaseLo                             ;80C3F3|8019EA   ; --- from here: figure out WHERE in VRAM this row lands (mirrors ---
-                LDY.W tilemapBaseHi                             ;80C3F6|80199D   ; --- BuildTilemapCol, but tracking BOTH tile-lines at once) ---
+                CMP.W #$0050                                    ;80C3EE|         ; row loop runs 20 metatile-cols ($34: 0,4,..,4C; ends at #$0050)
+                BCC .loop                                       ;80C3F1|80C3E2   ;
+
+                LDX.W tilemapBaseLeft                           ;80C3F3|8019EA   ; --- from here: figure out WHERE in VRAM this row lands (mirrors ---
+                LDY.W tilemapBaseRight                          ;80C3F6|80199D   ; --- BuildTilemapCol, but tracking BOTH tile-lines at once) ---
                 PLA                                             ;80C3F9|         ; restore the signed row offset (first of the two PHA/PHX pushes)
                 AND.W #$003F                                    ;80C3FA|         ; same mod-64-then-mod-32 wrap/quadrant-select as the column version
                 CMP.W #$0020                                    ;80C3FD|
                 BCC +                                           ;80C400|80C40B
-                LDX.W tilemapBaseHi                             ;80C402|80199D
-                LDY.W tilemapBaseLo                             ;80C405|8019EA
+                LDX.W tilemapBaseRight                          ;80C402|80199D
+                LDY.W tilemapBaseLeft                           ;80C405|8019EA
                 AND.W #$001F                                    ;80C408|
 
              +: STA.B tmp32                                     ;80C40B|000032   ; tmp32 = destWord (post-wrap, within-quadrant column index)
@@ -14058,7 +13901,7 @@ FillTilemapFullBg2:
                 AND.W #$FFFE                                    ;80C65E|
                 STA.W refillBg2ColTileX                         ;80C661|8016C9
                 TAX                                             ;80C664|
-                
+
                 LDA.W parallaxCamY                              ;80C665|8016A7
                 STA.W parallaxLastCamY                               ;80C668|8016AF
                 LSR A                                           ;80C66B|
@@ -14067,7 +13910,7 @@ FillTilemapFullBg2:
                 AND.W #$FFFE                                    ;80C66E|
                 STA.W refillBg2RowTileY                         ;80C671|8016CB
                 TAY                                             ;80C674|
-                
+
                 LDA.W gameModeFlags                             ;80C675|8019E3
                 BIT.W #$0004                                    ;80C678|
                 BNE .skip                                       ;80C67B|80C6A4
@@ -14334,7 +14177,7 @@ loc_80C7D8:
 ; --------------------------------------------------------
 RefillTilemapOnScrollBg2:
                 LDA.W ram_1A00                                  ;80C7D9|801A00
-                BMI .exit                                      
+                BMI .exit
 
                 ;Vertical refill
                 LDA.W parallaxLastCamY                               ;80C7DE|8016AF
@@ -14375,7 +14218,7 @@ RefillTilemapOnScrollBg2:
 
              +: JSR.W RefillColumnRightBg2                      ;80C815|80C825
 
-    .updateLastCam: 
+    .updateLastCam:
                 LDA.W parallaxCamX                              ;80C818|8016A5
                 STA.W parallaxLastCamX                          ;80C81B|8016AD
                 LDA.W parallaxCamY                              ;80C81E|8016A7
@@ -14542,7 +14385,7 @@ RefillRowUpBg2:
 ;  BuildTilemapColBg2   [53 ins, returns RTS]
 ;    callers: FillTilemapFullBg2, RefillColumnRightBg2, RefillColumnLeftBg2
 ;    writes:    tmp32, tmp34, Bg2colDmaVramDest0, Bg2colDmaLen0, Bg2colDmaVramDest1, Bg2colDmaLen1
-;    reads:     tmp32, tmp34, refillBg2ColTileX, Bg2colDmaVramDest0, Bg2colDmaLen0, tilemapBaseBg2Hi ...
+;    reads:     tmp32, tmp34, refillBg2ColTileX, Bg2colDmaVramDest0, Bg2colDmaLen0, tilemapBaseBg2Right ...
 ;    calls:     FetchConvertMetatileColBg2
 ; --------------------------------------------------------
 BuildTilemapColBg2:
@@ -14568,14 +14411,14 @@ BuildTilemapColBg2:
                 STA.B tmp34                                     ;80C936|000034
                 CMP.W #$0040                                    ;80C938|
                 BCC .loop                                       ;80C93B|80C92C
-                LDY.W tilemapBaseBg2Lo                          ;80C93D|8019EC
+                LDY.W tilemapBaseBg2Left                        ;80C93D|8019EC
                 PLA                                             ;80C940|
                 CLC                                             ;80C941|
                 ADC.W refillBg2ColTileX                         ;80C942|8016C9
                 AND.W #$003F                                    ;80C945|
                 CMP.W #$0020                                    ;80C948|
                 BCC +                                           ;80C94B|80C953
-                LDY.W tilemapBaseBg2Hi                          ;80C94D|80199F
+                LDY.W tilemapBaseBg2Right                       ;80C94D|80199F
                 AND.W #$001F                                    ;80C950|
 
              +: STY.B tmp32                                     ;80C953|000032
@@ -14734,14 +14577,14 @@ BuildTilemapRowBg2:
                 STA.B tmp34                                     ;80CA4A|000034
                 CMP.W #$0050                                    ;80CA4C|
                 BCC .loop                                       ;80CA4F|80CA40
-                LDX.W tilemapBaseBg2Lo                          ;80CA51|8019EC
-                LDY.W tilemapBaseBg2Hi                          ;80CA54|80199F
+                LDX.W tilemapBaseBg2Left                        ;80CA51|8019EC
+                LDY.W tilemapBaseBg2Right                       ;80CA54|80199F
                 PLA                                             ;80CA57|
                 AND.W #$003F                                    ;80CA58|
                 CMP.W #$0020                                    ;80CA5B|
                 BCC +                                           ;80CA5E|80CA69
-                LDX.W tilemapBaseBg2Hi                          ;80CA60|80199F
-                LDY.W tilemapBaseBg2Lo                          ;80CA63|8019EC
+                LDX.W tilemapBaseBg2Right                       ;80CA60|80199F
+                LDY.W tilemapBaseBg2Left                        ;80CA63|8019EC
                 AND.W #$001F                                    ;80CA66|
 
              +: STA.B tmp32                                     ;80CA69|000032
@@ -19912,7 +19755,7 @@ DivBy3TypeTbl:
 ;    reads:     tmp32, playerCamX, playerCamY, hudYOffset  , oamBuildHi, oamSrcPriority ...
 ; --------------------------------------------------------
 
-;  OLD HEADER COMMENT: 
+;  OLD HEADER COMMENT:
 ;== hdr 80E0B7 ==
 ; ------------------------------------------------------------
 ;  BuildSpriteOam  (hottest non-spin render routine)
@@ -21883,7 +21726,7 @@ SpawnObject:
                 BCS .skip3                                      ;80EC78|80EC9F
                 LDA.B tmp3A                                     ;80EC7A|00003A
                 STA.W objOamFirst,X                             ;80EC7C|8014C1 ;store the index of the first oam tile of the object
-                LDA.B tmp38                                     ;80EC7F|000038    
+                LDA.B tmp38                                     ;80EC7F|000038
                 STA.W objOamEnd,X                               ;80EC81|8014E9   ;store the index of the last oam tile of the object
                 JSR.W InitSpawnOamAttrs                         ;80EC84|80F1BE
                 JSR.W InitSpawnOamMirrorBits                    ;80EC87|80F1EC
@@ -22208,7 +22051,7 @@ SpawnPlacementsInInitialView:
 ;  ComputeInitialViewBox   [17 ins, returns RTS]
 ;    callers: SpawnPlacementsInInitialView, DestroyObject
 ;    writes:    tmp34, tmp36, tmp38, tmp3A
-;    reads:     playerCamX, playerCamY, hudYOffset  
+;    reads:     playerCamX, playerCamY, hudYOffset
 ;    Builds the on-screen test box used at scene load: X = camX-16..camX-16+$120, Y =
 ;    camY-16..camY-16+$100-hudYOffset   (roughly one screen plus a small margin on every side). Falls
 ;    into ScanAllPlacementsInBox.
@@ -22234,22 +22077,22 @@ ComputeInitialViewBox:
 
 ComputeInitialViewBoxMod:                                       ;INSERT|
                 LDA.B playerCamX
-                SEC             
-                SBC.W #$0010    
-                STA.B tmp34     
-                CLC             
-                ADC.W #$0120    
-                STA.B tmp36     
+                SEC
+                SBC.W #$0010
+                STA.B tmp34
+                CLC
+                ADC.W #$0120
+                STA.B tmp36
                 LDA.B playerCamY
-                SEC             
-                SBC.W #$0010    
-                STA.B tmp38     
-                CLC             
-                ADC.W #$0090    
-                SEC             
+                SEC
+                SBC.W #$0010
+                STA.B tmp38
+                CLC
+                ADC.W #$0090
+                SEC
                 SBC.W hudYOffset
-                STA.B tmp3A     
-                RTS             
+                STA.B tmp3A
+                RTS
 
 
 
@@ -22275,7 +22118,7 @@ scanBoxPrepHorizontal:
 ;  scanBoxPrepHorizontal_right   [17 ins, returns ?]
 ;    callers: RefillColumnRight
 ;    writes:    tmp34, tmp36, tmp38, tmp3A
-;    reads:     playerCamX, playerCamY, hudYOffset  
+;    reads:     playerCamX, playerCamY, hudYOffset
 ; --------------------------------------------------------
     .right:
                 LDA.B playerCamX                                ;80EEB1|000044 ;load camX
@@ -22287,7 +22130,7 @@ scanBoxPrepHorizontal:
                 STA.B tmp34                                     ;80EEBD|000034    ;store to the first tmp in this case
 
     .addY:
-                LDA.B playerCamY                                ;80EEBF|000046 
+                LDA.B playerCamY                                ;80EEBF|000046
                 SEC                                             ;80EEC1|
                 SBC.W #$0010                                    ;80EEC2|
                 STA.B tmp38                                     ;80EEC5|000038
@@ -22303,7 +22146,7 @@ scanBoxPrepVertical:
 ;  scanBoxPrepVertical_down   [10 ins, returns ?]
 ;    callers: RefillRowDown
 ;    writes:    tmp38, tmp3A
-;    reads:     playerCamY, hudYOffset  
+;    reads:     playerCamY, hudYOffset
 ; --------------------------------------------------------
     .down:
                 LDA.B playerCamY                                ;80EED3|000046
@@ -22371,8 +22214,8 @@ ScanAllPlacementsInBox:
                 BPL +                                           ;80EF17|80EF1B
                 STZ.B tmp3A                                     ;80EF19|00003A
 
-             +: LDA.W #$FFFF                                    ;80EF1B|         
-                STA.B curObjIdx                                 ;80EF1E|000042   
+             +: LDA.W #$FFFF                                    ;80EF1B|
+                STA.B curObjIdx                                 ;80EF1E|000042
                 LDX.W #$0000                                    ;80EF20|         ;X= spawnIndex
                 LDY.W #$0000                                    ;80EF23|
 
@@ -22404,9 +22247,9 @@ TrySpawnPlacementIfInBox:
                 LDA.W placeX,Y                                  ;80EF35|801A0A   ;if the x placement for the object is exactly $ffff, then return with carry set, which exits the check loop.
                 CMP.W #$FFFF                                    ;80EF38|         ;Aka, this is a used as a flag. If it is loaded, we have gone through all of the objects and we can exit the loop.
                 BEQ .exitLoop                                   ;80EF3B|80EFBB
-                
+
                 ;mod used to jump to a routine in order to add 2 when doing x pos checks. this breaks things when the table is actually right
-                
+
                 ADC.W placeHalfW,Y                              ;80EF3D|801A10  ;add the half of the width of the object's spawn box to placeX (the center of the object)
                 SBC.B tmp34                                     ;80EF40|000034  ;the result is negative when the right edge of the spawn box is to the left of the left edge of the caller's box
                 BMI .skipObj                                    ;80EF42|80EFB9  ;bc these are all rectangles, if this ever happens, we know that the spawn box is not in the caller's box, so we can skip this object.
@@ -22427,20 +22270,20 @@ TrySpawnPlacementIfInBox:
                 LDX.W objScanStartSlot                          ;80EF65|80033E  ;I think this is to protect a number of objects (i.e. dont check if the viking spots are available)
 
          .loop: LDA.W objActive,X                               ;80EF68|800D91   ;go through the objects and compare thier placement indexes to the current placement index
-                BEQ +                                           ;80EF6B|80EF74   ;if the object is inactive, skip next check. 
+                BEQ +                                           ;80EF6B|80EF74   ;if the object is inactive, skip next check.
                 LDA.W objPlacementIdx,X                         ;80EF6D|801101   ;this likely is to check to see if the object is already spawned, and if it is, we dont want to spawn it again.
-                CMP.B tmp32                                     ;80EF70|000032   
+                CMP.B tmp32                                     ;80EF70|000032
                 BEQ .skip                                       ;80EF72|80EFB8   ;if object is already active, skip to the end of the function and return.
 
              +: INX                                             ;80EF74|
                 INX                                             ;80EF75|
                 CPX.W objTableEnd                               ;80EF76|800380   ;other exit case: we checked all the ACTIVE objects and none of them matched the placement index, so we can spawn it.
-                BCC .loop                                       ;80EF79|80EF68   
-                PHY                                             ;80EF7B|         
-                PEI.B ($34)                                     ;80EF7C|000034   
-                PEI.B ($36)                                     ;80EF7E|000036   
-                PEI.B ($38)                                     ;80EF80|000038   
-                PEI.B ($3A)                                     ;80EF82|00003A   
+                BCC .loop                                       ;80EF79|80EF68
+                PHY                                             ;80EF7B|
+                PEI.B ($34)                                     ;80EF7C|000034
+                PEI.B ($36)                                     ;80EF7E|000036
+                PEI.B ($38)                                     ;80EF80|000038
+                PEI.B ($3A)                                     ;80EF82|00003A
                 LDA.W placeX,Y                                  ;80EF84|801A0A
                 STA.B zp_6C                                     ;80EF87|00006C
                 LDA.W placeY,Y                                  ;80EF89|801A0C
@@ -22455,17 +22298,17 @@ TrySpawnPlacementIfInBox:
                 LDX.W placeFlags,Y                              ;80EFA3|801A14
                 LDY.B tmp32                                     ;80EFA6|000032
                 JSR.W SpawnObject                               ;80EFA8|80EC56
-                PLA                                             ;80EFAB|        
+                PLA                                             ;80EFAB|
                 STA.B tmp3A                                     ;80EFAC|00003A
-                PLA                                             ;80EFAE|        
+                PLA                                             ;80EFAE|
                 STA.B tmp38                                     ;80EFAF|000038
-                PLA                                             ;80EFB1|        
+                PLA                                             ;80EFB1|
                 STA.B tmp36                                     ;80EFB2|000036
-                PLA                                             ;80EFB4|        
+                PLA                                             ;80EFB4|
                 STA.B tmp34                                     ;80EFB5|000034
-                PLY                                             ;80EFB7|        
+                PLY                                             ;80EFB7|
 
-         .skip: PLX                                             ;80EFB8|        
+         .skip: PLX                                             ;80EFB8|
 
       .skipObj: CLC                                             ;80EFB9|
                 RTS                                             ;80EFBA|
@@ -22661,7 +22504,7 @@ FlagOffscreenObjectsMod:
 DestroyObject:
                 LDA.W objOamCount,Y                             ;80F095|801511
                 BEQ .skip                                       ;80F098|80F0B1   ;If the OamCount is zero, skip setting the sources to zero..
-                
+
                 LDA.W objOamEnd,Y                               ;80F09A|8014E9
                 STA.B tmp32                                     ;80F09D|000032
                 LDX.W objOamFirst,Y                             ;80F09F|8014C1
@@ -22768,7 +22611,7 @@ CanSpawnPlacement:
                 BEQ .exit                                       ;80F13D|80F154
                 SEP #$30                                        ;80F13F|
                 TYA                                             ;80F141|         ;take object index,
-                AND.B #$07                                      ;80F142|         ;we only care about its value modulo to 8 
+                AND.B #$07                                      ;80F142|         ;we only care about its value modulo to 8
                 TAX                                             ;80F144|         ;use that as the bit indicator
                 TYA                                             ;80F145|         ;take object index,
                 LSR A                                           ;80F146|         ;devide by 8 to get the correct byte
@@ -23069,7 +22912,7 @@ InitObjectFromSpawnRec:
                 INY                                             ;80F2CC|
                 LDA.B [zp_2A],Y                                 ;80F2CD|00002A
                 STA.W objMaxVelY,X                              ;80F2CF|8011F1
-                LDA.B zp_6C                                 
+                LDA.B zp_6C
        .store:  STA.W objX,X                                    ;80F2D4|801179
                 STA.W objPrevX,X                                ;80F2D7|800DE1
                 LDA.B zp_6E                                     ;80F2DA|00006E
@@ -23152,7 +22995,7 @@ data_Xtimes28:
                 dw $0460,$0488,$04B0,$04D8                      ;80F3DB|
                 dw $0500,$0528                                  ;80F3E3|
 
-data_X_to_Mask_8: 
+data_X_to_Mask_8:
                 db $01,$02,$04,$08,$10,$20,$40,$80              ;80F3E7|
 
 data_80F3EF:
@@ -23344,107 +23187,98 @@ SetTilemapUpdateBitsMod:
 
 
 FillTilemapFullMod:
-                LDA.B playerCamX                          
-                STA.W playerLastCamX                      
-                LSR A                                     
-                LSR A                                     
-                LSR A                                     
-                AND.W #$FFFE                              
-                STA.W refillColTileX                      
-                TAX    
+                LDA.B playerCamX
+                STA.W playerLastCamX
+                LSR A
+                LSR A
+                LSR A
+                AND.W #$FFFE
+                STA.W refillColTileX
+                TAX
 
-                LDA.B playerCamY                          
-                STA.W playerLastCamY                      
-                LSR A                                     
-                LSR A                                     
-                LSR A                                     
-                AND.W #$FFFE                              
-                STA.W refillRowTileY                      
-                TAY                                       
-                
-                LDA.W playerCamY                                ;INSERT|
-                SEC
-                SBC.L snapCamYOffset
-                LSR A                                     
-                LSR A                                     
-                LSR A                                     
-                AND.W #$FFFE                              
-                STA.W refillSnapRowTileY 
-         
-                LDA.W gameModeFlags                       
-                BIT.W #$000A                              
-                BNE .exit                                 
+                LDA.B playerCamY
+                STA.W playerLastCamY
+                LSR A
+                LSR A
+                LSR A
+                AND.W #$FFFE
+                STA.W refillRowTileY
+                TAY
+
+                LDA.W gameModeFlags
+                BIT.W #$000A
+                BNE .exit
                 INX
                 INX
-                LDA.B playerCamY                          
-                BIT.W #$0008                              
-                BNE +                                     
-                ; DEY                                       
-                ; DEY                                       
+                LDA.B playerCamY
+                BIT.W #$0008
+                BNE +
+                DEY
+                DEY
 
              +: LDA.W modFlags
                 BIT.W #$0002
                 BNE .p2
-                LDA.W #$0002                              
+                LDA.W #$0002
 
 
-         .loop: PHX                                       
-                PHY                                       
-                PHA                                       
-                JSR.W BuildTilemapColMod                  
-                JSL.L UploadTilemapColumnP1               
-                PLA                                       
-                PLY                                       
-                PLX                                       
-           
-                INX                                       
-                INX                                       
-                INC A                                     
-                INC A                                     
-  
-                CMP.W #$0022                              
-                BNE .loop                                 
+         .loop: PHX
+                PHY
+                PHA
+                JSR.W BuildTilemapColMod
+                JSL.L UploadTilemapColumnP1
+                PLA
+                PLY
+                PLX
 
-         .exit: RTL                                       
+                INX
+                INX
+                INC A
+                INC A
+
+                CMP.W #$0022
+                BNE .loop
+
+         .exit: RTL
 
            .p2: LDA.W #$0002
-        .loop2: PHX                                       
-                PHY                                       
-                PHA                                       
-                JSR.W BuildTilemapColMod                  
+        .loop2: PHX
+                PHY
+                PHA
+                JSR.W BuildTilemapColMod
                 LDA.L P1colDmaDest0
                 CLC
                 ADC.W #$0400
                 STA.L P2colDmaDest0
-                JSL.L UploadTilemapColumnP2               
-                PLA                                       
-                PLY                                       
-                PLX                                       
-           
-                INX                                       
-                INX                                       
-                INC A                                     
-                INC A                                     
-  
-                CMP.W #$0022                              
-                BNE .loop2                                 
+                JSL.L UploadTilemapColumnP2
+                PLA
+                PLY
+                PLX
+
+                INX
+                INX
+                INC A
+                INC A
+
+                CMP.W #$0022
+                BNE .loop2
 
                 RTL
 
 RefillTilemapOnScrollBg1Mod:
-                
+
 
                 ;Vertical refill
-                LDA.W playerLastCamY 
-                AND.W #$FFF8         
-                STA.B tmp32          
-                LDA.B playerCamY     
-                AND.W #$FFF8         
+                LDA.W playerLastCamY
+                AND.W #$FFF0
+                STA.B tmp32
+                LDA.B playerCamY
+                AND.W #$FFF0
 
-                SEC                  
-                SBC.B tmp32          
-                BEQ .refillX         
-                BPL .goDown          
+                SEC
+                SBC.B tmp32
+                BEQ .refillX
+                BPL .goDown
 
                 JSR.W RefillRowUpMod
                 BRA .refillX
@@ -23459,7 +23293,7 @@ RefillTilemapOnScrollBg1Mod:
                 LDA.B playerCamX                                ;INSERT|         ; load the current camera X position
                 AND.W #$FFF8                                    ;INSERT|         ; align to half metatile instead of full metatile
                 SEC                                             ;INSERT|         ; set carry for subtraction
-                SBC.B tmp32                                     ;INSERT|         ; subtract the floored values: 
+                SBC.B tmp32                                     ;INSERT|         ; subtract the floored values:
 
                 BEQ .updateLastCam                              ;INSERT|         ; if the difference is zero, no horizontal movement occurred, so skip the refill logic
 
@@ -23475,7 +23309,7 @@ RefillTilemapOnScrollBg1Mod:
                 STA.W playerLastCamX                             ; and store it as the last camera X position for the next frame's comparison
                 LDA.B playerCamY                                 ; load the current camera Y position
                 STA.W playerLastCamY                             ; and store it as the last camera Y position for the next frame's comparison
-                RTL                                            
+                RTL
 
 
 RefillColumnRightMod:
@@ -23489,55 +23323,42 @@ RefillColumnRightMod:
                 ORA.W #$E000                                    ;INSERT|
              +: STA.W refillColTileX                            ;INSERT|
 
-
                 LDA.B playerCamX                                ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BEQ .secondHalf                                 ;INSERT|
+                BEQ .farHalf                                 ;INSERT|
 
-
+                LDY.W refillRowTileY                            ;INSERT|
+                DEY                                             ;INSERT|
+                DEY                                             ;INSERT|
                 LDA.W refillColTileX                            ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0022                                    ;INSERT|
                 TAX                                             ;INSERT|
-                LDY.W refillRowTileY                            ;INSERT|
-                LDA.B playerCamY                                ;INSERT|
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY                                             ;INSERT|
-                DEY                                             ;INSERT|
-
-             +: LDA.W #$0022                                    ;INSERT|
-
+                LDA.W #$0022                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_right            ;INSERT|
 
 
-   .secondHalf: LDA.B playerCamX                                ;INSERT|
+      .farHalf: LDA.B playerCamX                                ;INSERT|
                 SEC                                             ;INSERT|
                 SBC.W playerLastCamX                            ;INSERT|
                 CMP.W #$0009                                    ;INSERT|
                 BCC .exit                                       ;INSERT|
 
+                LDY.W refillRowTileY                            ;INSERT|
+                DEY                                             ;INSERT|
+                DEY                                             ;INSERT|
                 LDA.W refillColTileX                            ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0020                                    ;INSERT|
                 TAX                                             ;INSERT|
-                LDY.W refillRowTileY                            ;INSERT|
-                LDA.B playerCamY                                ;INSERT|
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY                                             ;INSERT|
-                DEY                                             ;INSERT|
-
-             +: LDA.W #$0020                                    ;INSERT|
-
+                LDA.W #$0020                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_right            ;INSERT|
-
 
          .exit: RTS                                             ;INSERT|
 
@@ -23547,7 +23368,6 @@ RefillColumnLeftMod:
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
-
                 AND.W #$FFFE                                    ;INSERT|
                 LDX.B playerCamX                                ;INSERT|
                 BPL +                                           ;INSERT|
@@ -23557,619 +23377,268 @@ RefillColumnLeftMod:
 
                 LDA.B playerCamX                                ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BNE .firstHalf                                  ;INSERT|
+                BNE .farHalf                                  ;INSERT|
 
+                LDY.W refillRowTileY                            ;INSERT|
+                DEY
+                DEY
                 LDX.W refillColTileX                            ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
-                LDY.W refillRowTileY                            ;INSERT|
-                LDA.B playerCamY
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY 
-                DEY
-
-             +: LDA.W #$0002                                    ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_left             ;INSERT|
 
 
-    .firstHalf: LDA.W playerLastCamX                            ;INSERT|
+      .farHalf: LDA.W playerLastCamX                            ;INSERT|
                 SEC                                             ;INSERT|
                 SBC.W playerCamX                                ;INSERT|
                 CMP.W #$0009                                    ;INSERT|
                 BCC .exit                                       ;INSERT|
+
+                LDY.W refillRowTileY
+                DEY
+                DEY
                 LDX.W refillColTileX                            ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
-                LDY.W refillRowTileY 
-                LDA.B playerCamY
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY 
-                DEY
-             +: LDA.W #$0004                                    ;INSERT|
+                LDA.W #$0004                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_left             ;INSERT|
-
 
          .exit: RTS                                             ;INSERT|
 
 
 RefillRowDownMod:
-                LDA.B playerCamY                                ;INSERT| ;load camera
-                LSR A                                           ;INSERT| ;devide by 8 to get tile count
-                LSR A                                           ;INSERT|
-                LSR A                                           ;INSERT| 
-                AND.W #$FFFE                                    ;INSERT|
-                LDX.B playerCamY                                ;INSERT| 
-                BPL +                                           ;INSERT|
-                ORA.W #$E000                                    ;INSERT| ;preserve negative
-             +: STA.W refillRowTileY                            ;INSERT|
+                LDA.W refillRowTileY                                ;INSERT| ;load camera
+                INC A : INC A
+                STA.W refillRowTileY
 
-                STZ.B tmp34
-                LDA.W modFlags
-                AND.W #$0002
-                BEQ +        ;The and will set it to 0, so no need to manually load 0
-                LDA.W #$0180
-                STA.B tmp34
-
-             +: PHA
-                LDA.W playerCamY                                ;INSERT|
-                SEC
-                SBC.L snapCamYOffset
-                PHA
-                CMP.W #$0080     ;If the current version of the camera is now hovering over 0xF even a little, jump up.
-                BCC +
-                JMP .jumpUp                                     ;INSERT|
-                
-             +: LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.W refillSnapRowTileY                          
-                PLA
-                PHA
-                AND.W #$0008                                    ;INSERT|
-                BEQ .secondHalf                                 ;INSERT|
-
-                JSR.W GetRowStageXMod
-                LDA.W refillRowTileY                            ;INSERT| 
+                LDA.W refillRowTileY                            ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
-                LDA.W #$0010                                    ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-                PLX
+                LDX.W refillColTileX
+                LDA.B playerCamX
+                BNE +
+                DEX : DEX
 
-                PLA
-                CMP.W #$0010
-                PLA         ;wierd way to do it, but pull should affect C flag, so it works
-                BCC .skip
-                
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC
-                ADC.W #$000C                                    ;INSERT|
-                TAY
-
-                LDA.W #$0001
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$FFFE
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-
-         .skip: LDA.W #$0040                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                JMP.W scanBoxPrepVerticalMod_down               ;INSERT|
-
-   .secondHalf: LDA.B playerCamY                                ;INSERT|
-                SEC                                             ;INSERT|
-                SBC.W playerLastCamY                            ;INSERT|
-                CMP.W #$0009                                    ;INSERT|
-                BCC .exit                                       ;INSERT|
-
-                JSR.W GetRowStageXMod
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000E                                    ;INSERT|
-                TAY                                             ;INSERT|
-                LDA.W #$000E                                    ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-                PLX
-
-                PLA
-                CMP.W #$0010
-                PLA
-                BCC .skip2
-
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC
-                ADC.W #$000A                                    ;INSERT|
-                TAY
-
-                LDA.W #$0001
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$FFFC
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-
-        .skip2: LDA.W #$0040                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                JMP.W scanBoxPrepVerticalMod_down               ;INSERT|
-        
-        .exit:  PLA
-                PLA
-                RTS
-
-       .jumpUp: 
-
-                LDA.L snapCamYOffset
-                CLC
-                ADC.W #$0070
-                STA.L snapCamYOffset
-
-                LDA.L snapCamYTileOffset
-                CLC
-                ADC.W #$0007
-                STA.L snapCamYTileOffset
-
-                PLA
-                LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.W refillSnapRowTileY
-
-                JSR.W GetRowStageXMod
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC
-                ADC.W #$000A                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-                PLX
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000C                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PLA
-                PHA
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-                PLX
-                LDA.W refillRowTileY                            ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000E                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PLA
-                CLC
-                ADC.W #$0100
-                STA.W tmp34
-
-                LDA.W #$0002
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0180
+             +: LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowMod                        ;INSERT|
 
                 LDA.W #$0040                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 JMP.W scanBoxPrepVerticalMod_down               ;INSERT|
+
 
 RefillRowUpMod:
-                LDA.B playerCamY                              
-                LSR A                                         
-                LSR A                                         
-                LSR A                                         
-                AND.W #$FFFE                                  
-                LDX.B playerCamY                              
-                BPL +                                         
-                ORA.W #$E000                                 
-             +: STA.W refillRowTileY                          
+                LDA.W refillRowTileY
+                DEC A : DEC A
+                STA.W refillRowTileY
 
-                STZ.B tmp34
-                LDA.W modFlags
-                AND.W #$0002
-                BEQ +
-                LDA.W #$0180
-                STA.B tmp34
-
-             +: PHA
-                LDA.W playerCamY                                ;INSERT|
-                SEC
-                SBC.L snapCamYOffset
-                PHA
-                CMP.W #$0010
-                BCS +
-                JMP .jumpDown                                   ;INSERT|
-                
-             +: LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.W refillSnapRowTileY                          
-                PLA
-                PHA
-                AND.W #$0008                                  
-                BNE .secondHalf                                     
-
-                JSR.W GetRowStageXMod
-                LDY.W refillRowTileY                                                                     
-                DEY
-                DEY
-                LDA.W #$FFFE                                  
-                PHX
-                JSR.W BuildTilemapRowMod                         
-                PLX
-
-
-                PLA
-                CMP.W #$0080
-                PLA
-                BCS .skip
-
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDY.W refillRowTileY 
-                INY : INY 
-
-                LDA.W #$0001
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0010
-                JSR.W BuildTilemapRowMod
-
-
-         .skip: LDA.W #$0040                                  
-                JSR.W SetTilemapUpdateBitsMod                        
-                JMP.W scanBoxPrepVerticalMod_up
-
-
-   .secondHalf: LDA.W playerLastCamY                          
-                SEC                                           
-                SBC.B playerCamY                              
-                CMP.W #$0009                                  
-                BCC .exit                                     
-
-                JSR.W GetRowStageXMod
                 LDY.W refillRowTileY
-                LDA.W #$0000
-                PHX
-                JSR.W BuildTilemapRowMod                         
-                PLX
+                DEY
+                DEY
+                LDX.W refillColTileX
+                LDA.B playerCamX
+                BNE +
+                DEX : DEX
 
-                PLA
-                CMP.W #$0080
-                PLA
-                BCS .skip2
-
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDY.W refillRowTileY                            ;INSERT|
-                INY : INY : INY : INY
-                
-                LDA.W #$0001
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0012
+             +: LDA.W #$FFFE
                 JSR.W BuildTilemapRowMod
 
-        .skip2: LDA.W #$0040                                  
-                JSR.W SetTilemapUpdateBitsMod                        
+                LDA.W #$0040
+                JSR.W SetTilemapUpdateBitsMod
                 JMP.W scanBoxPrepVerticalMod_up
-
-         .exit: PLA
-                PLA
-                RTS                                           
-
-     .jumpDown:
-                LDA.L snapCamYOffset
-                SEC
-                SBC.W #$0070
-                STA.L snapCamYOffset
-
-                LDA.L snapCamYTileOffset
-                SEC
-                SBC.W #$0007
-                STA.L snapCamYTileOffset
-                
-                PLA
-                LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.W refillSnapRowTileY                          
-
-                JSR.W GetRowStageXMod
-                LDY.W refillRowTileY                            ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-                PLX
-
-                LDY.W refillRowTileY                            ;INSERT|
-                INY : INY
-                PLA
-                PHA
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                PHX
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-                PLX
-                LDY.W refillRowTileY                            ;INSERT|
-                INY : INY : INY : INY
-                PLA
-                CLC
-                ADC.W #$0100
-                STA.W tmp34
-
-                LDA.W #$0002
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$01C0
-                JSR.W BuildTilemapRowMod                        ;INSERT|
-
-                LDA.W #$0040                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                JMP.W scanBoxPrepVerticalMod_down               ;INSERT|
-
-
-
-GetRowStageXMod:    ;returns X = tile-x of the row window start
-                LDA.B playerCamX
-                LSR A
-                LSR A
-                LSR A
-                AND.W #$FFFE
-                LDX.B playerCamX
-                BPL +
-                ORA.W #$E000
-             +: STA.W refillColTileX
-                LDA.B playerCamX
-                AND.W #$0008
-                LSR A
-                LSR A 
-                INC : INC 
-                CLC
-                ADC.W refillColTileX
-                TAX
-                RTS
-
 
 
 BuildTilemapColMod:
-                PHA                                 
-                TXA                                 
-                ASL A                               
-                TXA                                 
-                ROR A                               
-                TAX                                 
-                TYA                                 
-                ASL A                               
-                TYA                                 
-                ROR A                               
-                TAY                                 
-
+                PHY
+                PHA
+                TXA
+                ASL A
+                TXA
+                ROR A
+                TAX
                 TYA
-                SEC
-                SBC.L snapCamYTileOffset
-            
                 ASL A
-                ASL A
-                STA.W refillStageStart
-                STA.B tmp34
-                CLC
-                ADC.W #$0024
-                STA.B tmp36
+                TYA
+                ROR A
+                TAY
+
+                STZ.B tmp34
                 LDA.W modFlags
                 BIT.W #$0002
                 BEQ .loop
                 LDA.W #$0080
-                ORA.B tmp34
                 STA.B tmp34
 
-         .loop: JSR.W FetchConvertMetatileColMod       
-                INY                                 
-                LDA.B tmp34                         
-                CLC                                 
-                ADC.W #$0004                        
-                STA.B tmp34                         
-                AND.W #$007F
-                CMP.B tmp36                        
-                BCC .loop                           
-
-                LDA.W refillStageStart
-                CMP.W #$0018
-                BCS .skip
-
-                LDA.W refillRowTileY
-                SEC
-                SBC.W #$0007
-                TAY
-
-        .loop2: JSR.W FetchConvertMetatileColMod       
-                INY                                 
-                LDA.B tmp34                         
-                CLC                                 
-                ADC.W #$0004                        
-                STA.B tmp34                         
-                AND.W #$007F
-                CMP.W #$0040                        
-                BCC .loop2                           
-
-                LDA.W refillStageStart
-                BEQ .skip2
-
-         .skip: LDA.B tmp34
-                AND.W #$FF80
+         .loop: JSR.W FetchConvertMetatileColMod
+                INY
+                LDA.B tmp34
+                CLC
+                ADC.W #$0004
                 STA.B tmp34
-                
-                LDA.L snapCamYOffset 
-                LSR A : LSR A : LSR A : LSR A 
-                CLC
-                ADC.W #$0007
-                TAY
+                CMP.B #$002C
+                BCC .loop
 
-        .loop3: JSR.W FetchConvertMetatileColMod       
-                INY                                 
-                LDA.B tmp34                         
-                CLC                                 
-                ADC.W #$0004                        
-                STA.B tmp34                         
-                AND.W #$007F
-                CMP.W refillStageStart                        
-                BCC .loop3                           
-                
-        .skip2: PLA                                                                  
-                CLC                                 
-                ADC.W refillColTileX                 
-                AND.W #$001F                         
+                PLA
                 CLC
-                ADC.W tilemapBaseLo
+                ADC.W refillColTileX
+                AND.W #$001F
+                CLC
+                ADC.W tilemapBaseLeft
                 STA.W P1colDmaDest0
+                STA.W P1colDmaDest1
 
+                PLA
+                AND.W #$001F
+                ASL A
+                STA.B tmp32
+                TAY
+                LDA.W data_Xtimes20,Y
+                CLC
+                ADC.W P1colDmaDest0
+                STA.W P1colDmaDest0
+                LDA.W #$0040
+                SEC
+                SBC.B tmp32
+                CMP.W #$002C
+                BMI +
+                LDA.W #$002C
+             +: STA.W P1colDmaLen0
+                LDA.W #$002C
+                SEC
+                SBC.W P1colDmaLen0
+                BPL + 
+                LDA.W #$0000
+             +: STA.W P1colDmaLen1
                 RTS
 
 FetchConvertMetatileColMod:
-                STX.B refillSaveX                    
-                STY.B refillSaveY                    
-                CPX.W levelWidthMetaTiles            
-                BCS +                                
-                CPY.W levelHeightMetaTiles           
-                BCC .main                            
+                STX.B refillSaveX
+                STY.B refillSaveY
+                CPX.W levelWidthMetaTiles
+                BCS +
+                CPY.W levelHeightMetaTiles
+                BCC .main
 
-             +: LDA.W levelWrapFlags                 
-                BIT.W #$0002                         
-                BEQ .skip                            
-                STX.B tmp32                          
-                LDA.W levelWidthMetaTiles            
-                DEC A                                
-                AND.B tmp32                          
-                TAX                                  
-                STY.B tmp32                          
-                LDA.W levelHeightMetaTiles           
-                DEC A                                
-                AND.B tmp32                          
-                TAY                                  
-                BRA .main                            
-
-
-         .skip: BIT.W #$0008                         
-                BEQ .skip2                           
-                LDX.B tmp34                          
-                LDA.W tileAttrOr                     
-                STA.L !P1colSmtLU,X              
-                STA.L !P1colSmtLD,X               
-                STA.L !P1colSmtRD,X                   
-                STA.L !P1colSmtRU,X                   
-                LDX.B refillSaveX                    
-                LDY.B refillSaveY                    
-                RTS                                  
+             +: LDA.W levelWrapFlags
+                BIT.W #$0002
+                BEQ .skip
+                STX.B tmp32
+                LDA.W levelWidthMetaTiles
+                DEC A
+                AND.B tmp32
+                TAX
+                STY.B tmp32
+                LDA.W levelHeightMetaTiles
+                DEC A
+                AND.B tmp32
+                TAY
+                BRA .main
 
 
-        .skip2: CPX.W levelWidthMetaTiles            
-                BCC .skip3                           
-                                                     
-                                                     
-                CPX.W #$8000                         
-                BCC +                                
-                LDX.W #$0000                         
-                BRA .skip3                           
+         .skip: BIT.W #$0008
+                BEQ .skip2
+                LDX.B tmp34
+                LDA.W tileAttrOr
+                STA.L !P1colSmtLU,X
+                STA.L !P1colSmtLD,X
+                STA.L !P1colSmtRD,X
+                STA.L !P1colSmtRU,X
+                LDX.B refillSaveX
+                LDY.B refillSaveY
+                RTS
 
 
-             +: LDX.W levelWidthMetaTiles            
-                DEX                                  
-
-        .skip3: CPY.W levelHeightMetaTiles           
-                BCC .main                           
-                CPY.W #$8000                         
-                BCC +                                
-                LDY.W #$0000                         
-                BRA .main                           
+        .skip2: CPX.W levelWidthMetaTiles
+                BCC .skip3
 
 
-             +: LDY.W levelHeightMetaTiles           
-                DEY                                  
+                CPX.W #$8000
+                BCC +
+                LDX.W #$0000
+                BRA .skip3
 
-         .main: STY.B mulMultiplicand                
-                LDA.W levelRowStride                 
-                STA.B mulMultiplierLo                
-                JSL.L Far_Mul8x16                        
-                TXA                                  
-                ASL A                                
-                ADC.B mulResult                      
-                TAY                                  
-                LDA.B [levelTileMapPtr],Y            
-                AND.W #$03FF                                                                
-                ASL A                                
-                ASL A                                
-                ASL A                                
-                TAY                                  
-                LDA.B [tileVisualPtr],Y              
-                ORA.W tileAttrOr                     
-                LDX.B tmp34                          
-                STA.L !P1colSmtLU,X              
-                INY                                  
-                INY                                  
-                LDA.B [tileVisualPtr],Y              
-                ORA.W tileAttrOr                     
-                STA.L !P1colSmtRU,X               
-                INY                                  
-                INY                                  
-                LDA.B [tileVisualPtr],Y              
-                ORA.W tileAttrOr                     
-                STA.L !P1colSmtLD,X                   
-                INY                                  
-                INY                                  
-                LDA.B [tileVisualPtr],Y              
-                ORA.W tileAttrOr                     
-                STA.L !P1colSmtRD,X                   
-                LDX.B refillSaveX                    
-                LDY.B refillSaveY                    
-                RTS                                  
+
+             +: LDX.W levelWidthMetaTiles
+                DEX
+
+        .skip3: CPY.W levelHeightMetaTiles
+                BCC .main
+                CPY.W #$8000
+                BCC +
+                LDY.W #$0000
+                BRA .main
+
+
+             +: LDY.W levelHeightMetaTiles
+                DEY
+
+         .main: STY.B mulMultiplicand
+                LDA.W levelRowStride
+                STA.B mulMultiplierLo
+                JSL.L Far_Mul8x16
+                TXA
+                ASL A
+                ADC.B mulResult
+                TAY
+                LDA.B [levelTileMapPtr],Y
+                AND.W #$03FF
+                ASL A
+                ASL A
+                ASL A
+                TAY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                LDX.B tmp34
+                STA.L !P1colSmtLU,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.L !P1colSmtRU,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.L !P1colSmtLD,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.L !P1colSmtRD,X
+                LDX.B refillSaveX
+                LDY.B refillSaveY
+                RTS
 
 
 ; INPORTANT:
 ; A = row offset for screen
 ; X and Y = world coordinates for loading
 BuildTilemapRowMod:
-                PHA                                                                            
+                PHA
                 TXA                                      ; devide by 2, but perserve negative flag
-                ASL A                                    
-                TXA                                      
-                ROR A                                    
-                TAX                                      
+                ASL A
+                TXA
+                ROR A
+                TAX
                 TYA                                      ; devide by 2, but perserve negative flag
-                ASL A                                    
-                TYA                                      
-                ROR A                                    
-                TAY                                      
+                ASL A
+                TYA
+                ROR A
+                TAY
 
                 TXA
                 AND.W #$000F
-            
+
                 ASL A
                 ASL A
                 STA.W refillStageStart
@@ -24177,21 +23646,21 @@ BuildTilemapRowMod:
                 ADC.B tmp34
                 STA.B tmp34
 
-         .loop: JSR.W FetchConvertMetatileRowMod            
-                                                         
-                INX                                      
-                LDA.B tmp34                     
-                CLC                                      
-                ADC.W #$0004                             
+         .loop: JSR.W FetchConvertMetatileRowMod
+
+                INX
+                LDA.B tmp34
+                CLC
+                ADC.W #$0004
                 STA.B tmp34
                 AND.W #$007F
-                CMP.W #$0040                             
-                BCC .loop                        
-        
+                CMP.W #$0040
+                BCC .loop
+
                 LDA.W refillStageStart
                 BEQ .skip
-                
-            
+
+
                 LDA.B tmp34
                 AND.W #$FF80
                 STA.B tmp34
@@ -24207,126 +23676,110 @@ BuildTilemapRowMod:
                 BCC .loop2
 
 
-         .skip: LDA.L rowLenFlags
-                BIT.W #$0002
-                BNE .snap ;if the second flag is set, do a snap dest instead
-
-                PLA                     ; row offset 
+         .skip: PLA                     ; row offset
                 CLC
-                ADC.W refillSnapRowTileY ;add camera
-                ASL A                     ;convert to 16bit pointer 
+                ADC.W refillRowTileY ;add camera
+                AND.W #$001F
+                ASL A                     ;convert to 16bit pointer
                 TAX
                 LDA.L data_Xtimes20,X     ; row * $20
-                CLC
-                ADC.W tilemapBaseLo     ; P1 subscreen base
-                STA.W P1rowDmaDest1
-        
-                LDA.L rowLenFlags
-                BIT.W #$0001
-                BNE +    ;if the first flag is set, this is the second row, so we don't want to overwrite the first scroll dest.
-                LDA.W P1rowDmaDest1 ;else, we want to update dest0
-                STA.W P1rowDmaDest0
-             +: RTS
-
-         .snap: PLA
-                CLC
-                ADC.W tilemapBaseLo
+                ADC.W tilemapBaseLeft       ; Carry set by ASL
                 STA.W P1rowDmaDest0
                 RTS
 
 FetchConvertMetatileRowMod:
-                STX.B refillSaveX                
-                STY.B refillSaveY                
-                CPX.W levelWidthMetaTiles        
-                BCS +                            
-                CPY.W levelHeightMetaTiles       
-                BCC .main                        
+                STX.B refillSaveX
+                STY.B refillSaveY
+                CPX.W levelWidthMetaTiles
+                BCS +
+                CPY.W levelHeightMetaTiles
+                BCC .main
 
-             +: LDA.W levelWrapFlags             
-                BIT.W #$0002                     
-                BEQ .skip                        
-                STX.B tmp32                      
-                LDA.W levelWidthMetaTiles        
-                DEC A                            
-                AND.B tmp32                      
-                TAX                              
-                STY.B tmp32                      
-                LDA.W levelHeightMetaTiles       
-                DEC A                            
-                AND.B tmp32                      
-                TAY                              
-                BRA .main                        
-
-
-         .skip: BIT.W #$0008                     
-                BEQ .skip2                       
-                LDX.B tmp34                      
-                LDA.W tileAttrOr                 
-                STA.L !P1row0smtLU,X             
-                STA.L !P1row0smtLD,X             
-                STA.L !P1row0smtRD,X             
-                STA.L !P1row0smtRU,X             
-                LDX.B refillSaveX                
-                RTS                              
-                
-        .skip2: CPX.W levelWidthMetaTiles        
-                BCC .skip3                       
-                CPX.W #$8000                     
-                BCC +                            
-                LDX.W #$0000                     
-                BRA .skip3                       
+             +: LDA.W levelWrapFlags
+                BIT.W #$0002
+                BEQ .skip
+                STX.B tmp32
+                LDA.W levelWidthMetaTiles
+                DEC A
+                AND.B tmp32
+                TAX
+                STY.B tmp32
+                LDA.W levelHeightMetaTiles
+                DEC A
+                AND.B tmp32
+                TAY
+                BRA .main
 
 
-             +: LDX.W levelWidthMetaTiles        
-                DEX                              
+         .skip: BIT.W #$0008
+                BEQ .skip2
+                LDX.B tmp34
+                LDA.W tileAttrOr
+                STA.W !P1rowSmtLU,X
+                STA.W !P1rowSmtLD,X
+                STA.W !P1rowSmtRD,X
+                STA.W !P1rowSmtRU,X
+                LDX.B refillSaveX
+                RTS
 
-        .skip3: CPY.W levelHeightMetaTiles       
-                BCC .main                        
-                CPY.W #$8000                     
-                BCC +                            
-                LDY.W #$0000                     
-                BRA .main                        
+        .skip2: CPX.W levelWidthMetaTiles
+                BCC .skip3
+                CPX.W #$8000
+                BCC +
+                LDX.W #$0000
+                BRA .skip3
 
 
-             +: LDY.W levelHeightMetaTiles       
-                DEY                              
+             +: LDX.W levelWidthMetaTiles
+                DEX
 
-         .main: STY.B mulMultiplicand            
-                LDA.W levelRowStride             
-                STA.B mulMultiplierLo            
-                JSL.L Far_Mul8x16                
-                TXA                              
-                ASL A                            
-                ADC.B mulResult                  
-                TAY                              
-                LDA.B [levelTileMapPtr],Y        
-                AND.W #$03FF                     
-                ASL A                            
-                ASL A                            
-                ASL A                            
-                TAY                              
-             +: LDA.B [tileVisualPtr],Y          
-                LDX.B tmp34                      
-                ORA.W tileAttrOr                 
-                STA.L !P1row0smtLU,X             
-                INY                              
-                INY                              
-                LDA.B [tileVisualPtr],Y          
-                ORA.W tileAttrOr                 
-                STA.L !P1row0smtRU,X             
-                INY                              
-                INY                              
-                LDA.B [tileVisualPtr],Y          
-                ORA.W tileAttrOr                 
-                STA.L !P1row0smtLD,X             
-                INY                              
-                INY                              
-                LDA.B [tileVisualPtr],Y          
-                ORA.W tileAttrOr                 
-                STA.L !P1row0smtRD,X             
-                LDX.B refillSaveX                
-                LDY.B refillSaveY                
-                RTS                              
+        .skip3: CPY.W levelHeightMetaTiles
+                BCC .main
+                CPY.W #$8000
+                BCC +
+                LDY.W #$0000
+                BRA .main
+
+
+             +: LDY.W levelHeightMetaTiles
+                DEY
+
+         .main: STY.B mulMultiplicand
+                LDA.W levelRowStride
+                STA.B mulMultiplierLo
+                JSL.L Far_Mul8x16
+                TXA
+                ASL A
+                ADC.B mulResult
+                TAY
+                LDA.B [levelTileMapPtr],Y
+                AND.W #$03FF
+                ASL A
+                ASL A
+                ASL A
+                TAY
+             +: LDA.B [tileVisualPtr],Y
+                LDX.B tmp34
+                ORA.W tileAttrOr
+                STA.W !P1rowSmtLU,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.W !P1rowSmtRU,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.W !P1rowSmtLD,X
+                INY
+                INY
+                LDA.B [tileVisualPtr],Y
+                ORA.W tileAttrOr
+                STA.W !P1rowSmtRD,X
+                LDX.B refillSaveX
+                LDY.B refillSaveY
+                RTS
 
 
 UploadTilemapRowP1:
@@ -24336,106 +23789,84 @@ UploadTilemapRowP1:
                 LDA.B #$18
                 STA.W BBAD0
                 REP #$30
-                
-                LDA.L rowLenFlags
-                BIT.W #$0001
-                BNE .2row
-                BIT.W #$0002 
-                BNE .3row
 
-                LDA.W P1rowDmaDest0                       
-                STA.W VMADDL                             
-                LDA.W #$3A00                          
-                STA.W A1TL0                              
-                LDA.W #$0080                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-                RTL
-
-         .2row: LDA.W P1rowDmaDest0                       
-                STA.W VMADDL                             
-                LDA.W #$3A00                          
-                STA.W A1TL0                              
-                LDA.W #$0080                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-
-                LDA.W P1rowDmaDest1
+                LDA.W P1rowDmaDest0
                 STA.W VMADDL
-                LDA.W #$3A80
+                LDA.W #$1700
                 STA.W A1TL0
                 LDA.W #$0080
                 STA.W DASL0
                 SEP #$30
+                LDA.B #$7E
+                STA.W A1B0
                 LDA.B #$01
-                STA.W MDMAEN                             
-                REP #$30                                 
+                STA.W MDMAEN
+                REP #$30
                 RTL
 
-         .3row: LDA.W P1rowDmaDest0
-                STA.W VMADDL                             
-                LDA.W #$3A00                          
-                STA.W A1TL0                              
-                LDA.W #$0180                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-                RTL
 
 UploadTilemapColumnP1:
-                SEP #$30                                
-                LDA.B #$81 
+                SEP #$30
+                LDA.B #$81
                 STA.W VMAIN
-                LDA.B #$01                               
-                STA.W DMAP0                              
-                LDA.B #$18                               
-                STA.W BBAD0                              
+                LDA.B #$01
+                STA.W DMAP0
+                LDA.B #$18
+                STA.W BBAD0
 
-                REP #$30                                 
-                LDA.W P1colDmaDest0                      
-                STA.W VMADDL                             
-                LDA.W #$1700                             
-                STA.W A1TL0                              
-                LDA.W #$0040                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-
-            ;SECOND COLUMN
                 REP #$30
                 LDA.W P1colDmaDest0
-                INC                       
-                STA.W VMADDL                             
-                LDA.W #$1740                             
-                STA.W A1TL0                              
-                LDA.W #$0040                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
+                STA.W VMADDL
+                LDA.W #$3E30
+                STA.W A1TL0
+                LDA.W P1colDmaLen0
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$7E
+                STA.W A1B0
+                LDA.B #$01
+                STA.W MDMAEN
 
-                LDA.B #$80 
+                LDA.W P1colDmaLen1
+                BEQ .skip
+
+                REP #$30
+                LDA.W P1colDmaDest1
+                STA.W VMADDL
+                LDA.W P1colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+         .skip: REP #$30
+                LDA.W P1colDmaDest0
+                INC
+                STA.W VMADDL
+                LDA.W #$3E64
+                STA.W A1TL0
+                LDA.W P1colDmaLen0
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+                LDA.W P1colDmaLen1
+                BEQ .skip2
+
+                REP #$30
+                LDA.W P1colDmaDest1
+                INC
+                STA.W VMADDL
+                LDA.W P1colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+        .skip2: LDA.B #$80
                 STA.W VMAIN
-                REP #$30                                 
+                REP #$30
                 RTL
 
 UploadTilemapRowP2:
@@ -24445,108 +23876,84 @@ UploadTilemapRowP2:
                 LDA.B #$18
                 STA.W BBAD0
                 REP #$30
-                
-                LDA.L p2rowLenFlags
-                BIT.W #$0001
-                BNE .2row
-                BIT.W #$0002 
-                BNE .3row
 
-                LDA.W P2rowDmaDest0                       
-                STA.W VMADDL                             
-                LDA.W #$3B80                          
-                STA.W A1TL0                              
-                LDA.W #$0080                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-                RTL
-
-         .2row: LDA.W P2rowDmaDest0                       
-                STA.W VMADDL                             
-                LDA.W #$3B80                          
-                STA.W A1TL0                              
-                LDA.W #$0080                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-
-                LDA.W P2rowDmaDest1
+                LDA.W P2rowDmaDest0
                 STA.W VMADDL
-                LDA.W #$3C00
+                LDA.W #$1780
                 STA.W A1TL0
                 LDA.W #$0080
                 STA.W DASL0
                 SEP #$30
+                LDA.B #$7E
+                STA.W A1B0
                 LDA.B #$01
-                STA.W MDMAEN                             
-                REP #$30                                 
-                RTL
-
-         .3row: LDA.W P2rowDmaDest0
-                STA.W VMADDL                             
-                LDA.W #$3B80                          
-                STA.W A1TL0                              
-                LDA.W #$0180                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
+                STA.W MDMAEN
+                REP #$30
                 RTL
 
 UploadTilemapColumnP2:
-                SEP #$30                                
-                LDA.B #$81 
+                SEP #$30
+                LDA.B #$81
                 STA.W VMAIN
-                LDA.B #$01                               
-                STA.W DMAP0                              
-                LDA.B #$18                               
-                STA.W BBAD0                              
+                LDA.B #$01
+                STA.W DMAP0
+                LDA.B #$18
+                STA.W BBAD0
 
-                REP #$30                                 
-                LDA.W P2colDmaDest0                      
-                STA.W VMADDL                             
-                LDA.W #$1780                             
-                STA.W A1TL0                              
-                LDA.W #$0040                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-
-            ;SECOND COLUMN
                 REP #$30
                 LDA.W P2colDmaDest0
-                INC                       
-                STA.W VMADDL                             
-                LDA.W #$17C0                             
-                STA.W A1TL0                              
-                LDA.W #$0040                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
+                STA.W VMADDL
+                LDA.W #$3EB0
+                STA.W A1TL0
+                LDA.W P2colDmaLen0
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$7E
+                STA.W A1B0
+                LDA.B #$01
+                STA.W MDMAEN
 
-                LDA.B #$80 
+                LDA.W P2colDmaLen1
+                BEQ .skip
+
+                REP #$30
+                LDA.W P2colDmaDest1
+                STA.W VMADDL
+                LDA.W P2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+         .skip: REP #$30
+                LDA.W P2colDmaDest0
+                INC
+                STA.W VMADDL
+                LDA.W #$3EE4
+                STA.W A1TL0
+                LDA.W P2colDmaLen0
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+                LDA.W P2colDmaLen1
+                BEQ .skip2
+
+                REP #$30
+                LDA.W P2colDmaDest1
+                INC
+                STA.W VMADDL
+                LDA.W P2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+        .skip2: LDA.B #$80
                 STA.W VMAIN
-                REP #$30                                 
+                REP #$30
                 RTL
-
 
 
 FillTilemapFullBg2Mod:
@@ -24558,7 +23965,7 @@ FillTilemapFullBg2Mod:
                 AND.W #$FFFE                                    ;80C65E|
                 STA.W refillBg2ColTileX                         ;80C661|8016C9
                 TAX                                             ;80C664|
-                
+
                 LDA.W parallaxCamY                              ;80C665|8016A7
                 STA.W parallaxLastCamY                               ;80C668|8016AF
                 LSR A                                           ;80C66B|
@@ -24567,15 +23974,6 @@ FillTilemapFullBg2Mod:
                 AND.W #$FFFE                                    ;80C66E|
                 STA.W refillBg2RowTileY                         ;80C671|8016CB
                 TAY                                             ;80C674|
-                
-                LDA.W parallaxCamY                              ;INSERT|
-                SEC
-                SBC.L bg2SnapCamYOffset
-                LSR A                                     
-                LSR A                                     
-                LSR A                                     
-                AND.W #$FFFE                              
-                STA.L refillSnapBg2RowTileY 
 
                 LDA.W gameModeFlags                             ;80C675|8019E3
                 BIT.W #$0004                                    ;80C678|
@@ -24674,19 +24072,19 @@ FillTilemapFullBg2Mod:
 
 
 RefillTilemapOnScrollBg2Mod:
-                LDA.W ram_1A00                              
+                LDA.W ram_1A00
                 BMI .exit                                       ;INSERT|
 
                 ;Vertical refill
-                LDA.W parallaxLastCamY                               ;80C7DE|8016AF
-                AND.W #$FFF8                                    ;80C7E1|
-                STA.B tmp32                                     ;80C7E4|000032
-                LDA.W parallaxCamY                              ;80C7E6|8016A7
-                AND.W #$FFF8                                    ;80C7E9|
-                SEC                                             ;80C7EC|
-                SBC.B tmp32                                     ;80C7ED|000032
-                BEQ .refillX                                    ;80C7EF|80C7FB   ; no vertical crossing -> horizontal check
-                BPL .goDown                                     ;80C7F1|80C7F8   ; positive delta = camera moved DOWN
+                LDA.W parallaxLastCamY 
+                AND.W #$FFF0           
+                STA.B tmp32            
+                LDA.W parallaxCamY     
+                AND.W #$FFF8           
+                SEC                    
+                SBC.B tmp32            
+                BEQ .refillX           
+                BPL .goDown            
 
                 JSR.W RefillRowUpBg2Mod
                 BRA .refillX
@@ -24712,7 +24110,7 @@ RefillTilemapOnScrollBg2Mod:
 
              +: JSR.W RefillColumnRightBg2Mod                   ;INSERT|
 
-    .updateLastCam: 
+    .updateLastCam:
                 LDA.W parallaxCamX                              ;80C818|8016A5
                 STA.W parallaxLastCamX                          ;80C81B|8016AD
                 LDA.W parallaxCamY                              ;80C81E|8016A7
@@ -24735,51 +24133,40 @@ RefillColumnRightBg2Mod:
 
                 LDA.W parallaxCamX                              ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BEQ .firstHalf                                  ;INSERT|
+                BEQ .farHalf                                  ;INSERT|
 
 
+                LDY.W refillBg2RowTileY                         ;INSERT|
+                DEY                                             ;INSERT|
+                DEY                                             ;INSERT|
                 LDA.W refillBg2ColTileX                         ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0022                                    ;INSERT|
                 TAX                                             ;INSERT|
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                LDA.W parallaxCamY                              ;INSERT|
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY                                             ;INSERT|
-                DEY                                             ;INSERT|
-
-             +: LDA.W #$0022                                    ;INSERT|
-
+                LDA.W #$0022                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 RTS
 
 
-    .firstHalf: LDA.W parallaxCamX                              ;INSERT|
+      .farHalf: LDA.W parallaxCamX                              ;INSERT|
                 SEC                                             ;INSERT|
                 SBC.W parallaxLastCamX                          ;INSERT|
                 CMP.W #$0009                                    ;INSERT|
                 BCC .exit                                       ;INSERT|
 
+                LDY.W refillBg2RowTileY                         ;INSERT|
+                DEY                                             ;INSERT|
+                DEY                                             ;INSERT|
                 LDA.W refillBg2ColTileX                         ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0020                                    ;INSERT|
                 TAX                                             ;INSERT|
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                LDA.W parallaxCamY                              ;INSERT|
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY                                             ;INSERT|
-                DEY                                             ;INSERT|
-
-             +: LDA.W #$0020                                    ;INSERT|
-
+                LDA.W #$0020                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
- 
 
          .exit: RTS                                             ;INSERT|
 
@@ -24789,7 +24176,6 @@ RefillColumnLeftBg2Mod:
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
-
                 AND.W #$FFFE                                    ;INSERT|
                 LDX.W parallaxCamX                              ;INSERT|
                 BPL +                                           ;INSERT|
@@ -24799,42 +24185,36 @@ RefillColumnLeftBg2Mod:
 
                 LDA.W parallaxCamX                              ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BNE .firstHalf                                  ;INSERT|
+                BNE .farHalf                                  ;INSERT|
 
+                LDY.W refillBg2RowTileY                         ;INSERT|
+                DEY
+                DEY
                 LDX.W refillBg2ColTileX                         ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                LDA.W parallaxCamY
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY
-                DEY
-
-             +: LDA.W #$0002                                    ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 RTS
 
 
-    .firstHalf: LDA.W parallaxLastCamX                          ;INSERT|
+      .farHalf: LDA.W parallaxLastCamX                          ;INSERT|
                 SEC                                             ;INSERT|
                 SBC.W parallaxCamX                              ;INSERT|
                 CMP.W #$0009                                    ;INSERT|
                 BCC .exit                                       ;INSERT|
+                
+                LDY.W refillBg2RowTileY                         ;INSERT|
+                DEY
+                DEY
                 LDX.W refillBg2ColTileX                         ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                LDA.W parallaxCamY
-                AND.W #$0008                                    ;INSERT|
-                BNE +                                           ;INSERT|
-                DEY
-                DEY
-             +: LDA.W #$0004                                    ;INSERT|
+                LDA.W #$0004                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
@@ -24842,175 +24222,20 @@ RefillColumnLeftBg2Mod:
          .exit: RTS                                             ;INSERT|
 
 RefillRowDownBg2Mod:
-                LDA.W parallaxCamY                              ;INSERT| ;load camera
-                LSR A                                           ;INSERT| ;divide by 8 to get tile count
-                LSR A                                           ;INSERT|
-                LSR A                                           ;INSERT|
-                AND.W #$FFFE                                    ;INSERT|
-                LDX.W parallaxCamY                              ;INSERT|
-                BPL +                                           ;INSERT|
-                ORA.W #$E000                                    ;INSERT|
-             +: STA.W refillBg2RowTileY                         ;INSERT|
-                
-                STZ.B tmp34
-                LDA.W modFlags
-                AND.W #$0002
-                BEQ +        ;The and will set it to 0, so no need to manually load 0
-                LDA.W #$0180
-                STA.B tmp34
+                LDA.W refillBg2RowTileY                              ;INSERT| ;load camera
+                INC A : INC A
+                STA.W refillBg2RowTileY                         ;INSERT|
 
-             +: PHA
-                LDA.W parallaxCamY                              ;INSERT|
-                SEC
-                SBC.L bg2SnapCamYOffset
-                PHA
-                CMP.W #$0080     ;If the current version of the camera is now hovering over 0xF even a little, jump up.
-                BCC +
-                JMP .jumpUp                                     ;INSERT|
-                
-             +: LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.L refillSnapBg2RowTileY                          
-                PLA
-                PHA
-                AND.W #$0008                                    ;INSERT|
-                BEQ .secondHalf                                 ;INSERT|
-
-                JSR.W GetRowStageXBg2Mod
                 LDA.W refillBg2RowTileY                         ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
-                LDA.W #$0010                                    ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-                PLX
+                LDX.W refillBg2ColTileX
+                LDA.B parallaxCamX
+                BNE +
+                DEX : DEX
 
-                PLA
-                CMP.W #$0010
-                PLA
-                BCC .skip
-                
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC
-                ADC.W #$000C                                    ;INSERT|
-                TAY
-
-                LDA.W #$0100
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$FFFE
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-
-         .skip: LDA.W #$0400                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                RTS
-
-
-   .secondHalf: LDA.W parallaxCamY                              ;INSERT|
-                SEC                                             ;INSERT|
-                SBC.W parallaxLastCamY                               ;INSERT|
-                CMP.W #$0009                                    ;INSERT|
-                BCC .exit                                       ;INSERT|
-                
-                JSR.W GetRowStageXBg2Mod
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000E                                    ;INSERT|
-                TAY                                             ;INSERT|
-                LDA.W #$000E                                    ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-                PLX
-
-                PLA
-                CMP.W #$0010
-                PLA
-                BCC .skip2
-
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC
-                ADC.W #$000A                                    ;INSERT|
-                TAY
-
-                LDA.W #$0100
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$FFFC
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                
-        .skip2: LDA.W #$0400                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                RTS
-
-
-         .exit: PLA
-                PLA
-                RTS                                             ;INSERT|
-
-       .jumpUp: 
-
-                LDA.L bg2SnapCamYOffset
-                CLC
-                ADC.W #$0070
-                STA.L bg2SnapCamYOffset
-
-                LDA.L bg2SnapCamYTileOffset
-                CLC
-                ADC.W #$0007
-                STA.L bg2SnapCamYTileOffset
-
-                PLA
-                LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.L refillSnapBg2RowTileY
-
-                JSR.W GetRowStageXBg2Mod
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC
-                ADC.W #$000A                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                PLX
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000C                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PLA
-                PHA
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                PLX
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.W #$000E                                    ;INSERT|
-                TAY                                             ;INSERT|
-                PLA
-                CLC
-                ADC.W #$0100
-                STA.W tmp34
-
-                LDA.W #$0200
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0180
+             +: LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
 
 
@@ -25018,189 +24243,30 @@ RefillRowDownBg2Mod:
                 JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
                 RTS
 
+
 RefillRowUpBg2Mod:
-                LDA.W parallaxCamY
-                LSR A
-                LSR A
-                LSR A
-                AND.W #$FFFE
-                LDX.W parallaxCamY
-                BPL +
-                ORA.W #$E000
-             +: STA.W refillBg2RowTileY
+                LDA.W refillBg2RowTileY
+                DEC A : DEC A
+                STA.W refillBg2RowTileY
 
-                STZ.B tmp34
-                LDA.W modFlags
-                AND.W #$0002
-                BEQ +
-                LDA.W #$0180
-                STA.B tmp34
-
-             +: PHA
-                LDA.W parallaxCamY                              ;INSERT|
-                SEC
-                SBC.L bg2SnapCamYOffset
-                PHA
-                CMP.W #$0010    
-                BCS +
-                JMP .jumpDown                                   ;INSERT|
-                
-             +: LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.L refillSnapBg2RowTileY                          
-                PLA
-                PHA
-                AND.W #$0008                                    ;INSERT|
-                BNE .secondHalf                                 ;INSERT|
-
-                JSR.W GetRowStageXBg2Mod
                 LDY.W refillBg2RowTileY
                 DEY
                 DEY
-                LDA.W #$FFFE
-                PHX
+                LDX.W refillBg2ColTileX
+                LDA.B parallaxCamX
+                BNE +
+                DEX : DEX
+
+             +: LDA.W #$FFFE
                 JSR.W BuildTilemapRowBg2Mod
-                PLX
 
-                PLA
-                CMP.W #$0080
-                PLA
-                BCS .skip
-                
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                INY : INY 
-
-                LDA.W #$0100
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0010
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-         .skip: LDA.W #$0400
+                LDA.W #$0400
                 JSR.W SetTilemapUpdateBitsMod
                 RTS
 
 
-   .secondHalf: LDA.W parallaxCamY                              ;INSERT|
-                SEC                                             ;INSERT|
-                SBC.W parallaxLastCamY                               ;INSERT|
-                CMP.W #$0009                                    ;INSERT|
-                BCC .exit                                       ;INSERT|
-                
-                JSR.W GetRowStageXBg2Mod
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                LDA.W #$0000                                    ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-                PLX
-
-                PLA
-                CMP.W #$0080
-                PLA
-                BCS .skip2
-
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                INY : INY : INY : INY
-                
-                LDA.W #$0100
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$0012
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                
-        .skip2: LDA.W #$0400                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                RTS
-
-
-         .exit: PLA
-                PLA
-                RTS
-
-     .jumpDown: 
-                LDA.L bg2SnapCamYOffset
-                SEC
-                SBC.W #$0070
-                STA.L bg2SnapCamYOffset
-
-                LDA.L bg2SnapCamYTileOffset
-                SEC
-                SBC.W #$0007
-                STA.L bg2SnapCamYTileOffset
-
-                PLA
-                LSR A : LSR A : LSR A
-                AND.W #$FFFE                                  
-                STA.L refillSnapBg2RowTileY
-
-                JSR.W GetRowStageXBg2Mod
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                PLX
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                INY : INY
-                PLA
-                PHA
-                CLC
-                ADC.W #$0080
-                STA.W tmp34
-                PHX
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                PLX
-                LDY.W refillBg2RowTileY                         ;INSERT|
-                INY : INY : INY : INY
-                PLA
-                CLC
-                ADC.W #$0100
-                STA.W tmp34
-
-                LDA.W #$0200
-                ORA.L rowLenFlags
-                STA.L rowLenFlags
-
-                LDA.W #$01C0
-                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
-
-                LDA.W #$0400                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
-                RTS
-                
-
-GetRowStageXBg2Mod:    ;returns X = tile-x of the row window start
-                LDA.W parallaxCamX
-                LSR A
-                LSR A
-                LSR A
-                AND.W #$FFFE
-                LDX.W parallaxCamX
-                BPL +
-                ORA.W #$E000
-             +: STA.W refillBg2ColTileX
-                LDA.W parallaxCamX
-                AND.W #$0008
-                LSR A
-                LSR A
-                INC : INC 
-                CLC
-                ADC.W refillBg2ColTileX
-                TAX
-                RTS
-
-
-
 BuildTilemapColBg2Mod:
+                PHY
                 PHA
                 TXA
                 ASL A
@@ -25213,22 +24279,11 @@ BuildTilemapColBg2Mod:
                 ROR A
                 TAY
 
-                TYA
-                SEC
-                SBC.L bg2SnapCamYTileOffset
-            
-                ASL A
-                ASL A
-                STA.W refillStageStart
-                STA.B tmp34
-                CLC
-                ADC.W #$0024
-                STA.B tmp36
+                STZ.B tmp34
                 LDA.W modFlags
                 BIT.W #$0002
                 BEQ .loop
                 LDA.W #$0080
-                ORA.B tmp34
                 STA.B tmp34
 
          .loop: JSR.W FetchConvertMetatileColBg2Mod
@@ -25237,60 +24292,39 @@ BuildTilemapColBg2Mod:
                 CLC
                 ADC.W #$0004
                 STA.B tmp34
-                AND.W #$007F
-                CMP.W tmp36
+                CMP.W #$002C
                 BCC .loop
 
-                LDA.W refillStageStart
-                CMP.W #$0018
-                BCS .skip
-
-                LDA.W refillBg2RowTileY
-                SEC
-                SBC.W #$0007
-                TAY
-
-        .loop2: JSR.W FetchConvertMetatileColBg2Mod       
-                INY                                 
-                LDA.B tmp34                         
-                CLC                                 
-                ADC.W #$0004                        
-                STA.B tmp34                         
-                AND.W #$007F
-                CMP.W #$0040                        
-                BCC .loop2                           
-
-                LDA.W refillStageStart
-                BEQ .skip2
-
-         .skip: LDA.B tmp34
-                AND.W #$FF80
-                STA.B tmp34
-                
-                LDA.L bg2SnapCamYOffset 
-                LSR A : LSR A : LSR A : LSR A 
+                PLA
                 CLC
-                ADC.W #$0007
-                TAY
-
-        .loop3: JSR.W FetchConvertMetatileColBg2Mod       
-                INY                                 
-                LDA.B tmp34                         
-                CLC                                 
-                ADC.W #$0004                        
-                STA.B tmp34                         
-                AND.W #$007F
-                CMP.W refillStageStart                        
-                BCC .loop3                           
-                
-        .skip2: PLA                                                                  
-                CLC                                 
-                ADC.W refillBg2ColTileX                 
-                AND.W #$001F                         
+                ADC.W refillBg2ColTileX
+                AND.W #$001F
                 CLC
-                ADC.W tilemapBaseBg2Lo
+                ADC.W tilemapBaseBg2Left
                 STA.W P1Bg2colDmaDest0
 
+                PLA
+                AND.W #$001F
+                ASL A
+                STA.B tmp32
+                TAY
+                LDA.W data_Xtimes20,Y
+                CLC
+                ADC.W P1Bg2colDmaDest0
+                STA.W P1Bg2colDmaDest0
+                LDA.W #$0040
+                SEC
+                SBC.B tmp32
+                CMP.W #$002C
+                BMI +
+                LDA.W #$002C
+             +: STA.W P1Bg2colDmaLen0
+                LDA.W #$002C
+                SEC
+                SBC.W P1Bg2colDmaLen0
+                BPL + 
+                LDA.W #$0000
+             +: STA.W P1Bg2colDmaLen1
                 RTS
 
 
@@ -25431,7 +24465,7 @@ BuildTilemapRowBg2Mod:
 
                 LDA.W refillStageStart
                 BEQ .skip
-                
+
                 LDA.B tmp34
                 AND.W #$FF80
                 STA.B tmp34
@@ -25446,30 +24480,14 @@ BuildTilemapRowBg2Mod:
                 CMP.W refillStageStart
                 BCC .loop2
 
-         .skip: LDA.L rowLenFlags
-                BIT.W #$0200
-                BNE .snap ;if the second flag is set, do a snap dest instead
-
-                PLA                     ; row offset
+         .skip: PLA                     ; row offset
                 CLC
-                ADC.L refillSnapBg2RowTileY
+                ADC.W refillBg2RowTileY
+                AND.W #$001F
                 ASL A
                 TAX
                 LDA.L data_Xtimes20,X     ; row * $20
-                CLC
-                ADC.W tilemapBaseBg2Lo    ; BG2 P1 subscreen base
-                STA.W P1Bg2rowDmaDest1     
-                
-                LDA.L rowLenFlags
-                BIT.W #$0100
-                BNE +    
-                LDA.W P1Bg2rowDmaDest1 
-                STA.W P1Bg2rowDmaDest0
-             +: RTS
-
-         .snap: PLA
-                CLC
-                ADC.W tilemapBaseBg2Lo
+                ADC.W tilemapBaseBg2Left  ; Carry cleared by ASL
                 STA.W P1Bg2rowDmaDest0
                 RTS
 
@@ -25501,10 +24519,10 @@ FetchConvertMetatileRowBg2Mod:
                 BEQ .skip2
                 LDX.B tmp34
                 LDA.W tileAttrOrBg2
-                STA.L !P1Bg2row0smtLU,X
-                STA.L !P1Bg2row0smtLD,X
-                STA.L !P1Bg2row0smtRD,X
-                STA.L !P1Bg2row0smtRU,X
+                STA.L !P1Bg2rowSmtLU,X
+                STA.L !P1Bg2rowSmtLD,X
+                STA.L !P1Bg2rowSmtRD,X
+                STA.L !P1Bg2rowSmtRU,X
                 LDX.B refillSaveX
                 RTS
 
@@ -25548,22 +24566,22 @@ FetchConvertMetatileRowBg2Mod:
                 LDA.B [Bg2tileVisualPtr],Y
                 LDX.B tmp34
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2row0smtLU,X
+                STA.L !P1Bg2rowSmtLU,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2row0smtRU,X
+                STA.L !P1Bg2rowSmtRU,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2row0smtLD,X
+                STA.L !P1Bg2rowSmtLD,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2row0smtRD,X
+                STA.L !P1Bg2rowSmtRD,X
                 LDX.B refillSaveX
                 LDY.B refillSaveY
                 RTS
@@ -25576,16 +24594,10 @@ UploadTilemapRowBg2P1:
                 LDA.B #$18
                 STA.W BBAD0
                 REP #$30
-                
-                LDA.L rowLenFlags
-                BIT.W #$0100
-                BNE .2row
-                BIT.W #$0200 
-                BNE .3row
-                
+
                 LDA.W P1Bg2rowDmaDest0
                 STA.W VMADDL
-                LDA.W #$3D00
+                LDA.W #$1800
                 STA.W A1TL0
                 LDA.W #$0080
                 STA.W DASL0
@@ -25596,46 +24608,7 @@ UploadTilemapRowBg2P1:
                 STA.W MDMAEN
                 REP #$30
                 RTL
-                
 
-         .2row: LDA.W P1Bg2rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$3D00
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0 
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
-                
-                LDA.W P1Bg2rowDmaDest1
-                STA.W VMADDL
-                LDA.W #$3D80
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN                             
-                REP #$30   
-                RTL
-
-         .3row: LDA.W P1Bg2rowDmaDest0
-                STA.W VMADDL                             
-                LDA.W #$3D00                          
-                STA.W A1TL0                              
-                LDA.W #$0180                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
-                RTL
 
 UploadTilemapColumnBg2P1:
                 SEP #$30
@@ -25649,9 +24622,9 @@ UploadTilemapColumnBg2P1:
                 REP #$30
                 LDA.W P1Bg2colDmaDest0
                 STA.W VMADDL
-                LDA.W #$1800
+                LDA.W #$3F18
                 STA.W A1TL0
-                LDA.W #$0040
+                LDA.W P1Bg2colDmaLen0
                 STA.W DASL0
                 SEP #$30
                 LDA.B #$7E
@@ -25659,15 +24632,25 @@ UploadTilemapColumnBg2P1:
                 LDA.B #$01
                 STA.W MDMAEN
 
+                LDA.W P1Bg2colDmaLen1
+                BEQ .skip
 
-            ;SECOND COLUMN
                 REP #$30
+                LDA.W P1Bg2colDmaDest1
+                STA.W VMADDL
+                LDA.W P1Bg2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+         .skip: REP #$30
                 LDA.W P1Bg2colDmaDest0
                 INC
                 STA.W VMADDL
-                LDA.W #$1840
+                LDA.W #$3F4C
                 STA.W A1TL0
-                LDA.W #$0040
+                LDA.W P1colDmaLen0
                 STA.W DASL0
                 SEP #$30
                 LDA.B #$7E
@@ -25675,7 +24658,20 @@ UploadTilemapColumnBg2P1:
                 LDA.B #$01
                 STA.W MDMAEN
 
-                LDA.B #$80
+                LDA.W P1Bg2colDmaLen1
+                BEQ .skip2
+
+                REP #$30
+                LDA.W P1Bg2colDmaDest1
+                INC
+                STA.W VMADDL
+                LDA.W P1Bg2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+        .skip2: LDA.B #$80
                 STA.W VMAIN
                 REP #$30
                 RTL
@@ -25688,16 +24684,10 @@ UploadTilemapRowBg2P2:
                 LDA.B #$18
                 STA.W BBAD0
                 REP #$30
-                
-                LDA.L p2rowLenFlags
-                BIT.W #$0100
-                BNE .2row
-                BIT.W #$0200 
-                BNE .3row
-                
+
                 LDA.W P2Bg2rowDmaDest0
                 STA.W VMADDL
-                LDA.W #$3E80
+                LDA.W #$1880
                 STA.W A1TL0
                 LDA.W #$0080
                 STA.W DASL0
@@ -25707,46 +24697,6 @@ UploadTilemapRowBg2P2:
                 LDA.B #$01
                 STA.W MDMAEN
                 REP #$30
-                RTL
-                
-
-         .2row: LDA.W P2Bg2rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$3E80
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0 
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
-                
-                LDA.W P2Bg2rowDmaDest1
-                STA.W VMADDL
-                LDA.W #$3F00
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN                             
-                REP #$30   
-                RTL
-
-         .3row: LDA.W P2Bg2rowDmaDest0
-                STA.W VMADDL                             
-                LDA.W #$3E80                          
-                STA.W A1TL0                              
-                LDA.W #$0180                             
-                STA.W DASL0                              
-                SEP #$30                                 
-                LDA.B #$7E                               
-                STA.W A1B0                               
-                LDA.B #$01                               
-                STA.W MDMAEN                             
-                REP #$30                                 
                 RTL
 
 UploadTilemapColumnBg2P2:
@@ -25761,9 +24711,9 @@ UploadTilemapColumnBg2P2:
                 REP #$30
                 LDA.W P2Bg2colDmaDest0
                 STA.W VMADDL
-                LDA.W #$1880
+                LDA.W #$3F98
                 STA.W A1TL0
-                LDA.W #$0040
+                LDA.W P2Bg2colDmaLen0
                 STA.W DASL0
                 SEP #$30
                 LDA.B #$7E
@@ -25771,15 +24721,25 @@ UploadTilemapColumnBg2P2:
                 LDA.B #$01
                 STA.W MDMAEN
 
+                LDA.W P2Bg2colDmaLen1
+                BEQ .skip
 
-            ;SECOND COLUMN
                 REP #$30
+                LDA.W P2Bg2colDmaDest1
+                STA.W VMADDL
+                LDA.W P2Bg2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+         .skip: REP #$30
                 LDA.W P2Bg2colDmaDest0
                 INC
                 STA.W VMADDL
-                LDA.W #$18C0
+                LDA.W #$3FCC
                 STA.W A1TL0
-                LDA.W #$0040
+                LDA.W P2Bg2colDmaLen0
                 STA.W DASL0
                 SEP #$30
                 LDA.B #$7E
@@ -25787,7 +24747,20 @@ UploadTilemapColumnBg2P2:
                 LDA.B #$01
                 STA.W MDMAEN
 
-                LDA.B #$80
+                LDA.W P2Bg2colDmaLen1
+                BEQ .skip2
+
+                REP #$30
+                LDA.W P2Bg2colDmaDest1
+                INC
+                STA.W VMADDL
+                LDA.W P2Bg2colDmaLen1
+                STA.W DASL0
+                SEP #$30
+                LDA.B #$01
+                STA.W MDMAEN
+
+        .skip2: LDA.B #$80
                 STA.W VMAIN
                 REP #$30
                 RTL
@@ -25796,35 +24769,35 @@ UploadTilemapColumnBg2P2:
 scanBoxPrepHorizontalMod:
 
     .left:
-                LDA.B playerCamX                    
-                SEC                                 
-                SBC.W #$0010                        
-                STA.B tmp34                         
-                CLC                                 
-                ADC.W #$0020                        
-                STA.B tmp36                         
-                BRA .addY                           
+                LDA.B playerCamX
+                SEC
+                SBC.W #$0010
+                STA.B tmp34
+                CLC
+                ADC.W #$0020
+                STA.B tmp36
+                BRA .addY
 
     .right:
-                LDA.B playerCamX                              
-                CLC                                           
-                ADC.W #$0110                                  
-                STA.B tmp36                                   
-                SEC                                           
-                SBC.W #$0020                                  
-                STA.B tmp34                                   
+                LDA.B playerCamX
+                CLC
+                ADC.W #$0110
+                STA.B tmp36
+                SEC
+                SBC.W #$0020
+                STA.B tmp34
 
     .addY:
-                LDA.B playerCamY                               
-                SEC                                            
-                SBC.W #$0010                                   
-                STA.B tmp38                                    
-                CLC                                            
-                ADC.W #$0090                                   
-                SEC                                            
-                SBC.W hudYOffset                               
-                STA.B tmp3A                                    
-                
+                LDA.B playerCamY
+                SEC
+                SBC.W #$0010
+                STA.B tmp38
+                CLC
+                ADC.W #$0090
+                SEC
+                SBC.W hudYOffset
+                STA.B tmp3A
+
                 JSL.L Far_ScanAllPlacementsInBox
                 RTS
 
@@ -25832,34 +24805,34 @@ scanBoxPrepHorizontalMod:
 scanBoxPrepVerticalMod:
 
     .down:
-                LDA.B playerCamY                        
-                CLC                                     
-                ADC.W #$0080                            
-                SEC                                     
-                SBC.W hudYOffset                        
-                STA.B tmp3A                             
-                SEC                                     
-                SBC.W #$0020                            
-                STA.B tmp38                             
-                BRA .addX                               
+                LDA.B playerCamY
+                CLC
+                ADC.W #$0080
+                SEC
+                SBC.W hudYOffset
+                STA.B tmp3A
+                SEC
+                SBC.W #$0020
+                STA.B tmp38
+                BRA .addX
 
     .up:
-                LDA.B playerCamY                        
-                SEC                                     
-                SBC.W #$0010                            
-                STA.B tmp38                             
-                CLC                                     
-                ADC.W #$0020                            
-                STA.B tmp3A                             
+                LDA.B playerCamY
+                SEC
+                SBC.W #$0010
+                STA.B tmp38
+                CLC
+                ADC.W #$0020
+                STA.B tmp3A
 
     .addX:
-                LDA.B playerCamX                        
-                SEC                                     
-                SBC.W #$0010                            
-                STA.B tmp34                             
-                CLC                                     
-                ADC.W #$0120                            
-                STA.B tmp36                             
+                LDA.B playerCamX
+                SEC
+                SBC.W #$0010
+                STA.B tmp34
+                CLC
+                ADC.W #$0120
+                STA.B tmp36
 
                 JSL.L Far_ScanAllPlacementsInBox
                 RTS

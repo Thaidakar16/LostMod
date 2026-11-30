@@ -954,7 +954,7 @@ refillBg2P2RowTileY     = $7E384A
 ;========================================
 
 ;P1 col ($3E30 - $3E97)
-!P1colSmtLU = $3E30
+!P1colSmtLU = $7E3E30
 !P1colSmtLD = !P1colSmtLU+$2
 !P1colSmtRU = !P1colSmtLU+$34
 !P1colSmtRD = !P1colSmtLU+$36
@@ -966,7 +966,7 @@ refillBg2P2RowTileY     = $7E384A
 !P2colSmtRD = !P2colSmtLU+$36
 
 ;P1 BG2 col ($3F18 - $3F7F)
-!P1Bg2colSmtLU = $3F18
+!P1Bg2colSmtLU = $7E3F18
 !P1Bg2colSmtLD = !P1Bg2colSmtLU+$2
 !P1Bg2colSmtRU = !P1Bg2colSmtLU+$34
 !P1Bg2colSmtRD = !P1Bg2colSmtLU+$36
@@ -1360,8 +1360,6 @@ sub_8081FD:
                 JSR.W SetupCgramGpDma                           ;808210|808667
                 LDA.W #$000C                                    ;808213|
                 JMP.W WaitVBlankCmd                             ;808216|808145
-
-                LDA.W #$000C                                    ;808213|
 
 ; --------------------------------------------------------
 ;  UpdatePaletteCycling   [20 ins, returns RTS]
@@ -5799,12 +5797,6 @@ ScreenReinitHdmaOff:
                 LDA.W targetLevelIndex                          ;809B24|8019DD
                 STA.W levelIndex                                ;809B27|8019C1
                 JSR.W modFlagSet                                ;INSERT|
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                LDA.W #$007B
-                STA.W VTIMEL
-
              +: JSR.W sub_809B89                                ;809B2A|809B89
                 JSR.W oam_809BC3                                ;809B2D|809BC3
                 LDX.W #$0000                                    ;809B30|
@@ -5861,6 +5853,11 @@ modFlagSet:
 
                 LDA.W #$0001
                 STA.W modFlags
+
+                ;IDK if this is the best place for this, but it works...
+                ; LDA.W #$007B
+                ; STA.W VTIMEL
+
 
          .exit: PLY
                 PLX
@@ -5949,10 +5946,10 @@ oam_809BC3:
                        ;WIP
                        ;remember to change the ORAs to #$02 later
                 LDA.W ram_19EB                                  ;INSERT|8019EB
-                ORA.B #$02                                      ;INSERT|
+                ORA.B #$00                                      ;INSERT|
                 STA.W BG1SC                                     ;INSERT|802107
                 LDA.W ram_19ED                                  ;INSERT|8019ED
-                ORA.B #$02                                      ;INSERT|
+                ORA.B #$00                                      ;INSERT|
                 STA.W BG2SC                                     ;INSERT|802108
                 BRA ++                                          ;INSERT|
 
@@ -23256,10 +23253,10 @@ FillTilemapFullMod:
                 PHY
                 PHA
                 JSR.W BuildTilemapColMod
-                LDA.L P1colDmaDest0
-                CLC
-                ADC.W #$0400
-                STA.L P2colDmaDest0
+                LDA.L P1colDmaDest0 : STA.L P2colDmaDest0
+                LDA.L P1colDmaLen0  : STA.L P2colDmaLen0
+                LDA.L P1colDmaDest1 : STA.L P2colDmaDest1
+                LDA.L P1colDmaLen1  : STA.L P2colDmaLen1
                 JSL.L UploadTilemapColumnP2
                 PLA
                 PLY
@@ -23495,7 +23492,8 @@ BuildTilemapColMod:
                 CLC
                 ADC.W #$0004
                 STA.B tmp34
-                CMP.B #$002C
+                AND.W #$007F
+                CMP.W #$002C
                 BCC .loop
 
                 PLA
@@ -23646,7 +23644,13 @@ BuildTilemapRowMod:
                 ROR A
                 TAY
 
-                TXA
+                STZ.B tmp34
+                LDA.W modFlags
+                BIT.W #$0002
+                BEQ +
+                LDA.W #$0080
+                STA.B tmp34
+             +: TXA
                 AND.W #$000F
 
                 ASL A
@@ -24022,10 +24026,10 @@ FillTilemapFullBg2Mod:
                 PHY                                             ;80C68F|
                 PHA                                             ;80C690|
                 JSR.W BuildTilemapColBg2Mod
-                LDA.L P1Bg2colDmaDest0
-                CLC
-                ADC.W #$0400
-                STA.L P2Bg2colDmaDest0
+                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0
+                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0
+                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1
+                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1
                 JSL.L UploadTilemapColumnBg2P2
                 PLA                                             ;80C697|
                 PLY                                             ;80C698|
@@ -24064,10 +24068,10 @@ FillTilemapFullBg2Mod:
                 PHY                                             ;80C6A8|
                 PHA                                             ;80C6A9|
                 JSR.W BuildTilemapColBg2Mod
-                LDA.L P1Bg2colDmaDest0
-                CLC
-                ADC.W #$0400
-                STA.L P2Bg2colDmaDest0
+                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0
+                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0
+                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1
+                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1
                 JSL.L UploadTilemapColumnBg2P2
                 PLA                                             ;80C6B0|
                 PLY                                             ;80C6B1|
@@ -24090,7 +24094,7 @@ RefillTilemapOnScrollBg2Mod:
                 AND.W #$FFF0           
                 STA.B tmp32            
                 LDA.W parallaxCamY     
-                AND.W #$FFF8           
+                AND.W #$FFF0           
                 SEC                    
                 SBC.B tmp32            
                 BEQ .refillX           
@@ -24241,7 +24245,7 @@ RefillRowDownBg2Mod:
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
                 LDX.W refillBg2ColTileX
-                LDA.B parallaxCamX
+                LDA.W parallaxCamX
                 BNE +
                 DEX : DEX
 
@@ -24302,6 +24306,7 @@ BuildTilemapColBg2Mod:
                 CLC
                 ADC.W #$0004
                 STA.B tmp34
+                AND.W #$007F
                 CMP.W #$002C
                 BCC .loop
 
@@ -24312,6 +24317,7 @@ BuildTilemapColBg2Mod:
                 CLC
                 ADC.W tilemapBaseBg2Left
                 STA.W P1Bg2colDmaDest0
+                STA.W P1Bg2colDmaDest1
 
                 PLA
                 AND.W #$001F
@@ -24451,7 +24457,13 @@ BuildTilemapRowBg2Mod:
                 ROR A
                 TAY
 
-                TXA
+                STZ.B tmp34
+                LDA.W modFlags
+                BIT.W #$0002
+                BEQ +
+                LDA.W #$0080
+                STA.B tmp34
+             +: TXA
                 AND.W #$000F
 
                 ASL A
@@ -24529,10 +24541,10 @@ FetchConvertMetatileRowBg2Mod:
                 BEQ .skip2
                 LDX.B tmp34
                 LDA.W tileAttrOrBg2
-                STA.L !P1Bg2rowSmtLU,X
-                STA.L !P1Bg2rowSmtLD,X
-                STA.L !P1Bg2rowSmtRD,X
-                STA.L !P1Bg2rowSmtRU,X
+                STA.W !P1Bg2rowSmtLU,X
+                STA.W !P1Bg2rowSmtLD,X
+                STA.W !P1Bg2rowSmtRD,X
+                STA.W !P1Bg2rowSmtRU,X
                 LDX.B refillSaveX
                 RTS
 
@@ -24576,22 +24588,22 @@ FetchConvertMetatileRowBg2Mod:
                 LDA.B [Bg2tileVisualPtr],Y
                 LDX.B tmp34
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2rowSmtLU,X
+                STA.W !P1Bg2rowSmtLU,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2rowSmtRU,X
+                STA.W !P1Bg2rowSmtRU,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2rowSmtLD,X
+                STA.W !P1Bg2rowSmtLD,X
                 INY
                 INY
                 LDA.B [Bg2tileVisualPtr],Y
                 ORA.W tileAttrOrBg2
-                STA.L !P1Bg2rowSmtRD,X
+                STA.W !P1Bg2rowSmtRD,X
                 LDX.B refillSaveX
                 LDY.B refillSaveY
                 RTS
@@ -24660,7 +24672,7 @@ UploadTilemapColumnBg2P1:
                 STA.W VMADDL
                 LDA.W #$3F4C
                 STA.W A1TL0
-                LDA.W P1colDmaLen0
+                LDA.W P1Bg2colDmaLen0
                 STA.W DASL0
                 SEP #$30
                 LDA.B #$7E

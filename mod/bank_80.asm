@@ -2976,7 +2976,10 @@ VBlankCmdTable:
                 dw VBlank_UpdateMode7HdmaPtrs                   ;808B4F|808BC8
 
 VBlank_Nop:
-                RTS                                             ;808B51|   ; vblankCmd handler: do nothing
+                LDA.W modFlags
+                BEQ +
+                JSR.W LatchBgScroll
+             +: RTS                                             ;808B51|   ; vblankCmd handler: do nothing
 
 
 ; --------------------------------------------------------
@@ -3359,13 +3362,11 @@ modIrqBlankApply:
                 LDA.B #$8F
                 STA.W INIDISP
 
-                LDA.W bg1tilemapAddr
-                CLC
-                ADC.B #$04
+                ;we used to use a load of the tilemapAddr, but this isn't safe due to the irq can interrupt a "swapped" function. 
+                LDA.B #$1C ;hence the direct statement.
                 STA.W BG1SC
-                LDA.W bg2tilemapAddr
-                CLC
-                ADC.B #$040
+
+                LDA.B #$14 ;yeah, they are kinda naughty, but might be fine.
                 STA.W BG2SC
 
                 LDA.L p2bg1ScrollXLo
@@ -12808,8 +12809,8 @@ LatchBgScroll:
          .skip: SEP #$30                                        ;80C008|
                 LDA.W gameModeFlags                             ;80C00A|8019E3
                 BIT.B #$01                                      ;80C00D|         ; split-layout bit set?   ; split-layout bit: if set, skip BG1 scroll latch (raster/HDMA owns BG1)
-                BNE LatchBG2Scroll                              ;80C00F|80C029   ; YES -> skip BG1 (HDMA/raster owns it)
-                
+                BNE .BG2                                        ;80C00F|80C029   ; YES -> skip BG1 (HDMA/raster owns it)
+
                 LDA.W bg1ScrollXLo                              ;80C011|8016BD
                 STA.W BG1HOFS                                   ;80C014|80210D   ; BG1 X low   ; BG1HOFS write-twice (lo here, hi at $80C01A) -- only when NOT split
                 LDA.W bg1ScrollXHi                              ;80C017|8016BE
@@ -12819,8 +12820,7 @@ LatchBgScroll:
                 LDA.W bg1ScrollYHi                              ;80C023|8016C0
                 STA.W BG1VOFS                                   ;80C026|80210E   ; BG1 Y high
 
-LatchBG2Scroll:
-                LDA.W bg2ScrollXLo                              ;80C029|8016C1
+          .BG2: LDA.W bg2ScrollXLo                              ;80C029|8016C1
                 STA.W BG2HOFS                                   ;80C02C|80210F   ; BG2 X low   ; BG2HOFS write-twice (always, even in split layout)
                 LDA.W bg2ScrollXHi                              ;80C02F|8016C2
                 STA.W BG2HOFS                                   ;80C032|80210F   ; BG2 X high (write-twice)
@@ -12832,9 +12832,9 @@ LatchBG2Scroll:
                 LDA.W modFlags
                 BIT.B #$01
                 BEQ .done
-                LDA.W bg1tilemapAddr
+                LDA.B #$18 ;see irq for the reason for the direct defines.
                 STA.W BG1SC
-                LDA.W bg2tilemapAddr
+                LDA.B #$10
                 STA.W BG2SC
          .done: REP #$30                                        ;80C041|
                 RTS                                             ;80C043|

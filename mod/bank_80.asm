@@ -698,9 +698,9 @@ bg12nbaShadow           = $19E7  ; shadow of BG12NBA (BG1/2 char base) for the c
 vramDmaVmaddAB          = $19E8  ; refs=4 (r4/w0) [LDA:3,ADC:1], 4 site(s)
 ram_19E9                = $19E9  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 tilemapBaseLeft         = $19EA  ; refs=6 (r6/w0) [LDY:3,LDX:2,LDA:1], 5 site(s)
-ram_19EB                = $19EB  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
+bg1tilemapAddr                = $19EB  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
 tilemapBaseBg2Left      = $19EC  ; refs=4 (r4/w0) [LDY:2,LDA:1,LDX:1], 3 site(s)
-ram_19ED                = $19ED  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
+bg2tilemapAddr                = $19ED  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 tilemapVramAddr         = $19EE  ; VRAM word address used as base for tilemap clears/uploads
 bg1scShadow             = $19EF  ; shadow of BG1SC (BG1 tilemap base/size) for the current scene
 levelWidthMetaTiles     = $19F0  ; refs=10 (r10/w0) [CPX:5,LDA:3,LDX:2], 4 site(s)
@@ -836,11 +836,6 @@ QueueOrRunAudioCommand      = $858002
 
 modFlags = $0310                  ; low bit represents whether the mod is active or not. 0 = inactive, 1 = active
 
-;hopefully all of these are free
-refillStageStart    = $0560
-tempVertHigh        = $0562
-tempVertLo          = $0564
-
 ;Renames of existing variables:
 ; colDmaVramDest0         = $16CD   ;reused by P1
 ; colDmaLen0              = $16CF   ;reused by P1
@@ -894,6 +889,13 @@ P2Bg2colDmaLen1     = $16F1
 
 P2Bg2rowDmaDest0    = $16F3
 
+;hopefully all of these are free
+modIrqPhase         = $0560
+p2ScrollDirty       = $0562
+
+refillStageStart    = $7E3810
+tempVertHigh        = $7E3812
+tempVertLo          = $7E3814
 
 ;Secondary copy vals
 player2CamY             = $7E3820
@@ -917,6 +919,21 @@ parallax2LastCamX       = $7E3846
 refillBg2P2ColTileX     = $7E3848
 refillBg2P2RowTileY     = $7E384A
 
+
+bg1Cam2X                = $7E384E
+bg1Cam2Y                = $7E3850
+bg2Cam2X                = $7E3852
+bg2Cam2Y                = $7E3854
+
+p2bg1ScrollXLo          = $7E3856
+p2bg1ScrollXHi          = $7E3857
+p2bg1ScrollYLo          = $7E3858
+p2bg1ScrollYHi          = $7E3859
+
+p2bg2ScrollXLo          = $7E385A
+p2bg2ScrollXHi          = $7E385B
+p2bg2ScrollYLo          = $7E385C
+p2bg2ScrollYHi          = $7E385D
 
 ;i could probably use 0x38E0 to 0x39FF for the columns.
 ;but, we could also use the original queuing space! either work and ill make it easy to switch
@@ -1088,7 +1105,7 @@ Boot_ClearWram:
         .loop4: STA.W $3800,Y
                 INY
                 INY
-                CPY.W #$0050
+                CPY.W #$0060
                 BCC .loop4
 
                 PLB
@@ -1858,9 +1875,9 @@ CameraFollowActiveViking:
 
                 ;default thresholds
                 LDA.W #$0080
-                STA.W tempVertHigh
+                STA.L tempVertHigh
                 LDA.W #$0090
-                STA.W tempVertLo
+                STA.L tempVertLo
                 BRA .proceed
 
         .mod_thresholds:
@@ -1868,9 +1885,9 @@ CameraFollowActiveViking:
         ;However, this leaves cases where the bottom of the level is not visible. I think ill leave it for now, but might adjust later.
         ;(also can be fixed with look up/down feature later)
                 LDA.W #$0040
-                STA.W tempVertHigh
+                STA.L tempVertHigh
                 LDA.W #$0050
-                STA.W tempVertLo
+                STA.L tempVertLo
 
       .proceed: LDX.W activePlayerSlot                          ;80852A|8003E4
                 LDY.W p1vikingIdx,X                             ;80852D|8003D8
@@ -1913,7 +1930,7 @@ CameraFollowActiveViking:
                 LDY.W p1vikingIdx,X                             ;808576|8003D8
                 LDA.B playerCamY                                ;808579|000046
                 CLC                                             ;80857B|
-                ADC.W tempVertHigh                              ;80857C|
+                ADC.L tempVertHigh                              ;80857C|
                 SEC                                             ;80857F|
                 SBC.W hudYOffset                                ;808580|800340
                 SBC.W objY,Y                                    ;808583|8011A1
@@ -1935,7 +1952,7 @@ CameraFollowActiveViking:
                 ADC.W hudYOffset                                ;8085A1|800340
                 SEC                                             ;8085A4|
                 SBC.B playerCamY                                ;8085A5|000046
-                SBC.W tempVertLo                                ;8085A7|
+                SBC.L tempVertLo                                ;8085A7|
                 BMI .exit                                       ;8085AA|8085C1
                 BEQ .exit                                       ;8085AC|8085C1
                 CMP.W #$0010                                    ;8085AE|
@@ -3246,6 +3263,8 @@ IRQ_Handler:
                 LDA.W TIMEUP                                    ;808C4F|804211   ; TIMEUP: acknowledge the IRQ
                 AND.B #$80                                      ;808C52|
                 BEQ .exit                                       ;808C54|808C86
+                LDA.W modFlags                                  ;INSERT|
+                BNE .splitscreen                                ;INSERT|
                 LDA.W rasterIrqActive                           ;808C56|800335   ; rasterSplitOwner: !=0 -> custom effect owns IRQ
                 BNE .skip                                       ;808C59|808C82   ;   ...so skip the default split, just run $858000
                 LDA.W gameModeFlags                             ;808C5B|8019E3
@@ -3266,6 +3285,37 @@ IRQ_Handler:
                 STA.W VTIMEL                                    ;808C79|804209
                 STZ.W VTIMEH                                    ;808C7C|80420A
                 JSR.W ApplyRasterSplitRegs                      ;808C7F|808C92   ; -> ApplyRasterSplitRegs: reprogram BG1 for lower region
+                BRA .exit                                       ;INSERT|
+
+SEAM_SETUP_LINE = 107     ; S-2
+SEAM_START_LINE = 109     ; S
+SEAM_END_LINE   = 115     ; E
+
+  .splitscreen: LDA.W modIrqPhase
+                BEQ .phase0
+                DEC A
+                BEQ .phase1
+
+       .phase2: STZ.W modIrqPhase       ;last phase, unblank and re-arm next frame
+                LDA.B #SEAM_SETUP_LINE
+                STA.W VTIMEL
+                STZ.W VTIMEH
+                JSR.W modIrqUnblank
+                BRA .skip
+
+       .phase0: INC.W modIrqPhase
+                LDA.B #SEAM_START_LINE
+                STA.W VTIMEL
+                STZ.W VTIMEH
+                JSR.W modIrqSetup
+                BRA .exit
+
+       .phase1: INC.W modIrqPhase
+                LDA.B #SEAM_END_LINE
+                STA.W VTIMEL
+                STZ.W VTIMEH
+                JSR.W modIrqBlankApply
+                BRA .exit
 
          .skip: JSL.L sub_858000                                ;808C82|858000   ; far raster/extra-effect handler (bank 85)
 
@@ -3277,6 +3327,72 @@ IRQ_Handler:
                 PLB                                             ;808C8F|
                 PLP                                             ;808C90|
                 RTI                                             ;808C91|
+
+
+modIrqSetup:
+                LDA.W p2ScrollDirty
+                BEQ .exit
+                STZ.W p2ScrollDirty
+                REP #$20
+                LDA.L bg1Cam2X
+                CLC
+                ADC.W shakeOffsetX
+                STA.L p2bg1ScrollXLo
+
+                LDA.L bg1Cam2Y
+                CLC
+                ADC.W shakeOffsetY
+                STA.L p2bg1ScrollYLo
+
+                LDA.L bg2Cam2X
+                STA.L p2bg2ScrollXLo
+
+                LDA.L bg2Cam2Y
+                STA.L p2bg2ScrollYLo
+
+                SEP #$20
+         .exit: RTS
+
+
+modIrqBlankApply:
+                JSR.W WaitForHBlank
+                LDA.B #$8F
+                STA.W INIDISP
+
+                LDA.W bg1tilemapAddr
+                CLC
+                ADC.B #$04
+                STA.W BG1SC
+                LDA.W bg2tilemapAddr
+                CLC
+                ADC.B #$040
+                STA.W BG2SC
+
+                LDA.L p2bg1ScrollXLo
+                STA.W BG1HOFS
+                LDA.L p2bg1ScrollXHi
+                STA.W BG1HOFS
+                LDA.L p2bg1ScrollYLo
+                STA.W BG1VOFS
+                LDA.L p2bg1ScrollYHi
+                STA.W BG1VOFS
+                LDA.L p2bg2ScrollXLo
+                STA.W BG2HOFS
+                LDA.L p2bg2ScrollXHi
+                STA.W BG2HOFS
+                LDA.L p2bg2ScrollYLo
+                STA.W BG2VOFS
+                LDA.L p2bg2ScrollYHi
+                STA.W BG2VOFS
+
+                RTS
+
+
+modIrqUnblank:
+                JSR.W WaitForHBlank
+                LDA.W inidispShadow
+                STA.W INIDISP
+                RTS
 
 
 ; --------------------------------------------------------
@@ -3301,10 +3417,9 @@ IRQ_Handler:
 ; --------------------------------------------------------
 ApplyRasterSplitRegs:
                 JSR.W WaitForHBlank                             ;808C92|808DE1   ; h-blank / timing sync before reg writes
-                JSR.W WaitForHBlank                             ;808C92|808DE1
                 LDA.B #$8F                                      ;808C95|
                 STA.W INIDISP                                   ;808C97|802100
-                LDA.W ram_19EB                                  ;808C9A|8019EB
+                LDA.W bg1tilemapAddr                                  ;808C9A|8019EB
                 ORA.B #$01                                      ;808C9D|
                 STA.W BG1SC                                     ;808C9F|802107
                 LDA.W ram_033C                                  ;808CA2|80033C
@@ -5855,8 +5970,10 @@ modFlagSet:
                 STA.W modFlags
 
                 ;IDK if this is the best place for this, but it works...
-                ; LDA.W #$007B
-                ; STA.W VTIMEL
+                LDA.W #SEAM_SETUP_LINE
+                STA.W VTIMEL
+                LDA.W #$0000
+                STA.L modIrqPhase
 
 
          .exit: PLY
@@ -5945,18 +6062,18 @@ oam_809BC3:
 
                        ;WIP
                        ;remember to change the ORAs to #$02 later
-                LDA.W ram_19EB                                  ;INSERT|8019EB
+                LDA.W bg1tilemapAddr                                  ;INSERT|8019EB
                 ORA.B #$00                                      ;INSERT|
                 STA.W BG1SC                                     ;INSERT|802107
-                LDA.W ram_19ED                                  ;INSERT|8019ED
+                LDA.W bg2tilemapAddr                                  ;INSERT|8019ED
                 ORA.B #$00                                      ;INSERT|
                 STA.W BG2SC                                     ;INSERT|802108
                 BRA ++                                          ;INSERT|
 
-             +: LDA.W ram_19EB                                  ;809BDC|8019EB
+             +: LDA.W bg1tilemapAddr                                  ;809BDC|8019EB
                 ORA.B #$01                                      ;809BDF|
                 STA.W BG1SC                                     ;809BE1|802107
-                LDA.W ram_19ED                                  ;809BE4|8019ED
+                LDA.W bg2tilemapAddr                                  ;809BE4|8019ED
                 ORA.B #$01                                      ;809BE7|
                 STA.W BG2SC                                     ;809BE9|802108
 
@@ -12600,7 +12717,7 @@ SnapshotCameras:
                 LDA.B playerCamX                                ;80BFBB|000044
                 STA.W bg1CamX                                   ;80BFBD|8016B5
 
-     .original: LDA.B playerCamY                                ;80BFC0|000046
+                LDA.B playerCamY                                ;80BFC0|000046
                 SEC                                             ;80BFC2|
                 SBC.W hudYOffset                                ;80BFC3|800340   ; - hudYOffset   $0340 ($30 in split layout, else 0): shift bg1CamY down
                 STA.W bg1CamY                                   ;80BFC6|8016B7
@@ -12608,17 +12725,41 @@ SnapshotCameras:
                 LDA.W parallaxCamX                              ;80BFC9|8016A5
                 STA.W bg2CamX                                   ;80BFCC|8016B9
 
-      .bg2Orig: LDA.W parallaxCamY
+                LDA.W parallaxCamY
                 SEC
                 SBC.W hudYOffset
                 STA.W bg2CamY
                 LDA.W #$0001                                    ;80BFD9|
                 STA.W scrollDirty                               ;80BFDC|8016A3   ; scrollDirty=1 -> LatchBgScroll will recompute scroll shadows
-                RTS                                             ;80BFDF|
+                
+                LDA.W modFlags 
+                BIT.W #$0001
+                BEQ .exit 
+
+                LDA.L player2CamX
+                STA.L bg1Cam2X
+                
+                LDA.L player2CamY
+                SEC
+                SBC.W #$0070
+                STA.L bg1Cam2Y
+                
+                LDA.L parallax2CamX
+                STA.L bg2Cam2X
+
+                LDA.L parallax2CamY
+                SEC
+                SBC.W #$0070
+                STA.L bg2Cam2Y
+
+                LDA.W #$0001
+                STA.W p2ScrollDirty
+
+         .exit: RTS                                             ;80BFDF|
 
 
 ; --------------------------------------------------------
-;  LatchBgScroll  ==  LatchBgScroll   [37 ins, returns RTS]
+; LatchBgScroll   [37 ins, returns RTS]
 ;    callers: VBlank_Flush_DmaA, VBlank_Flush_DmaB, VBlank_Flush_Tilemap, ScreenReinitHdmaOff
 ; ------------------------------------------------------------
 ;  The camera -> PPU scroll latch. Two halves:
@@ -12661,32 +12802,14 @@ LatchBgScroll:
                 LDA.W bg2CamX                                   ;80BFFC|8016B9   ; bg2CamX
                 STA.W bg2ScrollXLo                              ;80BFFF|8016C1   ; -> BG2 scroll X shadow   ; bg2ScrollX = bg2CamX directly (no scrollAdjust on BG2)
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .original2
-                LDA.W bg2CamY
-                AND.W #$007F
-                BRA +
-
-    .original2: LDA.W bg2CamY                                   ;80C002|8016BB   ; bg2CamY
-             +: STA.W bg2ScrollYLo                              ;80C005|8016C3   ; -> BG2 scroll Y shadow
+                LDA.W bg2CamY                                   ;80C002|8016BB   ; bg2CamY
+                STA.W bg2ScrollYLo                              ;80C005|8016C3   ; -> BG2 scroll Y shadow
 
          .skip: SEP #$30                                        ;80C008|
                 LDA.W gameModeFlags                             ;80C00A|8019E3
                 BIT.B #$01                                      ;80C00D|         ; split-layout bit set?   ; split-layout bit: if set, skip BG1 scroll latch (raster/HDMA owns BG1)
-
-;== hdr 80C00F ==
-;  >>> SPLIT-SCREEN SEAM <<<
-;  gameModeFlags ($19E3) bit0 == 1  =>  BNE $80C029 skips the
-;  entire BG1 scroll push below.  In the normal (full-screen)
-;  layout bit0==0 and BG1 is latched here from the shadows.
-;  When the split is active the raster IRQ / HDMA path is
-;  expected to own BG1 scroll instead.
-;  BG2 scroll ($80C029) is ALWAYS written.
-;  TRACE (slice_scroll.txt): $19E3=$01 -> branch taken
-;         (BG1 skipped) 13x; $19E3=$02 -> BG1 written
-;         ($80C014 STA BG1HOFS) 97x.
                 BNE LatchBG2Scroll                              ;80C00F|80C029   ; YES -> skip BG1 (HDMA/raster owns it)
+                
                 LDA.W bg1ScrollXLo                              ;80C011|8016BD
                 STA.W BG1HOFS                                   ;80C014|80210D   ; BG1 X low   ; BG1HOFS write-twice (lo here, hi at $80C01A) -- only when NOT split
                 LDA.W bg1ScrollXHi                              ;80C017|8016BE
@@ -12705,7 +12828,15 @@ LatchBG2Scroll:
                 STA.W BG2VOFS                                   ;80C038|802110   ; BG2 Y low
                 LDA.W bg2ScrollYHi                              ;80C03B|8016C4
                 STA.W BG2VOFS                                   ;80C03E|802110   ; BG2 Y high
-                REP #$30                                        ;80C041|
+                
+                LDA.W modFlags
+                BIT.B #$01
+                BEQ .done
+                LDA.W bg1tilemapAddr
+                STA.W BG1SC
+                LDA.W bg2tilemapAddr
+                STA.W BG2SC
+         .done: REP #$30                                        ;80C041|
                 RTS                                             ;80C043|
 
 
@@ -23655,7 +23786,7 @@ BuildTilemapRowMod:
 
                 ASL A
                 ASL A
-                STA.W refillStageStart
+                STA.L refillStageStart
                 CLC
                 ADC.B tmp34
                 STA.B tmp34
@@ -23671,7 +23802,7 @@ BuildTilemapRowMod:
                 CMP.W #$0040
                 BCC .loop
 
-                LDA.W refillStageStart
+                LDA.L refillStageStart
                 BEQ .skip
 
 
@@ -23686,7 +23817,7 @@ BuildTilemapRowMod:
                 ADC.W #$0004
                 STA.B tmp34
                 AND.W #$007F
-                CMP.W refillStageStart
+                CMP.L refillStageStart
                 BCC .loop2
 
 
@@ -24468,7 +24599,7 @@ BuildTilemapRowBg2Mod:
 
                 ASL A
                 ASL A
-                STA.W refillStageStart
+                STA.L refillStageStart
                 CLC
                 ADC.B tmp34
                 STA.B tmp34
@@ -24485,7 +24616,7 @@ BuildTilemapRowBg2Mod:
                 BCC .loop
 
 
-                LDA.W refillStageStart
+                LDA.L refillStageStart
                 BEQ .skip
 
                 LDA.B tmp34
@@ -24499,7 +24630,7 @@ BuildTilemapRowBg2Mod:
                 ADC.W #$0004
                 STA.B tmp34
                 AND.W #$007F
-                CMP.W refillStageStart
+                CMP.L refillStageStart
                 BCC .loop2
 
          .skip: PLA                     ; row offset

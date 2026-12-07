@@ -1,0 +1,8 @@
+I finished up the new scrolling system that I started last week! Well, actually, I still haven't fixed some of the bugs... 
+I was working my way through the bugs, but I was sick of it. So, I moved on to another system! (With the intent of coming back to the bugs later.)
+The new system that I started on was the IRQ split! I decided to go with a blank height of 6 because I believe that 4 won't be enough. This system took some time to get working as the IRQs and NMIs were less reliable then what I would prefer, but we got there in the end!
+After that, I briefly started on the bugs again, but stopped... (I'll do it next week, trust). So, I moved on to the next system!
+Next was the player 2 sprite table. Building the table will be easy, but uploading will be hard. This is because in order to upload efficiently, we need to use a DMA channel, all of the DMA channels already have uses. So, I need to get them to share. I have started on this process, but finishing it will be task for next week!
+
+
+In the video, I am using week 5 for comparison because the week 6 build is broken such that it only loads the first level in single player mode. This has the secondary benefit of being able to compare the old "finished" scrolling system to the new scrolling system.

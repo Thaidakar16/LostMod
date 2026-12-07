@@ -158,5 +158,18 @@
     "version": 2,
     "notes": "Broken",
     "details": "details/week6-2.txt"
+  },
+  {
+    "id": "week7-1",
+    "week": "Week 7",
+    "version": 1,
+    "notes": "New scrolling and IRQ split!",
+    "details": "details/week7-1.txt",
+    "media": [
+      {
+        "mod": "media/week7-1.mp4",
+        "caption": "New scrolling and IRQ split!"
+      }
+    ]
   }
 ]

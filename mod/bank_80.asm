@@ -894,8 +894,12 @@ modIrqPhase         = $0560
 p2ScrollDirty       = $0562
 
 refillStageStart    = $7E3810
-tempVertHigh        = $7E3812
-tempVertLo          = $7E3814
+
+;these might be safe....
+modTmp0             = $030C
+modTmp2             = $030E
+modTmp4             = $038A
+modTmp6             = $038C
 
 ;Secondary copy vals
 player2CamY             = $7E3820
@@ -1083,7 +1087,10 @@ Boot_ClearWram:
                 BCC .loop2                                      ;808044|80803C
 
                 STZ.W modFlags                                  ;INSERT|
-
+                STZ.W modTmp0
+                STZ.W modTmp2
+                STZ.W modTmp4
+                STZ.W modTmp6
 
                 LDY.W #$032E                                    ;808046|
         .loop3: STA.W zp_00,Y                                   ;808049|800000
@@ -1887,9 +1894,9 @@ CameraFollowActiveViking:
 
                 ;default thresholds
                 LDA.W #$0080
-                STA.L tempVertHigh
+                STA.W modTmp0
                 LDA.W #$0090
-                STA.L tempVertLo
+                STA.W modTmp2
                 BRA .proceed
 
         .mod_thresholds:
@@ -1897,9 +1904,9 @@ CameraFollowActiveViking:
         ;However, this leaves cases where the bottom of the level is not visible. I think ill leave it for now, but might adjust later.
         ;(also can be fixed with look up/down feature later)
                 LDA.W #$0040
-                STA.L tempVertHigh
+                STA.W modTmp0
                 LDA.W #$0050
-                STA.L tempVertLo
+                STA.W modTmp2
 
       .proceed: LDX.W activePlayerSlot                          ;80852A|8003E4
                 LDY.W p1vikingIdx,X                             ;80852D|8003D8
@@ -1942,7 +1949,7 @@ CameraFollowActiveViking:
                 LDY.W p1vikingIdx,X                             ;808576|8003D8
                 LDA.B playerCamY                                ;808579|000046
                 CLC                                             ;80857B|
-                ADC.L tempVertHigh                              ;80857C|
+                ADC.W modTmp0                                   ;80857C|
                 SEC                                             ;80857F|
                 SBC.W hudYOffset                                ;808580|800340
                 SBC.W objY,Y                                    ;808583|8011A1
@@ -1964,7 +1971,7 @@ CameraFollowActiveViking:
                 ADC.W hudYOffset                                ;8085A1|800340
                 SEC                                             ;8085A4|
                 SBC.B playerCamY                                ;8085A5|000046
-                SBC.L tempVertLo                                ;8085A7|
+                SBC.W modTmp2                                   ;8085A7|
                 BMI .exit                                       ;8085AA|8085C1
                 BEQ .exit                                       ;8085AC|8085C1
                 CMP.W #$0010                                    ;8085AE|
@@ -22577,18 +22584,20 @@ TrySpawnAlwaysActivePlacement:
 FlagOffscreenObjects:
                 LDA.W modFlags
                 BIT.W #$0001
-                BNE FlagOffscreenObjectsMod
-                LDA.B playerCamX                                ;80F018|000044
+                BEQ +
+                JMP FlagOffscreenObjectsMod
+
+             +: LDA.B playerCamX                                ;80F018|000044
                 SEC                                             ;80F01A|
                 SBC.W #$0010                                    ;80F01B|
                 TAY                                             ;80F01E|
                 BPL +                                           ;80F01F|80F024
                 LDY.W #$0000                                    ;80F021|
 
-             +: STY.B tmp34                                     ;80F024|000034
+             +: STY.B tmp34                                     ;80F024|000034      ;tmp34 = left bound
                 CLC                                             ;80F026|
                 ADC.W #$0120                                    ;80F027|
-                STA.B tmp36                                     ;80F02A|000036
+                STA.B tmp36                                     ;80F02A|000036      ;tmp36 = right bound
                 LDA.B playerCamY                                ;80F02C|000046
                 SEC                                             ;80F02E|
                 SBC.W #$0010                                    ;80F02F|
@@ -22596,20 +22605,22 @@ FlagOffscreenObjects:
                 BPL +                                           ;80F033|80F038
                 LDY.W #$0000                                    ;80F035|
 
-             +: STY.B tmp38                                     ;80F038|000038
+             +: STY.B tmp38                                     ;80F038|000038      ;tmp38 = top bound
                 CLC                                             ;80F03A|
                 ADC.W #$0100                                    ;80F03B|
                 SEC                                             ;80F03E|
                 SBC.W hudYOffset                                ;80F03F|800340
-                STA.B tmp3A                                     ;80F042|00003A
+                STA.B tmp3A                                     ;80F042|00003A      ;tmp3A = bottom bound
                 LDX.W objScanStartSlot                          ;80F044|80033E
 
          .loop: LDA.W objActive,X                               ;80F047|800D91
-                BEQ .skip2                                      ;80F04A|80F08D
-                LDA.W objFlags,X                                ;80F04C|800FC1
+                BNE +
+                JMP .onscreen                                   ;80F04A|80F08D
+             +: LDA.W objFlags,X                                ;80F04C|800FC1
                 AND.W #$0800                                    ;80F04F|
-                BNE .skip2                                      ;80F052|80F08D
-                LDA.W objX,X                                    ;80F054|801179
+                BEQ +
+                JMP .onscreen                                   ;80F052|80F08D
+             +: LDA.W objX,X                                    ;80F054|801179
                 CLC                                             ;80F057|
                 ADC.W objCullHalfW,X                            ;80F058|800EF9
                 SEC                                             ;80F05B|
@@ -22632,45 +22643,106 @@ FlagOffscreenObjects:
                 SBC.W objCullHalfH,X                            ;80F07C|800ED1
                 SEC                                             ;80F07F|
                 SBC.B tmp3A                                     ;80F080|00003A
-                BMI .skip2                                      ;80F082|80F08D
+                BMI .onscreen                                   ;80F082|80F08D
 
-         .skip: LDA.W objFlags,X                                ;80F084|800FC1
+         .skip: LDA.W modFlags
+                BIT.W #$0001
+                BEQ .offscreen
+
+                LDA.W objActive,X
+                BEQ .onscreen
+                LDA.W objFlags,X
+                AND.W #$0800
+                BNE .onscreen
+                LDA.W objX,X
+                CLC
+                ADC.W objCullHalfW,X
+                SEC
+                SBC.W modTmp0
+                BMI .offscreen
+                LDA.W objX,X
+                SEC
+                SBC.W objCullHalfW,X
+                SEC
+                SBC.W modTmp2
+                BPL .offscreen
+                LDA.W objY,X
+                CLC
+                ADC.W objCullHalfH,X
+                SEC
+                SBC.W modTmp4
+                BMI .offscreen
+                LDA.W objY,X
+                SEC
+                SBC.W objCullHalfH,X
+                SEC
+                SBC.W modTmp6
+                BMI .onscreen
+
+    .offscreen: LDA.W objFlags,X                                ;80F084|800FC1      ;flag as offscreen if it fails any check.
                 ORA.W #$0200                                    ;80F087|
                 STA.W objFlags,X                                ;80F08A|800FC1
 
-        .skip2: INX                                             ;80F08D|
+     .onscreen: INX                                             ;80F08D|
                 INX                                             ;80F08E|
                 CPX.W objTableEnd                               ;80F08F|800380
-                BCC .loop                                       ;80F092|80F047
-                RTS                                             ;80F094|
+                BCS +
+                JMP .loop                                       ;80F092|80F047
+             +: RTS                                             ;80F094|
 
 FlagOffscreenObjectsMod:
-                LDA.B playerCamX                                ;80F018|000044
-                SEC                                             ;80F01A|
-                SBC.W #$0010                                    ;80F01B|
-                TAY                                             ;80F01E|
-                BPL +                                           ;80F01F|80F024
-                LDY.W #$0000                                    ;80F021|
+                LDA.B playerCamX
+                SEC
+                SBC.W #$0010
+                TAY
+                BPL +
+                LDY.W #$0000
 
-             +: STY.B tmp34                                     ;80F024|000034
-                CLC                                             ;80F026|
-                ADC.W #$0120                                    ;80F027|
-                STA.B tmp36                                     ;80F02A|000036
-                LDA.B playerCamY                                ;80F02C|000046
-                SEC                                             ;80F02E|
-                SBC.W #$0010                                    ;80F02F|
-                TAY                                             ;80F032|
-                BPL +                                           ;80F033|80F038
-                LDY.W #$0000                                    ;80F035|
+             +: STY.B tmp34
+                CLC
+                ADC.W #$0120
+                STA.B tmp36
+                LDA.B playerCamY
+                SEC
+                SBC.W #$0010
+                TAY
+                BPL +
+                LDY.W #$0000
 
-             +: STY.B tmp38                                     ;80F038|000038
-                CLC                                             ;80F03A|
-                ADC.W #$0090                                    ;80F03B|
-                SEC                                             ;80F03E|
-                SBC.W hudYOffset                                ;80F03F|800340
-                STA.B tmp3A                                     ;80F042|00003A
-                LDX.W objScanStartSlot                          ;80F044|80033E
-                BRA FlagOffscreenObjects_loop
+             +: STY.B tmp38
+                CLC
+                ADC.W #$0090
+                SEC
+                SBC.W hudYOffset
+                STA.B tmp3A
+
+                LDA.B player2CamX
+                SEC
+                SBC.W #$0010
+                TAY
+                BPL +
+                LDY.W #$0000
+
+             +: STY.W modTmp0
+                CLC
+                ADC.W #$0120
+                STA.W modTmp2
+                LDA.B player2CamY
+                SEC
+                SBC.W #$0010
+                TAY
+                BPL +
+                LDY.W #$0000
+
+             +: STY.W modTmp4
+                CLC
+                ADC.W #$0090
+                SEC
+                SBC.W hudYOffset
+                STA.W modTmp6
+
+                LDX.W objScanStartSlot
+                JMP FlagOffscreenObjects_loop
 ; --------------------------------------------------------
 ;  DestroyObject   [62 ins, returns RTS]
 ;    callers: Op_Goto

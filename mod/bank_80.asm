@@ -1158,7 +1158,11 @@ MainLoop:
 
              +: JSR.W UpdateOAMPosition_Step1                   ;8080A6|80E02D      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080A9|80E0B7      ;Might be relevant
-                JSR.W SetupVramGpDmaCh5_GfxSet                  ;8080AC|80E860      ;Not relevant to this step of the mod
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;8080AC|80E860      ;Not relevant to this step of the mod
                 JSR.W SnapshotCameras                           ;8080AF|80BFBB      ;Needs different outputs for the NMI/Fblank
 
                 LDA.W #$0002                                    ;8080B2|
@@ -1176,7 +1180,11 @@ MainLoop:
 
              +: JSR.W UpdateOAMPosition_Step2                   ;8080C2|80E032      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080C5|80E0B7      ;Might be relevant
-                JSR.W SetupVramGpDmaCh5_Frame                   ;8080C8|80E885      ;Not relevant to this step of the mod
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SetupVramGpDmaCh5_Frame                   ;8080C8|80E885      ;Not relevant to this step of the mod
                 JSL.L UpdateScreenShake                         ;8080CB|81815B      ;Adjust NMI/Fblank to update this for both players
                 JSR.W SnapshotCameras                           ;8080CF|80BFBB      ;Needs different outputs for the NMI/Fblank
 
@@ -1202,7 +1210,11 @@ MainLoop:
 
                 JSR.W SetupCgramGpDma                           ;8080EF|808667      ;Not relevant to this step of the mod
                 JSR.W BuildSpriteOam                            ;8080F2|80E0B7      ;Same as before
-                JSR.W SnapshotCameras                           ;8080F5|80BFBB      ;Same as before
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SnapshotCameras                           ;8080F5|80BFBB      ;Same as before
                 LDA.W #$0006                                    ;8080F8|
                 STA.W vblankCmd                                 ;8080FB|800333   ; issue VBlank command to NMI
                 JMP.W MainLoop                                  ;8080FE|808063
@@ -7222,7 +7234,11 @@ RunGameplayFrame_NoBlank:
 
              +: JSR.W UpdateOAMPosition_Step1                   ;80A0B8|80E02D
                 JSR.W BuildSpriteOam                            ;80A0BB|80E0B7
-                JSR.W SetupVramGpDmaCh5_GfxSet                  ;80A0BE|80E860
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;80A0BE|80E860
                 JSR.W SnapshotCameras                           ;80A0C1|80BFBB
                 JSR.W InitInterruptMode                         ;80A0C4|809202
                 LDA.W #$0002                                    ;80A0C7|
@@ -7239,7 +7255,11 @@ RunGameplayFrame_NoBlank:
 
              +: JSR.W UpdateOAMPosition_Step2                   ;80A0D6|80E032
                 JSR.W BuildSpriteOam                            ;80A0D9|80E0B7
-                JSR.W SetupVramGpDmaCh5_Frame                   ;80A0DC|80E885
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SetupVramGpDmaCh5_Frame                   ;80A0DC|80E885
                 JSR.W SnapshotCameras                           ;80A0DF|80BFBB
                 JSR.W InitInterruptMode                         ;80A0E2|809202
                 LDA.W #$0004                                    ;80A0E5|
@@ -7260,7 +7280,11 @@ RunGameplayFrame_NoBlank:
                 JSR.W UpdatePaletteCycling                      ;80A0FD|808219
                 JSR.W SetupCgramGpDma                           ;80A100|808667
                 JSR.W BuildSpriteOam                            ;80A103|80E0B7
-                JSR.W SnapshotCameras                           ;80A106|80BFBB
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L BuildSpriteOamP2
+             +: JSR.W SnapshotCameras                           ;80A106|80BFBB
                 JSR.W InitInterruptMode                         ;80A109|809202
                 LDA.W #$0006                                    ;80A10C|
                 JSR.W WaitVBlankCmd                             ;80A10F|808145
@@ -21414,7 +21438,7 @@ AnimVM_OpTable:
                 dw AnimOp_ToggleFlipV                           ;80E990|80E587   ; anim op $11
                 dw AnimOp_ToggleFlipHV                          ;80E992|80E58C   ; anim op $12
                 dw AnimOp_SetSpriteFlags                        ;80E994|80E532   ; anim op $13 (name is a guess)
-                dw DmaWramStagingUpload                         ;80E996|80E5DE   ; anim op $14  already named DmaWramStagingUpload (uploads the frame's tile data)
+                dw DmaWramStagingUpload                         ;80E996|80E5DE   ; anim op $14  
                 dw AnimOp_SetSizeBit                            ;80E998|80E459   ; anim op $15
                 dw AnimOp_SetPriority                           ;80E99A|80E4E4   ; anim op $16
                 dw AnimOp_SelectGfxSet                          ;80E99C|80E8AA   ; anim op $17 (name is a guess)
@@ -24989,6 +25013,128 @@ scanBoxPrepVerticalMod:
 
                 JSL.L Far_ScanAllPlacementsInBox
                 RTS
+
+
+; BuildSpriteOamP2:
+;                 LDY.W #$000C
+
+;     .loop:
+;                 LDA.W oamSrcAttr,Y
+;                 EOR.W #$0080
+;                 AND.W #$00E0
+;                 BNE .skip
+;                 TYA
+;                 ASL A
+;                 TAX
+;                 LDA.W oamSrcY,X
+;                 SBC.B player2CamY
+;                 CMP.W #$00E0
+;                 BCC +
+;                 CMP.W #$FFE0
+;                 BCC .skip
+;                 AND.W #$00FF
+
+;              +: XBA
+;                 STA.B tmp32
+;                 TXA
+;                 ASL A
+;                 PHA
+;                 LDA.W oamSrcX,X
+;                 PLX
+;                 SEC
+;                 SBC.B player2CamX
+;                 CMP.W #$0100
+;                 BCC .skip2
+;                 CMP.W #$FFC0
+;                 BCC .skip
+;                 AND.W #$00FF
+;                 ORA.B tmp32
+;                 STA.W p2oamBuildLo,X
+;                 LDA.W oamSrcPriority,X
+;                 STA.W p2ram_0573,X
+;                 TYA
+;                 LSR A
+;                 LSR A
+;                 TAX
+;                 LDA.W data_80E9B0,Y
+;                 AND.W #$00FF
+;                 ORA.W p2oamBuildHi,X
+;                 STA.W p2oamBuildHi,X
+;                 INY
+;                 CPY.W #$0080
+;                 BCC .loop
+;                 BRA SetupOamGpDmaCh1Ch4
+
+
+;          .skip: TYA
+;                 ASL A
+;                 ASL A
+;                 TAX
+;                 LDA.W #$E000
+;                 STA.W p2oamBuildLo,X
+;                 LDA.W oamSrcPriority,X
+;                 STA.W p2ram_0573,X
+;                 INY
+;                 CPY.W #$0080
+;                 BCC .loop
+;                 BRA SetupOamGpDmaCh1Ch4
+
+
+;         .skip2: ORA.B tmp32
+;                 STA.W p2oamBuildLo,X
+;                 LDA.W oamSrcPriority,X
+;                 STA.W p2ram_0573,X
+;                 TYA
+;                 LSR A
+;                 LSR A
+;                 TAX
+;                 LDA.W data_80E9B0,Y
+;                 EOR.W #$00FF
+;                 ORA.W #$FF00
+;                 AND.W p2oamBuildHi,X
+;                 STA.W p2oamBuildHi,X
+;                 INY
+;                 CPY.W #$0080
+;                 BEQ SetupOamGpDmaCh1Ch4
+;                 JMP.W .loop
+
+
+; SetupOamGpDmaCh1Ch4:
+;                 SEP #$20
+;                 LDX.W #$0571
+;                 STX.W A1TL1
+;                 LDX.W #$0200
+;                 STX.W DASL1
+;                 STZ.W DMAP1
+;                 LDA.B #$04
+;                 STA.W BBAD1
+;                 STZ.W A1B1
+;                 LDX.W #$0771
+;                 STX.W A1TL4
+;                 LDX.W #$0020
+;                 STX.W DASL4
+;                 STZ.W DMAP4
+;                 LDA.B #$04
+;                 STA.W BBAD4
+;                 STZ.W A1B4
+;                 REP #$20
+;                 RTS
+
+
+; p2OamDmaUpload:
+;                 SEP #$20
+;                 LDX.W #$0000
+;                 STX.W OAMADDL
+;                 LDA.B #$02
+;                 STA.W MDMAEN
+;                 LDX.W #$0100
+;                 STX.W OAMADDL
+;                 LDA.B #$10
+;                 STA.W MDMAEN
+;                 REP #$20
+;                 RTS
+
+
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

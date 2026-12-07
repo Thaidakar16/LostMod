@@ -60,7 +60,7 @@ Here is the current task list for completing the split-screen mod:
 
 - [X] Compact horizontal screen scrolling
 - [X] Modify vertical screen scrolling
-- [ ] Implement independent camera tracking for Player 2
+- [x] Implement independent camera tracking for Player 2
 - [ ] Adjust object culling behavior for both viewports
 - [ ] Redesign and relocate the HUD
 - [ ] Reconfigure sprite rendering pipelines

@@ -3,7 +3,7 @@
 ## Main things:
 
 
-### There might be an issue with the vertical scrolling: (It should be fixed now!)
+### There might be an issue with the vertical scrolling: (Still somewhat bugged)
         I don't feel like fixing this rn.
         Not might. there IS an issue. and it sucks.
             currently I use a 16 tile ring. This gives us the 14 always visible, and the 15 possible visible. that leaves us with ONE update bar. 
@@ -15,7 +15,7 @@
                         I really hate option 1. Im already cutting almost half of the vertical screen space. 
                         Option 2 will SUCK to implement, but I want to do this correctly.
 
-#### We need a ring of 18. 
+#### We need a ring of 18.  (WE dont!)
         before, we were using a ring of 16. this had the advantage of letting us jump directly back when we reach an edge.
             we can't do that anymore. 
                 options: 
@@ -53,19 +53,19 @@ I will start with the main game loop and determine which functions need it.
 #### Specific systems: 
 The things that the second camera needs are:
 - the tilemap space (already resolved)
-- the tilemap update system (75% there)
+- the tilemap update system (resolved to the same status as player 1)
 - removal of player input disabling (resolved)
-- object loading (tilemap update system handles it)
-- object unloading
-- object offset to get them to the bottom
-- camera offset to get it to the bottom
+- object loading (tilemap update system handles it, but not working?, might be the culling behavior)
+- object unloading (idk bro)
+- secondary OAM table
+- camera offset to get it to the bottom (done!)
 - Fblank system:
-    - adjust scroll registers
-    - adjust sprite positions that are on the border between top and bottom 
+    - adjust scroll registers (done!)
+    - adjust sprite positions that are on the border between top and bottom (will be handled by OAM upload)
     - the best way do the sprites is a full OAM upload... I dont know if I have space for that rn... 
 - nmi additions:
-    - reset scroll registers
-    - adjust sprite positions that are on the border between top and bottom 
+    - reset scroll registers ()
+    - adjust sprite positions that are on the border between top and bottom (handled with OAM upload)
 
 
 ### I need to add the hud sidebar

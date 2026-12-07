@@ -23459,6 +23459,8 @@ FillTilemapFullMod:
                 BNE .exit
                 INX
                 INX
+                DEY
+                DEY
                 LDA.B playerCamY
                 BIT.W #$0008
                 BNE +
@@ -24240,6 +24242,8 @@ FillTilemapFullBg2Mod:
                 BNE .skip                                       ;80C67B|80C6A4
                 INX
                 INX
+                DEY
+                DEY
                 LDA.W parallaxCamY                              ;80C681|8016A7
                 BIT.W #$0008                                    ;80C684|
                 BNE +                                           ;80C687|80C68B

@@ -23674,11 +23674,8 @@ RefillRowDownMod:
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
                 LDX.W refillColTileX
-                LDA.B playerCamX
-                BNE +
-                DEX : DEX
-
-             +: LDA.W #$0010                                    ;INSERT|
+                JSR.W GetRowX
+                LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowMod                        ;INSERT|
 
                 LDA.W #$0040                                    ;INSERT|
@@ -23695,17 +23692,24 @@ RefillRowUpMod:
                 DEY
                 DEY
                 LDX.W refillColTileX
-                LDA.B playerCamX
-                BNE +
-                DEX : DEX
-
-             +: LDA.W #$FFFE
+                JSR.W GetRowX
+                LDA.W #$FFFE
                 JSR.W BuildTilemapRowMod
 
                 LDA.W #$0040
                 JSR.W SetTilemapUpdateBitsMod
                 JMP.W scanBoxPrepVerticalMod_up
 
+
+GetRowX:
+                LDA.B playerCamX
+                CLC
+                ADC.W #$0008
+                LSR A : LSR A : LSR A : LSR A
+                ASL A 
+                INC A : INC A
+                TAX
+                RTS
 
 BuildTilemapColMod:
                 PHY
@@ -24486,12 +24490,8 @@ RefillRowDownBg2Mod:
                 CLC                                             ;INSERT|
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
-                LDX.W refillBg2ColTileX
-                LDA.W parallaxCamX
-                BNE +
-                DEX : DEX
-
-             +: LDA.W #$0010                                    ;INSERT|
+                JSR.W Bg2GetRowX
+                LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
 
 
@@ -24508,16 +24508,22 @@ RefillRowUpBg2Mod:
                 LDY.W refillBg2RowTileY
                 DEY
                 DEY
-                LDX.W refillBg2ColTileX
-                LDA.B parallaxCamX
-                BNE +
-                DEX : DEX
-
-             +: LDA.W #$FFFE
+                JSR.W Bg2GetRowX
+                LDA.W #$FFFE
                 JSR.W BuildTilemapRowBg2Mod
 
                 LDA.W #$0400
                 JSR.W SetTilemapUpdateBitsMod
+                RTS
+
+Bg2GetRowX:
+                LDA.B parallaxCamX
+                CLC
+                ADC.W #$0008
+                LSR A : LSR A : LSR A : LSR A
+                ASL A 
+                INC A : INC A
+                TAX
                 RTS
 
 

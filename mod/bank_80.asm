@@ -681,7 +681,7 @@ ram_19C9                = $19C9  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 ram_19CB                = $19CB  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 ram_19CC                = $19CC  ; refs=3 (r3/w0) [LDA:3], 1 site(s)
 ram_19CD                = $19CD  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
-dialogArmedFlag         = $19CE  ; refs=8 (r8/w0) [LDA:8], 8 site(s)  Nonzero while a modal Yes/No dialog (give-up confirm, etc.) is allowed to open this frame; gates GiveUpDialog_TriggerGate and is also read by a couple of per-frame input routines to suppress normal movement while a dialog could appear.
+dialogArmedFlag         = $19CE  ; refs=8 (r8/w0) [LDA:8], 8 site(s)  Nonzero while a modal Yes/No dialog (give-up confirm, etc.) is allowed to open this frame; gates DialogBox_TriggerGate and is also read by a couple of per-frame input routines to suppress normal movement while a dialog could appear.
 ram_19CF                = $19CF  ; refs=6 (r6/w0) [LDA:6], 2 site(s)
 ram_19D1                = $19D1  ; refs=4 (r4/w0) [LDA:2,ADC:2], 2 site(s)
 ram_19D3                = $19D3  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
@@ -1126,7 +1126,7 @@ MainLoop:
                 JSR.W WaitTilemapStreamDrain                    ;808067|808741      ;Not relevant to this step of the mod
                 JSR.W ComputeButtonEdges                        ;80806A|80925C      ;No changes needed
                 JSR.W HandleStartDuringRecordReplay             ;80806D|8082F6      ;Not relevant to this step of the mod
-                JSR.W GiveUpDialog_TriggerGate                  ;808070|8083B6      ;Not relevant to this step of the mod
+                JSR.W DialogBox_TriggerGate                     ;808070|8083B6      ;Not relevant to this step of the mod
                 JSR.W ProcessPendingRequests                    ;808073|80814E      ;Will need to initialize P2 here...
                 LDA.W gameModeFlags                             ;808076|8019E3
                 BIT.W #$0008                                    ;808079|
@@ -1256,7 +1256,7 @@ MainLoop:
 
 ; --------------------------------------------------------
 ;  WaitVBlankCmd   [4 ins, returns RTS]
-;    callers: MainLoop, sub_8081FD, GiveUpDialog_Run, WaitTilemapStreamDrain, RunGameplayFrame_NoBlank, selectMenuHandler
+;    callers: MainLoop, sub_8081FD, DialogBox_Run, WaitTilemapStreamDrain, RunGameplayFrame_NoBlank, selectMenuHandler
 ;    writes:    vblankCmd
 ;    reads:     vblankCmd
 ; --------------------------------------------------------
@@ -1645,10 +1645,10 @@ data_8083AA:
                 dw $014A,$0168                                  ;8083B2|
 
 ; --------------------------------------------------------
-;  GiveUpDialog_TriggerGate (was input_8083B6)   [28 ins, returns RTS]
+;  DialogBox_TriggerGate (was input_8083B6)   [28 ins, returns RTS]
 ;    callers: MainLoop
 ;    reads:     pendingRequestFlags, backdropColorR, backdropColorG, backdropColorB, joy1Pressed, joy2Pressed ...
-;    calls:     color_80CF31, GiveUpDialog_Run, Op_ClearBackdrop
+;    calls:     color_80CF31, DialogBox_Run, Op_ClearBackdrop
 ;
 ;    RECON NOTE (trace-assisted, see level_loading_recon.md): called
 ;    every frame from MainLoop; almost always exits immediately.
@@ -1661,7 +1661,7 @@ data_8083AA:
 ;    freshly pressed (joy1Pressed|joy2Pressed BIT $1000). Confirmed via
 ;    trace #1 and #2 (idle-in-level, press Start -> this fires).
 ; --------------------------------------------------------
-GiveUpDialog_TriggerGate:
+DialogBox_TriggerGate:
                 LDA.W dialogArmedFlag                           ;8083B6|8019CE
                 AND.W #$00FF                                    ;8083B9|
                 BEQ .exit                                       ;8083BC|808401
@@ -1682,22 +1682,22 @@ GiveUpDialog_TriggerGate:
                 ORA.W backdropColorG                            ;8083E4|800346
                 ORA.W backdropColorB                            ;8083E7|800348
                 BEQ +                                           ;8083EA|8083EF
-                JMP.W GiveUpDialog_Run                          ;8083EC|808402
+                JMP.W DialogBox_Run                          ;8083EC|808402
 
 
              +: LDA.W #$0004                                    ;8083EF|
                 LDX.W #$0004                                    ;8083F2|
                 LDY.W #$0004                                    ;8083F5|
                 JSR.W color_80CF31                              ;8083F8|80CF31
-                JSR.W GiveUpDialog_Run                          ;8083FB|808402
+                JSR.W DialogBox_Run                          ;8083FB|808402
                 JSR.W Op_ClearBackdrop                          ;8083FE|80CF82
 
          .exit: RTS                                             ;808401|
 
 
 ; --------------------------------------------------------
-;  GiveUpDialog_Run (was vbwait_808402)   [45 ins, returns RTS]
-;    callers: GiveUpDialog_TriggerGate
+;  DialogBox_Run (was vbwait_808402)   [45 ins, returns RTS]
+;    callers: DialogBox_TriggerGate
 ;    writes:    pendingRequestFlags, dialogChoiceIdx, ram_0467, dialogueBoxColorLo
 ;    reads:     vblankCmd, pendingRequestFlags, tilemapStreamRdIdx, tilemapStreamWrIdx
 ;    calls:     sub_80891D, sub_8088E7, sub_8094A2, sub_80961A, ComputeButtonEdges, sub_80847D, +6 more
@@ -1705,7 +1705,7 @@ GiveUpDialog_TriggerGate:
 ;    RECON NOTE (trace-assisted, see level_loading_recon.md): fades in
 ;    the box, defaults dialogChoiceIdx=1 ("No" -- confirmed: trace #1
 ;    never touched Left/Right and got 1 at confirm time), then loops
-;    GiveUpDialog_NavConfirm until confirmed. On decline (choice==1,
+;    DialogBox_NavConfirm until confirmed. On decline (choice==1,
 ;    the default) calls DeclineDialog_StopCues and returns -- no scene
 ;    change, play resumes (trace #1). On accept (choice==0, reached by
 ;    pressing Left once -- trace #2) sets pendingRequestFlags bit1 instead,
@@ -1719,9 +1719,9 @@ GiveUpDialog_TriggerGate:
 ;    buffer; flagging it here as an open thread in case it matters for
 ;    hooking purposes.
 ; --------------------------------------------------------
-GiveUpDialog_Run:
+DialogBox_Run:
                 LDA.W vblankCmd                                 ;808402|800333   ; poll vblankCmd (wait for NMI to consume)
-                BNE GiveUpDialog_Run                            ;808405|808402
+                BNE DialogBox_Run                            ;808405|808402
                 JSR.W sub_80891D                                ;808407|80891D
                 LDA.W #$00E7                                    ;80840A|
                 JSR.W sub_8088E7                                ;80840D|8088E7
@@ -1742,7 +1742,7 @@ GiveUpDialog_Run:
 
          .loop: JSR.W ComputeButtonEdges                        ;80843A|80925C
                 JSR.W sub_80847D                                ;80843D|80847D
-                JSR.W GiveUpDialog_NavConfirm                   ;808440|8084B9
+                JSR.W DialogBox_NavConfirm                   ;808440|8084B9
                 BCS .skip                                       ;808443|808454
                 JSL.L ComputeInactivity                         ;808445|818368
                 JSR.W SetupCgramGpDma                           ;808449|808667
@@ -1775,7 +1775,7 @@ GiveUpDialog_Run:
 
 ; --------------------------------------------------------
 ;  sub_80847D   [22 ins, returns RTS]
-;    callers: GiveUpDialog_Run
+;    callers: DialogBox_Run
 ;    reads:     ram_0465, ram_0467
 ;    calls:     sub_80961A
 ; --------------------------------------------------------
@@ -1810,8 +1810,8 @@ sub_80847D:
 
 
 ; --------------------------------------------------------
-;  GiveUpDialog_NavConfirm (was input_8084B9)   [35 ins, returns RTS]
-;    callers: GiveUpDialog_Run
+;  DialogBox_NavConfirm (was input_8084B9)   [35 ins, returns RTS]
+;    callers: DialogBox_Run
 ;    writes:    ram_0467
 ;    reads:     joy1Pressed, joy2Pressed, dialogChoiceIdx
 ;    calls:     sub_80961A
@@ -1823,7 +1823,7 @@ sub_80847D:
 ;    #1 (no nav, confirms default=1/No) and #2 (one Left press ->
 ;    confirms 0/Yes).
 ; --------------------------------------------------------
-GiveUpDialog_NavConfirm:
+DialogBox_NavConfirm:
                 LDA.W joy1Pressed                               ;8084B9|8003C8
                 ORA.W joy2Pressed                               ;8084BC|8003CA
                 BIT.W #$0200                                    ;8084BF|
@@ -2103,7 +2103,7 @@ UpdateBg2AutoScroll:
 
 ; --------------------------------------------------------
 ;  SetupCgramGpDma   [12 ins, returns RTS]
-;    callers: MainLoop, sub_8081FD, GiveUpDialog_Run, RunGameplayFrame_NoBlank, selectMenuHandler, color_80CF31, +1 more
+;    callers: MainLoop, sub_8081FD, DialogBox_Run, RunGameplayFrame_NoBlank, selectMenuHandler, color_80CF31, +1 more
 ;    writes HW: A1B2, A1TL2, BBAD2, DASL2, DMAP2
 ; --------------------------------------------------------
 SetupCgramGpDma:
@@ -2519,7 +2519,7 @@ input_80889A:
 
 ; --------------------------------------------------------
 ;  sub_8088E7   [8 ins, returns RTS]
-;    callers: GiveUpDialog_Run, selectMenuHandler, input_80B63B, input_80B6EF, sub_80B885, input_80BB41
+;    callers: DialogBox_Run, selectMenuHandler, input_80B63B, input_80B6EF, sub_80B885, input_80BB41
 ;    calls:     sub_8088F8
 ; --------------------------------------------------------
 sub_8088E7:
@@ -2575,7 +2575,7 @@ sub_80890C:
 
 ; --------------------------------------------------------
 ;  sub_80891D   [9 ins, returns RTS]
-;    callers: GiveUpDialog_Run, selectMenuHandler
+;    callers: DialogBox_Run, selectMenuHandler
 ;    writes:    ram_19C5
 ;    reads:     ram_0304
 ;    calls:     sub_808932
@@ -2624,7 +2624,7 @@ sub_808932:
 
 ; --------------------------------------------------------
 ;  DeclineDialog_StopCues (was sub_808956)   [8 ins, returns RTS]
-;    callers: GiveUpDialog_Run, selectMenuHandler
+;    callers: DialogBox_Run, selectMenuHandler
 ;    reads:     ram_0304
 ;    calls:     irqcfg_808968
 ;
@@ -2960,9 +2960,17 @@ NMI_Handler:
                 LDX.W vblankCmd                                 ;808B20|800333
                 JSR.W (VBlankCmdTable,X)                        ;808B23|808B39   ; dispatch vblankCmdTable[vblankCmd]   ; dispatch: run exactly one VBlankCmdTable[vblankCmd]
                 JSR.W ApplyColorMathRegs                        ;808B26|808D89   ; 2nd shadow flush: CGADSUB + fixed colour
-                JSR.W ReadJoypads                               ;808B29|809281   ; consume auto-joypad read -> $03C2/$03C4
-                STZ.W vblankCmd                                 ;808B2C|800333   ; issue VBlank command to NMI   ; clear vblankCmd: release the slot to the main thread
 
+                LDA.W modFlags
+                BEQ +
+
+                JSR.W LatchBgScroll                             ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                AND.W #$FFFB                                    ;INSERT|
+                STA.W modFlags                                  ;INSERT|
+
+             +: JSR.W ReadJoypads                               ;808B29|809281   ; consume auto-joypad read -> $03C2/$03C4
+                STZ.W vblankCmd                                 ;808B2C|800333   ; issue VBlank command to NMI   ; clear vblankCmd: release the slot to the main thread
          .skip: LDA.B zp_00                                     ;808B2F|000000
                 LDX.B zp_02                                     ;808B31|000002
                 LDY.B zp_04                                     ;808B33|000004
@@ -2988,10 +2996,7 @@ VBlankCmdTable:
                 dw VBlank_UpdateMode7HdmaPtrs                   ;808B4F|808BC8
 
 VBlank_Nop:
-                LDA.W modFlags
-                BEQ +
-                JSR.W LatchBgScroll
-             +: RTS                                             ;808B51|   ; vblankCmd handler: do nothing
+                RTS                                             ;808B51|   ; vblankCmd handler: do nothing
 
 
 ; --------------------------------------------------------
@@ -4876,7 +4881,7 @@ Op_ShowDialogAtPos:
 
 ; --------------------------------------------------------
 ;  sub_8094A2   [15 ins, returns ?]
-;    callers: GiveUpDialog_Run
+;    callers: DialogBox_Run
 ;    calls:     sub_809507, sub_809515, sub_80931B, sub_8094BB
 ; --------------------------------------------------------
 sub_8094A2:
@@ -5190,7 +5195,7 @@ Op_PrintText:
 
 ; --------------------------------------------------------
 ;  sub_80961A   [17 ins, returns ?]
-;    callers: GiveUpDialog_Run, sub_80847D, GiveUpDialog_NavConfirm
+;    callers: DialogBox_Run, sub_80847D, DialogBox_NavConfirm
 ;    writes:    zp_2A, zp_2C, zp_2E, zp_30, tmp34
 ;    reads:     tilemapStreamWrIdx
 ;    calls:     sub_8094BB
@@ -5217,7 +5222,7 @@ sub_80961A:
 
 ; --------------------------------------------------------
 ;  Op_ClearDialog   [75 ins, returns RTS]
-;    callers: GiveUpDialog_Run
+;    callers: DialogBox_Run
 ;    writes:    zp_2E, zp_30, tmp34, tilemapStreamWrIdx
 ;    reads:     tmp34, scriptPC, vmAcc, p2vikingIdx, tilemapStreamWrIdx, gameModeFlags
 ;    calls:     sub_809404
@@ -5226,7 +5231,7 @@ sub_80961A:
 ;  Op_ClearDialog   (object VM op $42)
 ;    operands: -
 ;    Queue the 'clear dialog area' tokens ($8001,$8002; $8003,$8004 in split layout). Also called
-;    directly by GiveUpDialog_Run.
+;    directly by DialogBox_Run.
 ;--------------------------------------------------------------
 Op_ClearDialog:
                 PHY                                             ;80963F|
@@ -12810,8 +12815,13 @@ SnapshotCameras:
 ;    writes:    scrollDirty, bg1ScrollX/Y, bg2ScrollX/Y
 ;    reads:     shakeOffsetX/Y, bg1CamX/Y, bg2CamX/Y, gameModeFlags
 ; --------------------------------------------------------
-LatchBgScroll:
-                LDA.W scrollDirty                               ;80BFE0|8016A3   ; scrollDirty: did the camera move?   ; latch BG1 scroll shadow $16BD -> BG1HOFS $210D
+LatchBgScroll:  
+                LDA.W modFlags                                  ;INSERT|    ;Saves a few cycles by avoiding running it twice
+                BIT.W #$0004                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                RTS                                             ;INSERT|
+
+             +: LDA.W scrollDirty                               ;80BFE0|8016A3   ; scrollDirty: did the camera move?   ; latch BG1 scroll shadow $16BD -> BG1HOFS $210D
                 BEQ .skip                                       ;80BFE3|80C008   ; no -> skip recompute, just re-push shadows
                 STZ.W scrollDirty                               ;80BFE5|8016A3   ; consume the dirty flag
                 LDA.W bg1CamX                                   ;80BFE8|8016B5   ; bg1CamX (world camera X for BG1)
@@ -12853,13 +12863,18 @@ LatchBgScroll:
                 LDA.W bg2ScrollYHi                              ;80C03B|8016C4
                 STA.W BG2VOFS                                   ;80C03E|802110   ; BG2 Y high
                 
-                LDA.W modFlags
-                BIT.B #$01
-                BEQ .done
-                LDA.B #$18 ;see irq for the reason for the direct defines.
-                STA.W BG1SC
-                LDA.B #$10
-                STA.W BG2SC
+                LDA.W modFlags                                  ;INSERT|
+                BIT.B #$01                                      ;INSERT|
+                BEQ .done                                       ;INSERT|
+
+                LDA.B #$18                                      ;INSERT|    ;see irq for the reason for the direct defines.
+                STA.W BG1SC                                     ;INSERT|
+                LDA.B #$10                                      ;INSERT|
+                STA.W BG2SC                                     ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                ORA.B #$04                                      ;INSERT|
+                STA.W modFlags                                  ;INSERT|
+
          .done: REP #$30                                        ;80C041|
                 RTS                                             ;80C043|
 
@@ -15757,7 +15772,7 @@ Op_JmpIfEdge_Common:
 
 ; --------------------------------------------------------
 ;  color_80CF31   [33 ins, returns ?]
-;    callers: GiveUpDialog_TriggerGate, selectMenuHandler
+;    callers: DialogBox_TriggerGate, selectMenuHandler
 ;    writes:    backdropColorR, backdropColorG, backdropColorB, backdropColorR2, backdropColorG2, backdropColorB2
 ;    reads:     scriptPC
 ;    calls:     hwmath_809011, SetupCgramGpDma
@@ -15817,7 +15832,7 @@ Op_SetBackdropRGB2:
 
 ; --------------------------------------------------------
 ;  Op_ClearBackdrop   [133 ins, returns RTS]
-;    callers: GiveUpDialog_TriggerGate, selectMenuHandler
+;    callers: DialogBox_TriggerGate, selectMenuHandler
 ;    writes:    zp_00, tmp32, vmAcc, backdropColorR, backdropColorG, backdropColorB ...
 ;    reads:     zp_00, tmp32, curObjIdx, scriptPC, vmAcc, oamSrcAttr ...
 ;    calls:     hwmath_809011, VM_GetRandom, SetupCgramGpDma, Op_SubAcc_Fld

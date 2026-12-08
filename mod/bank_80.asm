@@ -3290,10 +3290,10 @@ IRQ_Handler:
                 LDA.W TIMEUP                                    ;808C4F|804211   ; TIMEUP: acknowledge the IRQ
                 AND.B #$80                                      ;808C52|
                 BEQ .exit                                       ;808C54|808C86
-                LDA.W modFlags                                  ;INSERT|
-                BNE .splitscreen                                ;INSERT|
                 LDA.W rasterIrqActive                           ;808C56|800335   ; rasterSplitOwner: !=0 -> custom effect owns IRQ
                 BNE .skip                                       ;808C59|808C82   ;   ...so skip the default split, just run $858000
+                LDA.W modFlags                                  ;INSERT|
+                BNE .splitscreen                                ;INSERT|
                 LDA.W gameModeFlags                             ;808C5B|8019E3
                 BIT.B #$01                                      ;808C5E|         ; bit0 = split-screen / alt video layout active?
                 BEQ .skip                                       ;808C60|808C82   ; not in split layout -> skip

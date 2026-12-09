@@ -20122,8 +20122,14 @@ OamDmaUpload:
 ; P2 OAM FUNCTIONS:
 
 BuildSpriteOamP2:
+                LDX.W #$001E
+       .copyHi: LDA.W oamHiBuild,X
+                STA.L p2oamHiBuild,X
+                DEX
+                DEX
+                BPL .copyHi
+        
                 LDY.W #$000C
-
     .loop:
                 LDA.W oamSrcAttr,Y
                 EOR.W #$0080
@@ -22862,11 +22868,9 @@ FlagOffscreenObjectsMod:
              +: STY.B tmp38
                 CLC
                 ADC.W #$0090
-                SEC
-                SBC.W hudYOffset
                 STA.B tmp3A
 
-                LDA.B player2CamX
+                LDA.L player2CamX
                 SEC
                 SBC.W #$0010
                 TAY
@@ -22877,7 +22881,7 @@ FlagOffscreenObjectsMod:
                 CLC
                 ADC.W #$0120
                 STA.W modTmp2
-                LDA.B player2CamY
+                LDA.L player2CamY
                 SEC
                 SBC.W #$0010
                 TAY

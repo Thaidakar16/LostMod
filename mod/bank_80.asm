@@ -2746,7 +2746,7 @@ NopRts:
 
 ; --------------------------------------------------------
 ;  StreamTilemap   [120 ins, returns RTS]
-;    callers: StreamTilemap, VBlank_Flush_DmaA, VBlank_Flush_DmaB, VBlank_Flush_Tilemap, VBlank_Cgram_TilemapStream, VBlank_TilemapStream_Only
+;    callers: VBlank_Flush_DmaA, VBlank_Flush_DmaB, VBlank_Flush_Tilemap, VBlank_Cgram_TilemapStream, VBlank_TilemapStream_Only
 ;    writes HW: VMADDL, VMDATAL
 ;    writes:    zp_06, zp_86, zp_88, pendingRequestFlags, tilemapStreamRdIdx, dialogueBoxColorLo
 ;    reads:     zp_06, zp_86, pendingRequestFlags, tilemapStreamRdIdx, tilemapStreamWrIdx, tilemapVramAddr
@@ -10694,14 +10694,21 @@ sub_80B2C8:
                 STZ.W vramDmaPendC                              ;80B2CE|800453
                 LDA.W #$0002                                    ;80B2D1|
                 STA.W ram_0342                                  ;80B2D4|800342
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE +                                           ;INSERT|
+
                 LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
                 BEQ .exit                                       ;80B2DD|80B31B
                 LDA.W #$0030                                    ;80B2DF|
                 STA.W hudYOffset                                ;80B2E2|800340   ; hudYOffset  =$30 (48px) because hud layout (gameModeFlags bit0) active
+                
+                ; I HAVE NO IDEA WHAT THIS IS. I will try it both ways
+                ; It works better if i skip the store.
                 LDA.W #$0007                                    ;80B2E5|
                 STA.W ram_0342                                  ;80B2E8|800342
-                LDX.W vramDmaVmaddC                             ;80B2EB|8019E6
+             +: LDX.W vramDmaVmaddC                             ;80B2EB|8019E6
                 LDA.W #$0003                                    ;80B2EE|
                 JSR.W DecompressGfxEntry                        ;80B2F1|80BD06
                 LDA.W #$0000                                    ;80B2F4|

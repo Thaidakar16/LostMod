@@ -1092,33 +1092,33 @@ Boot_ClearWram:
                 BCC .loop2                                      ;808044|80803C
 
                 STZ.W modFlags                                  ;INSERT|
-                STZ.W modTmp0
-                STZ.W modTmp2
-                STZ.W modTmp4
-                STZ.W modTmp6
+                STZ.W modTmp0                                   ;INSERT|
+                STZ.W modTmp2                                   ;INSERT|
+                STZ.W modTmp4                                   ;INSERT|
+                STZ.W modTmp6                                   ;INSERT|
 
                 LDY.W #$032E                                    ;808046|
         .loop3: STA.W zp_00,Y                                   ;808049|800000
                 INY                                             ;80804C|
                 INY                                             ;80804D|
                 CPY.W #$0000                                    ;80804E|
-                BCC .loop3
+                BCC .loop3                                      ;INSERT|
 
 
                 PHB
-                SEP #$30
-                LDA #$7E
+                SEP #$30                                        ;INSERT|
+                LDA #$7E                                        ;INSERT|
                 PHA
-                PLB
-                REP #$30
+                PLB                                             ;INSERT|
+                REP #$30                                        ;INSERT|
 
-                LDA.W #$0000
-                LDY.W #$0010
-        .loop4: STA.W $3800,Y
+                LDA.W #$0000                                    ;INSERT|
+                LDY.W #$0010                                    ;INSERT|
+        .loop4: STA.W $3800,Y                                   ;INSERT|
                 INY
-                INY
-                CPY.W #$0060
-                BCC .loop4
+                INY                                             ;INSERT|
+                CPY.W #$0060                                    ;INSERT|
+                BCC .loop4                                      ;INSERT|
 
                 PLB
                 JSL.L InitGameState                             ;808053|81809E
@@ -1161,19 +1161,19 @@ MainLoop:
                 BNE -                                           ;8080A1|80809E
 
                 JSR.W CameraFollowActiveViking                  ;8080A3|808515      ;THE BIG PLAYER! rerun w/swapped vals
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowActiveViking
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowActiveViking                  ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step1                   ;8080A6|80E02D      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080A9|80E0B7      ;Might be relevant
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;8080AC|80E860      ;Not relevant to this step of the mod
                 JSR.W SnapshotCameras                           ;8080AF|80BFBB      ;Needs different outputs for the NMI/Fblank
 
@@ -1183,19 +1183,19 @@ MainLoop:
                 JSL.L UpdateAllAutoVikingSwaps                  ;8080B8|81822C      ;Not relevant to this step of the mod, but make sure we have reset to normal
                 JSR.W CollectObjectTouchQueries                 ;8080BC|80A449      ;Can reach camera, might be relevant
                 JSR.W CameraFollowStep2                         ;8080BF|8085C2      ;THE BIG PLAYER! rerun w/ swapped vals
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep2
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowStep2                         ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step2                   ;8080C2|80E032      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080C5|80E0B7      ;Might be relevant
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SetupVramGpDmaCh5_Frame                   ;8080C8|80E885      ;Not relevant to this step of the mod
                 JSL.L UpdateScreenShake                         ;8080CB|81815B      ;Adjust NMI/Fblank to update this for both players
                 JSR.W SnapshotCameras                           ;8080CF|80BFBB      ;Needs different outputs for the NMI/Fblank
@@ -1204,12 +1204,12 @@ MainLoop:
                 STA.W vblankCmd                                 ;8080D5|800333
 
                 JSR.W CameraFollowStep3                         ;8080D8|8085FC      ;Same as before
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep3
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowStep3                         ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W FlagOffscreenObjects                      ;8080DB|80F018      ;Adjust flagging system
                 JSR.W RefillTilemapsOnScroll                    ;8080DE|80C080      ;Rerun
@@ -1222,10 +1222,10 @@ MainLoop:
 
                 JSR.W SetupCgramGpDma                           ;8080EF|808667      ;Not relevant to this step of the mod
                 JSR.W BuildSpriteOam                            ;8080F2|80E0B7      ;Same as before
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SnapshotCameras                           ;8080F5|80BFBB      ;Same as before
                 LDA.W #$0006                                    ;8080F8|
                 STA.W vblankCmd                                 ;8080FB|800333   ; issue VBlank command to NMI
@@ -1893,25 +1893,25 @@ CameraFollowActiveViking:
                 STZ.W camFollowDistDown                         ;808524|8003FA
                 JSR.W UpdateBg2AutoScroll                       ;808527|808636
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BNE .mod_thresholds
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE .mod_thresholds                             ;INSERT|
 
                 ;default thresholds
-                LDA.W #$0080
-                STA.W modTmp0
-                LDA.W #$0090
-                STA.W modTmp2
-                BRA .proceed
+                LDA.W #$0080                                    ;INSERT|
+                STA.W modTmp0                                   ;INSERT|
+                LDA.W #$0090                                    ;INSERT|
+                STA.W modTmp2                                   ;INSERT|
+                BRA .proceed                                    ;INSERT|
 
         .mod_thresholds:
         ;UNDECIDED!!! to match the centering of the original game, 40-50 should be used (maybe 40-48, but idk)
         ;However, this leaves cases where the bottom of the level is not visible. I think ill leave it for now, but might adjust later.
         ;(also can be fixed with look up/down feature later)
-                LDA.W #$0040
-                STA.W modTmp0
-                LDA.W #$0050
-                STA.W modTmp2
+                LDA.W #$0040                                    ;INSERT|
+                STA.W modTmp0                                   ;INSERT|
+                LDA.W #$0050                                    ;INSERT|
+                STA.W modTmp2                                   ;INSERT|
 
       .proceed: LDX.W activePlayerSlot                          ;80852A|8003E4
                 LDY.W p1vikingIdx,X                             ;80852D|8003D8
@@ -2218,9 +2218,9 @@ CheckVikingOnScreen:
                 CPY.W #$0006                                    ;8086F9|
                 BCS .skip2                                      ;8086FC|80873A ;exit if player does not have a valid active viking
 
-                LDA.W modFlags                                ;INSERT| If mod is active, do not check for if players's vikings are offscreen
-                BIT.W #$0001
-                BNE .skip
+                LDA.W modFlags                                  ;INSERT| If mod is active, do not check for if players's vikings are offscreen
+                BIT.W #$0001                                    ;INSERT|
+                BNE .skip                                       ;INSERT|
 
                 LDA.W objX,Y                                    ;8086FE|801179
                 SEC                                             ;808701|
@@ -2973,16 +2973,16 @@ NMI_Handler:
                 JSR.W (VBlankCmdTable,X)                        ;808B23|808B39   ; dispatch vblankCmdTable[vblankCmd]   ; dispatch: run exactly one VBlankCmdTable[vblankCmd]
                 JSR.W ApplyColorMathRegs                        ;808B26|808D89   ; 2nd shadow flush: CGADSUB + fixed colour
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
 
                 JSR.W LatchBgScroll                             ;INSERT|
-                LDA.W rasterIrqActive
-                AND.W #$00FF
-                BNE ++
+                LDA.W rasterIrqActive                           ;INSERT|
+                AND.W #$00FF                                    ;INSERT|
+                BNE ++                                          ;INSERT|
                 JSR.W OamDmaUpload                              ;INSERT|
-            ++: LDA.W #$000C
+            ++: LDA.W #$000C                                    ;INSERT|
                 TRB.W modFlags                                  ;INSERT|
 
              +: JSR.W ReadJoypads                               ;808B29|809281   ; consume auto-joypad read -> $03C2/$03C4
@@ -3302,7 +3302,7 @@ IRQ_Handler:
                 LDA.W rasterIrqActive                           ;808C56|800335   ; rasterSplitOwner: !=0 -> custom effect owns IRQ
                 BNE .skip                                       ;808C59|808C82   ;   ...so skip the default split, just run $858000
                 LDA.W modFlags                                  ;INSERT|
-                BIT.B #$01
+                BIT.B #$01                                      ;INSERT|
                 BNE .splitscreen                                ;INSERT|
                 LDA.W gameModeFlags                             ;808C5B|8019E3
                 BIT.B #$01                                      ;808C5E|         ; bit0 = split-screen / alt video layout active?
@@ -3328,31 +3328,31 @@ SEAM_SETUP_LINE = 107     ; S-2
 SEAM_START_LINE = 109     ; S
 SEAM_END_LINE   = 115     ; E
 
-  .splitscreen: LDA.W modIrqPhase
-                BEQ .phase0
-                DEC A
-                BEQ .phase1
+  .splitscreen: LDA.W modIrqPhase                               ;INSERT|
+                BEQ .phase0                                     ;INSERT|
+                DEC A                                           ;INSERT|
+                BEQ .phase1                                     ;INSERT|
 
        .phase2: STZ.W modIrqPhase       ;last phase, unblank and re-arm next frame
-                LDA.B #SEAM_SETUP_LINE
-                STA.W VTIMEL
-                STZ.W VTIMEH
-                JSR.W modIrqUnblank
-                BRA .skip
+                LDA.B #SEAM_SETUP_LINE                          ;INSERT|
+                STA.W VTIMEL                                    ;INSERT|
+                STZ.W VTIMEH                                    ;INSERT|
+                JSR.W modIrqUnblank                             ;INSERT|
+                BRA .skip                                       ;INSERT|
 
-       .phase0: INC.W modIrqPhase
-                LDA.B #SEAM_START_LINE
-                STA.W VTIMEL
-                STZ.W VTIMEH
-                JSR.W modIrqSetup
-                BRA .exit
+       .phase0: INC.W modIrqPhase                               ;INSERT|
+                LDA.B #SEAM_START_LINE                          ;INSERT|
+                STA.W VTIMEL                                    ;INSERT|
+                STZ.W VTIMEH                                    ;INSERT|
+                JSR.W modIrqSetup                               ;INSERT|
+                BRA .exit                                       ;INSERT|
 
-       .phase1: INC.W modIrqPhase
-                LDA.B #SEAM_END_LINE
-                STA.W VTIMEL
-                STZ.W VTIMEH
-                JSR.W modIrqBlankApply
-                BRA .exit
+       .phase1: INC.W modIrqPhase                               ;INSERT|
+                LDA.B #SEAM_END_LINE                            ;INSERT|
+                STA.W VTIMEL                                    ;INSERT|
+                STZ.W VTIMEH                                    ;INSERT|
+                JSR.W modIrqBlankApply                          ;INSERT|
+                BRA .exit                                       ;INSERT|
 
          .skip: JSL.L sub_858000                                ;808C82|858000   ; far raster/extra-effect handler (bank 85)
 
@@ -3367,70 +3367,70 @@ SEAM_END_LINE   = 115     ; E
 
 
 modIrqSetup:
-                LDA.W p2ScrollDirty
-                BEQ .exit
-                STZ.W p2ScrollDirty
-                REP #$20
-                LDA.L bg1Cam2X
+                LDA.W p2ScrollDirty                             ;INSERT|
+                BEQ .exit                                       ;INSERT|
+                STZ.W p2ScrollDirty                             ;INSERT|
+                REP #$20                                        ;INSERT|
+                LDA.L bg1Cam2X                                  ;INSERT|
                 CLC
-                ADC.W shakeOffsetX
-                STA.L p2bg1ScrollXLo
+                ADC.W shakeOffsetX                              ;INSERT|
+                STA.L p2bg1ScrollXLo                            ;INSERT|
 
-                LDA.L bg1Cam2Y
+                LDA.L bg1Cam2Y                                  ;INSERT|
                 CLC
-                ADC.W shakeOffsetY
-                STA.L p2bg1ScrollYLo
+                ADC.W shakeOffsetY                              ;INSERT|
+                STA.L p2bg1ScrollYLo                            ;INSERT|
 
-                LDA.L bg2Cam2X
-                STA.L p2bg2ScrollXLo
+                LDA.L bg2Cam2X                                  ;INSERT|
+                STA.L p2bg2ScrollXLo                            ;INSERT|
 
-                LDA.L bg2Cam2Y
-                STA.L p2bg2ScrollYLo
+                LDA.L bg2Cam2Y                                  ;INSERT|
+                STA.L p2bg2ScrollYLo                            ;INSERT|
 
-                SEP #$20
+                SEP #$20                                        ;INSERT|
          .exit: RTS
-
+                                                                ;INSERT|
 
 modIrqBlankApply:
-                JSR.W WaitForHBlank
-                LDA.B #$8F
-                STA.W INIDISP
+                JSR.W WaitForHBlank                             ;INSERT|
+                LDA.B #$8F                                      ;INSERT|
+                STA.W INIDISP                                   ;INSERT|
 
                 ;we used to use a load of the tilemapAddr, but this isn't safe due to the irq can interrupt a "swapped" function. 
                 LDA.B #$1C ;hence the direct statement.
-                STA.W BG1SC
+                STA.W BG1SC                                     ;INSERT|
 
                 LDA.B #$14 ;yeah, they are kinda naughty, but might be fine.
-                STA.W BG2SC
+                STA.W BG2SC                                     ;INSERT|
 
-                LDA.L p2bg1ScrollXLo
-                STA.W BG1HOFS
-                LDA.L p2bg1ScrollXHi
-                STA.W BG1HOFS
-                LDA.L p2bg1ScrollYLo
-                STA.W BG1VOFS
-                LDA.L p2bg1ScrollYHi
-                STA.W BG1VOFS
-                LDA.L p2bg2ScrollXLo
-                STA.W BG2HOFS
-                LDA.L p2bg2ScrollXHi
-                STA.W BG2HOFS
-                LDA.L p2bg2ScrollYLo
-                STA.W BG2VOFS
-                LDA.L p2bg2ScrollYHi
-                STA.W BG2VOFS
+                LDA.L p2bg1ScrollXLo                            ;INSERT|
+                STA.W BG1HOFS                                   ;INSERT|
+                LDA.L p2bg1ScrollXHi                            ;INSERT|
+                STA.W BG1HOFS                                   ;INSERT|
+                LDA.L p2bg1ScrollYLo                            ;INSERT|
+                STA.W BG1VOFS                                   ;INSERT|
+                LDA.L p2bg1ScrollYHi                            ;INSERT|
+                STA.W BG1VOFS                                   ;INSERT|
+                LDA.L p2bg2ScrollXLo                            ;INSERT|
+                STA.W BG2HOFS                                   ;INSERT|
+                LDA.L p2bg2ScrollXHi                            ;INSERT|
+                STA.W BG2HOFS                                   ;INSERT|
+                LDA.L p2bg2ScrollYLo                            ;INSERT|
+                STA.W BG2VOFS                                   ;INSERT|
+                LDA.L p2bg2ScrollYHi                            ;INSERT|
+                STA.W BG2VOFS                                   ;INSERT|
 
-                JSR.W p2OamDmaUpload
+                JSR.W p2OamDmaUpload                            ;INSERT|
 
                 RTS
-
+                                                                ;INSERT|
 
 modIrqUnblank:
-                JSR.W WaitForHBlank
-                LDA.W inidispShadow
-                STA.W INIDISP
+                JSR.W WaitForHBlank                             ;INSERT|
+                LDA.W inidispShadow                             ;INSERT|
+                STA.W INIDISP                                   ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 ; --------------------------------------------------------
 ;  ApplyRasterSplitRegs   [40 ins, returns RTS]  (auto-named pal_808C92)
@@ -5968,12 +5968,12 @@ ScreenReinitHdmaOff:
                 JSR.W InitHud                                   ;809B5A|80B2C8
                 JSR.W ComputeCameraBounds                       ;809B5D|809E0D
                 JSR.W ComputeCameras                            ;809B60|809E60
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W ComputeCameras
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W ComputeCameras                            ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W LatchBgScroll                             ;809B63|80BFE0
                 JSR.W ppucfg_809EE2                             ;809B66|809EE2
@@ -5990,33 +5990,33 @@ ScreenReinitHdmaOff:
 modFlagSet:
                 ;some of these pushes are probably not necessary, but again, I don't care.
                 PHA
-                PHX
+                PHX                                             ;INSERT|
                 PHY
+                                                                ;INSERT|
+                STZ.W modFlags                                  ;INSERT|
 
-                STZ.W modFlags
-
-                LDA.W numPlayers
-                CMP.W #$0001
+                LDA.W numPlayers                                ;INSERT|
+                CMP.W #$0001                                    ;INSERT|
                 BEQ .exit       ;do not enable in single player mode
 
-                LDA.W levelIndex
-                CMP.W #$0025
+                LDA.W levelIndex                                ;INSERT|
+                CMP.W #$0025                                    ;INSERT|
                 BCS .exit       ;do not enable if in level index is 0x25 or higher
 
-                LDA.W #$0001
-                STA.W modFlags
+                LDA.W #$0001                                    ;INSERT|
+                STA.W modFlags                                  ;INSERT|
 
                 ;IDK if this is the best place for this, but it works...
-                LDA.W #SEAM_SETUP_LINE
-                STA.W VTIMEL
-                LDA.W #$0000
-                STA.L modIrqPhase
+                LDA.W #SEAM_SETUP_LINE                          ;INSERT|
+                STA.W VTIMEL                                    ;INSERT|
+                LDA.W #$0000                                    ;INSERT|
+                STA.L modIrqPhase                               ;INSERT|
 
 
          .exit: PLY
-                PLX
+                PLX                                             ;INSERT|
                 PLA
-                RTS
+                RTS                                             ;INSERT|
 
 ; --------------------------------------------------------
 ;  sub_809B7B   [7 ins, returns RTS]
@@ -6099,10 +6099,10 @@ oam_809BC3:
 
                        ;WIP
                        ;remember to change the ORAs to #$02 later
-                LDA.W bg1tilemapAddr                                  ;INSERT|8019EB
+                LDA.W bg1tilemapAddr                            ;INSERT|8019EB
                 ORA.B #$00                                      ;INSERT|
                 STA.W BG1SC                                     ;INSERT|802107
-                LDA.W bg2tilemapAddr                                  ;INSERT|8019ED
+                LDA.W bg2tilemapAddr                            ;INSERT|8019ED
                 ORA.B #$00                                      ;INSERT|
                 STA.W BG2SC                                     ;INSERT|802108
                 BRA ++                                          ;INSERT|
@@ -6342,12 +6342,12 @@ ShiftObjPlacementBoxes:
                 ;IDK which of these are necessary, but at least one of them is:
                 PHA                                             ;INSERT|
                 PHX
-                PHY
+                PHY                                             ;INSERT|
 
                 LDA.W ram_19CF                                  ;shift the vikings over (the other 2 vikings work on an offset of the first, hence only one edit)
                 CLC
-                ADC.W #$0020
-                STA.W ram_19CF
+                ADC.W #$0020                                    ;INSERT|
+                STA.W ram_19CF                                  ;INSERT|
 
                 LDY.W #$0000                                    ;INSERT| ;set index to zero and we will count up by 000E bc the layout is weird idk
          .loop:
@@ -6358,195 +6358,195 @@ ShiftObjPlacementBoxes:
                 ADC #$0020                                     ;add 32 to X pos ;no, im not going to safeguard it... i dont think any levels are long enough for it to be a problem
                 STA.W placeX,Y                                 ;store new X pos
                 TYA
-                CLC
-                ADC.W #$000E
+                CLC                                             ;INSERT|
+                ADC.W #$000E                                    ;INSERT|
                 TAY
                 BRA .loop                                      ;loop back to the top
 
          .exit: PLY
-                PLX
+                PLX                                             ;INSERT|
                 PLA
-                RTS
+                RTS                                             ;INSERT|
 
 SwapP1P2vars:
                 PHA
-                PHX
+                PHX                                             ;INSERT|
 
                 PHB
-                SEP #$30
-                LDA #$7E
+                SEP #$30                                        ;INSERT|
+                LDA #$7E                                        ;INSERT|
                 PHA
+                PLB                                             ;INSERT|
+                REP #$30                                        ;INSERT|
+
+                LDA.B playerCamY                                ;INSERT|
+                LDX.W player2CamY                               ;INSERT|
+                STX.B playerCamY                                ;INSERT|
+                STA.W player2CamY                               ;INSERT|
+
+                LDA.W playerLastCamY                            ;INSERT|
+                LDX.W player2LastCamY                           ;INSERT|
+                STX.W playerLastCamY                            ;INSERT|
+                STA.W player2LastCamY                           ;INSERT|
+
+                LDA.B playerCamX                                ;INSERT|
+                LDX.W player2CamX                               ;INSERT|
+                STX.B playerCamX                                ;INSERT|
+                STA.W player2CamX                               ;INSERT|
+
+                LDA.W playerLastCamX                            ;INSERT|
+                LDX.W player2LastCamX                           ;INSERT|
+                STX.W playerLastCamX                            ;INSERT|
+                STA.W player2LastCamX                           ;INSERT|
+
+                LDA.W refillColTileX                            ;INSERT|
+                LDX.W refillP2ColTileX                          ;INSERT|
+                STX.W refillColTileX                            ;INSERT|
+                STA.W refillP2ColTileX                          ;INSERT|
+
+                LDA.W refillRowTileY                            ;INSERT|
+                LDX.W refillP2RowTileY                          ;INSERT|
+                STX.W refillRowTileY                            ;INSERT|
+                STA.W refillP2RowTileY                          ;INSERT|
+
+                LDA.W tilemapUploadMask                         ;INSERT|
+                LDX.W p2tilemapUploadMask                       ;INSERT|
+                STX.W tilemapUploadMask                         ;INSERT|
+                STA.W p2tilemapUploadMask                       ;INSERT|
+
+                LDA.W activePlayerSlot                          ;INSERT|
+                EOR.W #$0002                                    ;INSERT|
+                STA.W activePlayerSlot                          ;INSERT|
+
+                LDA.W ram_0356                                  ;INSERT|
+                LDX.W p2ram_0356                                ;INSERT|
+                STX.W ram_0356                                  ;INSERT|
+                STA.W p2ram_0356                                ;INSERT|
+
+                LDA.W ram_0358                                  ;INSERT|
+                LDX.W p2ram_0358                                ;INSERT|
+                STX.W ram_0358                                  ;INSERT|
+                STA.W p2ram_0358                                ;INSERT|
+
+                LDA.W camFollowDistLeft                         ;INSERT|
+                LDX.W cam2FollowDistLeft                        ;INSERT|
+                STX.W camFollowDistLeft                         ;INSERT|
+                STA.W cam2FollowDistLeft                        ;INSERT|
+
+                LDA.W camFollowDistRight                        ;INSERT|
+                LDX.W cam2FollowDistRight                       ;INSERT|
+                STX.W camFollowDistRight                        ;INSERT|
+                STA.W cam2FollowDistRight                       ;INSERT|
+
+                LDA.W camFollowDistUp                           ;INSERT|
+                LDX.W cam2FollowDistUp                          ;INSERT|
+                STX.W camFollowDistUp                           ;INSERT|
+                STA.W cam2FollowDistUp                          ;INSERT|
+
+                LDA.W camFollowDistDown                         ;INSERT|
+                LDX.W cam2FollowDistDown                        ;INSERT|
+                STX.W camFollowDistDown                         ;INSERT|
+                STA.W cam2FollowDistDown                        ;INSERT|
+
+                LDA.W parallaxCamY                              ;INSERT|
+                LDX.W parallax2CamY                             ;INSERT|
+                STX.W parallaxCamY                              ;INSERT|
+                STA.W parallax2CamY                             ;INSERT|
+
+                LDA.W parallaxCamX                              ;INSERT|
+                LDX.W parallax2CamX                             ;INSERT|
+                STX.W parallaxCamX                              ;INSERT|
+                STA.W parallax2CamX                             ;INSERT|
+
+                LDA.W parallaxLastCamY                          ;INSERT|
+                LDX.W parallax2LastCamY                         ;INSERT|
+                STX.W parallaxLastCamY                          ;INSERT|
+                STA.W parallax2LastCamY                         ;INSERT|
+
+                LDA.W parallaxLastCamX                          ;INSERT|
+                LDX.W parallax2LastCamX                         ;INSERT|
+                STX.W parallaxLastCamX                          ;INSERT|
+                STA.W parallax2LastCamX                         ;INSERT|
+
+                LDA.W refillBg2ColTileX                         ;INSERT|
+                LDX.W refillBg2P2ColTileX                       ;INSERT|
+                STX.W refillBg2ColTileX                         ;INSERT|
+                STA.W refillBg2P2ColTileX                       ;INSERT|
+
+                LDA.W refillBg2RowTileY                         ;INSERT|
+                LDX.W refillBg2P2RowTileY                       ;INSERT|
+                STX.W refillBg2RowTileY                         ;INSERT|
+                STA.W refillBg2P2RowTileY                       ;INSERT|
+
+
+                LDA.W P1colDmaDest0                             ;INSERT|
+                LDX.W P2colDmaDest0                             ;INSERT|
+                STX.W P1colDmaDest0                             ;INSERT|
+                STA.W P2colDmaDest0                             ;INSERT|
+
+                LDA.W P1colDmaLen0                              ;INSERT|
+                LDX.W P2colDmaLen0                              ;INSERT|
+                STX.W P1colDmaLen0                              ;INSERT|
+                STA.W P2colDmaLen0                              ;INSERT|
+
+                LDA.W P1colDmaDest1                             ;INSERT|
+                LDX.W P2colDmaDest1                             ;INSERT|
+                STX.W P1colDmaDest1                             ;INSERT|
+                STA.W P2colDmaDest1                             ;INSERT|
+
+                LDA.W P1colDmaLen1                              ;INSERT|
+                LDX.W P2colDmaLen1                              ;INSERT|
+                STX.W P1colDmaLen1                              ;INSERT|
+                STA.W P2colDmaLen1                              ;INSERT|
+
+                LDA.W P1rowDmaDest0                             ;INSERT|
+                LDX.W P2rowDmaDest0                             ;INSERT|
+                STX.W P1rowDmaDest0                             ;INSERT|
+                STA.W P2rowDmaDest0                             ;INSERT|
+
+                LDA.W P1Bg2colDmaDest0                          ;INSERT|
+                LDX.W P2Bg2colDmaDest0                          ;INSERT|
+                STX.W P1Bg2colDmaDest0                          ;INSERT|
+                STA.W P2Bg2colDmaDest0                          ;INSERT|
+
+                LDA.W P1Bg2colDmaLen0                           ;INSERT|
+                LDX.W P2Bg2colDmaLen0                           ;INSERT|
+                STX.W P1Bg2colDmaLen0                           ;INSERT|
+                STA.W P2Bg2colDmaLen0                           ;INSERT|
+
+                LDA.W P1Bg2colDmaDest1                          ;INSERT|
+                LDX.W P2Bg2colDmaDest1                          ;INSERT|
+                STX.W P1Bg2colDmaDest1                          ;INSERT|
+                STA.W P2Bg2colDmaDest1                          ;INSERT|
+
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                LDX.W P2Bg2colDmaLen1                           ;INSERT|
+                STX.W P1Bg2colDmaLen1                           ;INSERT|
+                STA.W P2Bg2colDmaLen1                           ;INSERT|
+
+                LDA.W P1Bg2rowDmaDest0                          ;INSERT|
+                LDX.W P2Bg2rowDmaDest0                          ;INSERT|
+                STX.W P1Bg2rowDmaDest0                          ;INSERT|
+                STA.W P2Bg2rowDmaDest0                          ;INSERT|
+
+                LDA.W tilemapBaseLeft                           ;INSERT|
+                LDX.W tilemapBaseRight                          ;INSERT|
+                STX.W tilemapBaseLeft                           ;INSERT|
+                STA.W tilemapBaseRight                          ;INSERT|
+
+                LDA.W tilemapBaseBg2Left                        ;INSERT|
+                LDX.W tilemapBaseBg2Right                       ;INSERT|
+                STX.W tilemapBaseBg2Left                        ;INSERT|
+                STA.W tilemapBaseBg2Right                       ;INSERT|
+
+                LDA.W modFlags                                  ;INSERT|
+                EOR.W #$0002                                    ;INSERT|
+                STA.W modFlags                                  ;INSERT|
+
                 PLB
-                REP #$30
-
-                LDA.B playerCamY
-                LDX.W player2CamY
-                STX.B playerCamY
-                STA.W player2CamY
-
-                LDA.W playerLastCamY
-                LDX.W player2LastCamY
-                STX.W playerLastCamY
-                STA.W player2LastCamY
-
-                LDA.B playerCamX
-                LDX.W player2CamX
-                STX.B playerCamX
-                STA.W player2CamX
-
-                LDA.W playerLastCamX
-                LDX.W player2LastCamX
-                STX.W playerLastCamX
-                STA.W player2LastCamX
-
-                LDA.W refillColTileX
-                LDX.W refillP2ColTileX
-                STX.W refillColTileX
-                STA.W refillP2ColTileX
-
-                LDA.W refillRowTileY
-                LDX.W refillP2RowTileY
-                STX.W refillRowTileY
-                STA.W refillP2RowTileY
-
-                LDA.W tilemapUploadMask
-                LDX.W p2tilemapUploadMask
-                STX.W tilemapUploadMask
-                STA.W p2tilemapUploadMask
-
-                LDA.W activePlayerSlot
-                EOR.W #$0002
-                STA.W activePlayerSlot
-
-                LDA.W ram_0356
-                LDX.W p2ram_0356
-                STX.W ram_0356
-                STA.W p2ram_0356
-
-                LDA.W ram_0358
-                LDX.W p2ram_0358
-                STX.W ram_0358
-                STA.W p2ram_0358
-
-                LDA.W camFollowDistLeft
-                LDX.W cam2FollowDistLeft
-                STX.W camFollowDistLeft
-                STA.W cam2FollowDistLeft
-
-                LDA.W camFollowDistRight
-                LDX.W cam2FollowDistRight
-                STX.W camFollowDistRight
-                STA.W cam2FollowDistRight
-
-                LDA.W camFollowDistUp
-                LDX.W cam2FollowDistUp
-                STX.W camFollowDistUp
-                STA.W cam2FollowDistUp
-
-                LDA.W camFollowDistDown
-                LDX.W cam2FollowDistDown
-                STX.W camFollowDistDown
-                STA.W cam2FollowDistDown
-
-                LDA.W parallaxCamY
-                LDX.W parallax2CamY
-                STX.W parallaxCamY
-                STA.W parallax2CamY
-
-                LDA.W parallaxCamX
-                LDX.W parallax2CamX
-                STX.W parallaxCamX
-                STA.W parallax2CamX
-
-                LDA.W parallaxLastCamY
-                LDX.W parallax2LastCamY
-                STX.W parallaxLastCamY
-                STA.W parallax2LastCamY
-
-                LDA.W parallaxLastCamX
-                LDX.W parallax2LastCamX
-                STX.W parallaxLastCamX
-                STA.W parallax2LastCamX
-
-                LDA.W refillBg2ColTileX
-                LDX.W refillBg2P2ColTileX
-                STX.W refillBg2ColTileX
-                STA.W refillBg2P2ColTileX
-
-                LDA.W refillBg2RowTileY
-                LDX.W refillBg2P2RowTileY
-                STX.W refillBg2RowTileY
-                STA.W refillBg2P2RowTileY
-
-
-                LDA.W P1colDmaDest0
-                LDX.W P2colDmaDest0
-                STX.W P1colDmaDest0
-                STA.W P2colDmaDest0
-
-                LDA.W P1colDmaLen0
-                LDX.W P2colDmaLen0
-                STX.W P1colDmaLen0
-                STA.W P2colDmaLen0
-
-                LDA.W P1colDmaDest1
-                LDX.W P2colDmaDest1
-                STX.W P1colDmaDest1
-                STA.W P2colDmaDest1
-
-                LDA.W P1colDmaLen1
-                LDX.W P2colDmaLen1
-                STX.W P1colDmaLen1
-                STA.W P2colDmaLen1
-
-                LDA.W P1rowDmaDest0
-                LDX.W P2rowDmaDest0
-                STX.W P1rowDmaDest0
-                STA.W P2rowDmaDest0
-
-                LDA.W P1Bg2colDmaDest0
-                LDX.W P2Bg2colDmaDest0
-                STX.W P1Bg2colDmaDest0
-                STA.W P2Bg2colDmaDest0
-
-                LDA.W P1Bg2colDmaLen0
-                LDX.W P2Bg2colDmaLen0
-                STX.W P1Bg2colDmaLen0
-                STA.W P2Bg2colDmaLen0
-
-                LDA.W P1Bg2colDmaDest1
-                LDX.W P2Bg2colDmaDest1
-                STX.W P1Bg2colDmaDest1
-                STA.W P2Bg2colDmaDest1
-
-                LDA.W P1Bg2colDmaLen1
-                LDX.W P2Bg2colDmaLen1
-                STX.W P1Bg2colDmaLen1
-                STA.W P2Bg2colDmaLen1
-
-                LDA.W P1Bg2rowDmaDest0
-                LDX.W P2Bg2rowDmaDest0
-                STX.W P1Bg2rowDmaDest0
-                STA.W P2Bg2rowDmaDest0
-
-                LDA.W tilemapBaseLeft
-                LDX.W tilemapBaseRight
-                STX.W tilemapBaseLeft
-                STA.W tilemapBaseRight
-
-                LDA.W tilemapBaseBg2Left
-                LDX.W tilemapBaseBg2Right
-                STX.W tilemapBaseBg2Left
-                STA.W tilemapBaseBg2Right
-
-                LDA.W modFlags
-                EOR.W #$0002
-                STA.W modFlags
-
-                PLB
-                PLX
+                PLX                                             ;INSERT|
                 PLA
-                RTS
+                RTS                                             ;INSERT|
 ; --------------------------------------------------------
 ;  sub_809CA6   [32 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
@@ -6807,12 +6807,12 @@ ComputeCameraBounds:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
 
-                LDA.W #$0070
-                STA.W tmp32
-                BRA +
+                LDA.W #$0070                                    ;INSERT|
+                STA.W tmp32                                     ;INSERT|
+                BRA +                                           ;INSERT|
 
-     .original: LDA.W #$0000
-                STA.W tmp32
+     .original: LDA.W #$0000                                    ;INSERT|
+                STA.W tmp32                                     ;INSERT|
 
              +: LDA.W levelWidthMetaTiles                       ;809E0D|8019F0
                 ASL A                                           ;809E10|
@@ -6914,16 +6914,16 @@ ComputeCameras:
 
              +: STA.B playerCamX                                ;809E8C|000044   ; playerCamX = clamp(followObjX-128, 0, camMaxX)
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .original
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .original                                   ;INSERT|
 
                 LDA.W objY,X                                    ;INSERT|
                 SEC
-                SBC.W #$0038
-                BMI +
-                BCS .skip3
-                BRA +
+                SBC.W #$0038                                    ;INSERT|
+                BMI +                                           ;INSERT|
+                BCS .skip3                                      ;INSERT|
+                BRA +                                           ;INSERT|
 
      .original: LDA.W #$00E0                                    ;809E8E|         ;vertical screen len
                 SEC                                             ;809E91|
@@ -6979,27 +6979,27 @@ ppucfg_809EE2:
                 LDA.W #$0015                                    ;809EE2|
                 STA.W mainScreenShadow                          ;809EE5|800394
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .original
-                JSL.L FillTilemapFullMod
-                JSR.W SwapP1P2vars
-                JSL.L FillTilemapFullMod
-                JSR.W SwapP1P2vars
-                BRA +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .original                                   ;INSERT|
+                JSL.L FillTilemapFullMod                        ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L FillTilemapFullMod                        ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                BRA +                                           ;INSERT|
 
      .original: JSR.W FillTilemapFull                           ;809EE8|80C086
              +: LDX.W ram_1A00                                  ;809EEB|801A00
                 BMI .skip                                       ;809EEE|809EFC
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .original2
-                JSL.L FillTilemapFullBg2Mod
-                JSR.W SwapP1P2vars
-                JSL.L FillTilemapFullBg2Mod
-                JSR.W SwapP1P2vars
-                BRA +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .original2                                  ;INSERT|
+                JSL.L FillTilemapFullBg2Mod                     ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L FillTilemapFullBg2Mod                     ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                BRA +                                           ;INSERT|
 
     .original2: JSR.W FillTilemapFullBg2                        ;809EF0|80C655
              +: LDA.W mainScreenShadow                          ;809EF3|800394
@@ -7249,19 +7249,19 @@ RunGameplayFrame_NoBlank:
                 JSR.W ClearTouchMasksAndRunScripts              ;80A0AF|80A45D
                 JSR.W ApplyAllObjectFollows                     ;80A0B2|80ED80
                 JSR.W CameraFollowActiveViking                  ;80A0B5|808515
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowActiveViking
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowActiveViking                  ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step1                   ;80A0B8|80E02D
                 JSR.W BuildSpriteOam                            ;80A0BB|80E0B7
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;80A0BE|80E860
                 JSR.W SnapshotCameras                           ;80A0C1|80BFBB
                 JSR.W InitInterruptMode                         ;80A0C4|809202
@@ -7270,19 +7270,19 @@ RunGameplayFrame_NoBlank:
                 JSR.W irqcfg_809210                             ;80A0CD|809210
                 JSR.W CollectObjectTouchQueries                 ;80A0D0|80A449
                 JSR.W CameraFollowStep2                         ;80A0D3|8085C2
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep2
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowStep2                         ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step2                   ;80A0D6|80E032
                 JSR.W BuildSpriteOam                            ;80A0D9|80E0B7
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SetupVramGpDmaCh5_Frame                   ;80A0DC|80E885
                 JSR.W SnapshotCameras                           ;80A0DF|80BFBB
                 JSR.W InitInterruptMode                         ;80A0E2|809202
@@ -7290,12 +7290,12 @@ RunGameplayFrame_NoBlank:
                 JSR.W WaitVBlankCmd                             ;80A0E8|808145
                 JSR.W irqcfg_809210                             ;80A0EB|809210
                 JSR.W CameraFollowStep3                         ;80A0EE|8085FC
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep3
-                JSR.W SwapP1P2vars
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSR.W CameraFollowStep3                         ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
 
              +: JSR.W FlagOffscreenObjects                      ;80A0F1|80F018
                 JSR.W RefillTilemapsOnScroll                    ;80A0F4|80C080
@@ -7304,10 +7304,10 @@ RunGameplayFrame_NoBlank:
                 JSR.W UpdatePaletteCycling                      ;80A0FD|808219
                 JSR.W SetupCgramGpDma                           ;80A100|808667
                 JSR.W BuildSpriteOam                            ;80A103|80E0B7
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSR.W BuildSpriteOamP2
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JSR.W BuildSpriteOamP2                          ;INSERT|
              +: JSR.W SnapshotCameras                           ;80A106|80BFBB
                 JSR.W InitInterruptMode                         ;80A109|809202
                 LDA.W #$0006                                    ;80A10C|
@@ -10638,9 +10638,9 @@ data_slopeHeightTable:
 ;    calls:     input_80B965, sub_80BA02, sub_80B949, UpdateHudHealth, SetupHudGfxDma
 ; --------------------------------------------------------
 UpdateHud:
-                LDA.W modFlags
-                BIT.W #$0001
-                BNE +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE +                                           ;INSERT|
                 LDA.W gameModeFlags                             ;80B285|8019E3
                 BIT.W #$0001                                    ;80B288|
                 BEQ .exit                                       ;80B28B|80B29C
@@ -11057,9 +11057,9 @@ UpdateHudHealth:
 ;    calls:     selectMenuHandler
 ; --------------------------------------------------------
 checkSelectPause:
-                LDA.W modFlags
-                BIT.W #$0001
-                BNE +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE +                                           ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B529|8019E3
                 BIT.W #$0001                                    ;80B52C|
@@ -12788,35 +12788,35 @@ SnapshotCameras:
                 LDA.W parallaxCamX                              ;80BFC9|8016A5
                 STA.W bg2CamX                                   ;80BFCC|8016B9
 
-                LDA.W parallaxCamY
+                LDA.W parallaxCamY                              ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.W bg2CamY
+                SBC.W hudYOffset                                ;INSERT|
+                STA.W bg2CamY                                   ;INSERT|
                 LDA.W #$0001                                    ;80BFD9|
                 STA.W scrollDirty                               ;80BFDC|8016A3   ; scrollDirty=1 -> LatchBgScroll will recompute scroll shadows
                 
-                LDA.W modFlags 
-                BIT.W #$0001
-                BEQ .exit 
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .exit                                       ;INSERT|
 
-                LDA.L player2CamX
-                STA.L bg1Cam2X
+                LDA.L player2CamX                               ;INSERT|
+                STA.L bg1Cam2X                                  ;INSERT|
                 
-                LDA.L player2CamY
+                LDA.L player2CamY                               ;INSERT|
                 SEC
-                SBC.W #$0070
-                STA.L bg1Cam2Y
+                SBC.W #$0070                                    ;INSERT|
+                STA.L bg1Cam2Y                                  ;INSERT|
                 
-                LDA.L parallax2CamX
-                STA.L bg2Cam2X
+                LDA.L parallax2CamX                             ;INSERT|
+                STA.L bg2Cam2X                                  ;INSERT|
 
-                LDA.L parallax2CamY
+                LDA.L parallax2CamY                             ;INSERT|
                 SEC
-                SBC.W #$0070
-                STA.L bg2Cam2Y
+                SBC.W #$0070                                    ;INSERT|
+                STA.L bg2Cam2Y                                  ;INSERT|
 
-                LDA.W #$0001
-                STA.W p2ScrollDirty
+                LDA.W #$0001                                    ;INSERT|
+                STA.W p2ScrollDirty                             ;INSERT|
 
          .exit: RTS                                             ;80BFDF|
 
@@ -12963,10 +12963,10 @@ SetTilemapUpdateBits:
 ProcessTilemapEdits:
                 LDA.W tilemapUploadMask                         ;80C04B|8003AE
                 BNE +                                           ;80C04E|80C052
-                LDA.L p2tilemapUploadMask
-                BNE .p2
+                LDA.L p2tilemapUploadMask                       ;INSERT|
+                BNE .p2                                         ;INSERT|
                 CLC
-                RTS
+                RTS                                             ;INSERT|
 
                 ;ORIGINAL 4
              +: BIT.W #$0001                                    ;80C052|
@@ -12993,51 +12993,51 @@ ProcessTilemapEdits:
              +: LDA.W tilemapUploadMask                         ;INSERT|8003AE
                 BIT.W #$0010                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapColumnP1
+                JSL.L UploadTilemapColumnP1                     ;INSERT|
 
              +: LDA.W tilemapUploadMask                         ;INSERT|8003AE
                 BIT.W #$0040                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapRowP1
+                JSL.L UploadTilemapRowP1                        ;INSERT|
 
              +: LDA.W tilemapUploadMask                         ;INSERT|
                 BIT.W #$0100                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapColumnBg2P1
+                JSL.L UploadTilemapColumnBg2P1                  ;INSERT|
 
              +: LDA.W tilemapUploadMask                         ;INSERT|
                 BIT.W #$0400                                    ;INSERT|
-                BEQ .p2                                           ;INSERT|
-                JSL.L UploadTilemapRowBg2P1
+                BEQ .p2                                         ;INSERT|
+                JSL.L UploadTilemapRowBg2P1                     ;INSERT|
 
 
                 ;MODDED P2
            .p2: LDA.L p2tilemapUploadMask                       ;80C04B|8003AE
-                BEQ .exit
+                BEQ .exit                                       ;INSERT|
 
                 BIT.W #$0010                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapColumnP2
+                JSL.L UploadTilemapColumnP2                     ;INSERT|
 
-             +: LDA.L p2tilemapUploadMask                         ;INSERT|8003AE
+             +: LDA.L p2tilemapUploadMask                       ;INSERT|8003AE
                 BIT.W #$0040                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapRowP2
+                JSL.L UploadTilemapRowP2                        ;INSERT|
 
-             +: LDA.L p2tilemapUploadMask                         ;INSERT|
+             +: LDA.L p2tilemapUploadMask                       ;INSERT|
                 BIT.W #$0100                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSL.L UploadTilemapColumnBg2P2
+                JSL.L UploadTilemapColumnBg2P2                  ;INSERT|
 
-             +: LDA.L p2tilemapUploadMask                         ;INSERT|
+             +: LDA.L p2tilemapUploadMask                       ;INSERT|
                 BIT.W #$0400                                    ;INSERT|
-                BEQ .exit                                           ;INSERT|
-                JSL.L UploadTilemapRowBg2P2
+                BEQ .exit                                       ;INSERT|
+                JSL.L UploadTilemapRowBg2P2                     ;INSERT|
 
 
          .exit: STZ.W tilemapUploadMask                         ;80C07B|8003AE
-                LDA.W #$0000
-                STA.L p2tilemapUploadMask
+                LDA.W #$0000                                    ;INSERT|
+                STA.L p2tilemapUploadMask                       ;INSERT|
                 SEC                                             ;80C07E|
                 RTS                                             ;80C07F|
 
@@ -13048,18 +13048,18 @@ ProcessTilemapEdits:
 ;    calls:     RefillTilemapOnScrollBg1, RefillTilemapOnScrollBg2
 ; --------------------------------------------------------
 RefillTilemapsOnScroll:
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
 
-                JSL.L RefillTilemapOnScrollBg1Mod
-                JSL.L RefillTilemapOnScrollBg2Mod
-                JSR.W SwapP1P2vars
-                JSL.L RefillTilemapOnScrollBg1Mod
-                JSL.L RefillTilemapOnScrollBg2Mod
-                JSR.W SwapP1P2vars
+                JSL.L RefillTilemapOnScrollBg1Mod               ;INSERT|
+                JSL.L RefillTilemapOnScrollBg2Mod               ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L RefillTilemapOnScrollBg1Mod               ;INSERT|
+                JSL.L RefillTilemapOnScrollBg2Mod               ;INSERT|
+                JSR.W SwapP1P2vars                              ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
              +: JSR.W RefillTilemapOnScrollBg1                  ;80C080|80C176
                 JMP.W RefillTilemapOnScrollBg2                  ;80C083|80C7D9
@@ -14386,7 +14386,7 @@ loc_80C7D8:
 ; --------------------------------------------------------
 RefillTilemapOnScrollBg2:
                 LDA.W ram_1A00                                  ;80C7D9|801A00
-                BMI .exit
+                BMI .exit                                       ;INSERT|
 
                 ;Vertical refill
                 LDA.W parallaxLastCamY                          ;80C7DE|8016AF
@@ -19849,33 +19849,33 @@ sub_80DFFC:
                 STZ.W ram_0772                                  ;80E024|800772
                 STZ.W ram_0773                                  ;80E027|800773
 
-                LDA.W modFlags
-                BIT.B #$01
-                BEQ .exit
+                LDA.W modFlags                                  ;INSERT|
+                BIT.B #$01                                      ;INSERT|
+                BEQ .exit                                       ;INSERT|
 
-                LDX.B #$03
-                LDA.B #$00
-      .p2loop2: STA.L p2oamHiBuild,X
+                LDX.B #$03                                      ;INSERT|
+                LDA.B #$00                                      ;INSERT|
+      .p2loop2: STA.L p2oamHiBuild,X                            ;INSERT|
                 INX
-                CPX.B #$20
-                BCC .p2loop2
-                LDX.B #$00
-                LDA.B #$E0
+                CPX.B #$20                                      ;INSERT|
+                BCC .p2loop2                                    ;INSERT|
+                LDX.B #$00                                      ;INSERT|
+                LDA.B #$E0                                      ;INSERT|
 
-      .p2loop3: STA.L p2oamLoBuildLo+1,X
+      .p2loop3: STA.L p2oamLoBuildLo+1,X                        ;INSERT|
                 INX
+                INX                                             ;INSERT|
                 INX
-                INX
-                INX
-                CPX.B #$40
-                BCC .p2loop3
-                STZ.W p2oamHiBuild
-                STZ.W p2oamHiBuild+1
-                STZ.W p2oamHiBuild+2
+                INX                                             ;INSERT|
+                CPX.B #$40                                      ;INSERT|
+                BCC .p2loop3                                    ;INSERT|
+                STZ.W p2oamHiBuild                              ;INSERT|
+                STZ.W p2oamHiBuild+1                            ;INSERT|
+                STZ.W p2oamHiBuild+2                            ;INSERT|
 
-         .exit: REP #$30
+         .exit: REP #$30                                        ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 ; --------------------------------------------------------
 ;  UpdateOAMPosition   [13 ins, returns RTS]
@@ -20121,30 +20121,30 @@ SetupOamGpDmaCh1Ch4:
 ;    writes HW: MDMAEN, OAMADDL
 ; --------------------------------------------------------
 OamDmaUpload:
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .orignal
-                AND.W #$0028
-                CMP.W #$0020
-                BNE .done
-                SEP #$20
-                LDX.W #$0000
-                STX.W OAMADDL
-                LDX.W #oamLoBuildLo
-                STX.W A1TL1
-                STZ.W A1B1
-                STZ.W DMAP1
-                LDA.B #$04
-                STA.W BBAD1
-                LDX.W #$0220
-                STX.W DASL1
-                LDA.B #$02
-                STA.W MDMAEN
-                REP #$20
-                LDA.W #$0008
-                TSB.W modFlags
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .orignal                                    ;INSERT|
+                AND.W #$0028                                    ;INSERT|
+                CMP.W #$0020                                    ;INSERT|
+                BNE .done                                       ;INSERT|
+                SEP #$20                                        ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                STX.W OAMADDL                                   ;INSERT|
+                LDX.W #oamLoBuildLo                             ;INSERT|
+                STX.W A1TL1                                     ;INSERT|
+                STZ.W A1B1                                      ;INSERT|
+                STZ.W DMAP1                                     ;INSERT|
+                LDA.B #$04                                      ;INSERT|
+                STA.W BBAD1                                     ;INSERT|
+                LDX.W #$0220                                    ;INSERT|
+                STX.W DASL1                                     ;INSERT|
+                LDA.B #$02                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$20                                        ;INSERT|
+                LDA.W #$0008                                    ;INSERT|
+                TSB.W modFlags                                  ;INSERT|
         .done:  RTS
-
+                                                                ;INSERT|
       .orignal: SEP #$20                                        ;80E18D|   ; OAM DMA: ch1 low table ($2102=0), ch4 high table ($2102=$100)
                 LDX.W #$0000                                    ;80E18F|
                 STX.W OAMADDL                                   ;80E192|802102
@@ -20161,123 +20161,123 @@ OamDmaUpload:
 ; P2 OAM FUNCTIONS:
 
 BuildSpriteOamP2:
-                LDX.W #$001E
-       .copyHi: LDA.W oamHiBuild,X
-                STA.L p2oamHiBuild,X
+                LDX.W #$001E                                    ;INSERT|
+       .copyHi: LDA.W oamHiBuild,X                              ;INSERT|
+                STA.L p2oamHiBuild,X                            ;INSERT|
                 DEX
-                DEX
-                BPL .copyHi
+                DEX                                             ;INSERT|
+                BPL .copyHi                                     ;INSERT|
         
-                LDY.W #$000C
+                LDY.W #$000C                                    ;INSERT|
     .loop:
-                LDA.W oamSrcAttr,Y
-                EOR.W #$0080
-                AND.W #$00E0
-                BNE .skip
+                LDA.W oamSrcAttr,Y                              ;INSERT|
+                EOR.W #$0080                                    ;INSERT|
+                AND.W #$00E0                                    ;INSERT|
+                BNE .skip                                       ;INSERT|
                 TYA
-                ASL A
+                ASL A                                           ;INSERT|
                 TAX
-                LDA.W oamSrcY,X
-                SBC.L player2CamY
-                CMP.W #$00E0
-                BCC +
-                CMP.W #$FFE0
-                BCC .skip
-                AND.W #$00FF
+                LDA.W oamSrcY,X                                 ;INSERT|
+                SBC.L player2CamY                               ;INSERT|
+                CMP.W #$00E0                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                CMP.W #$FFE0                                    ;INSERT|
+                BCC .skip                                       ;INSERT|
+                AND.W #$00FF                                    ;INSERT|
 
              +: CLC
-                ADC.W #$0070
+                ADC.W #$0070                                    ;INSERT|
                 XBA
-                STA.B tmp32
+                STA.B tmp32                                     ;INSERT|
                 TXA
-                ASL A
+                ASL A                                           ;INSERT|
                 PHA
-                LDA.W oamSrcX,X
+                LDA.W oamSrcX,X                                 ;INSERT|
                 PLX
-                SEC
-                SBC.L player2CamX
-                CMP.W #$0100
-                BCC .skip2
-                CMP.W #$FFC0
-                BCC .skip
-                AND.W #$00FF
-                ORA.B tmp32
-                STA.L p2oamLoBuildLo,X
-                LDA.W oamSrcData,X
-                STA.L p2oamLoBuildHi,X
+                SEC                                             ;INSERT|
+                SBC.L player2CamX                               ;INSERT|
+                CMP.W #$0100                                    ;INSERT|
+                BCC .skip2                                      ;INSERT|
+                CMP.W #$FFC0                                    ;INSERT|
+                BCC .skip                                       ;INSERT|
+                AND.W #$00FF                                    ;INSERT|
+                ORA.B tmp32                                     ;INSERT|
+                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                LDA.W oamSrcData,X                              ;INSERT|
+                STA.L p2oamLoBuildHi,X                          ;INSERT|
                 TYA
-                LSR A
-                LSR A
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
                 TAX
-                LDA.W data_80E9B0,Y
-                AND.W #$00FF
-                ORA.L p2oamHiBuild,X
-                STA.L p2oamHiBuild,X
+                LDA.W data_80E9B0,Y                             ;INSERT|
+                AND.W #$00FF                                    ;INSERT|
+                ORA.L p2oamHiBuild,X                            ;INSERT|
+                STA.L p2oamHiBuild,X                            ;INSERT|
                 INY
-                CPY.W #$0080
-                BCC .loop
-                BRA .exit
+                CPY.W #$0080                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
+                BRA .exit                                       ;INSERT|
 
 
          .skip: TYA
-                ASL A
-                ASL A
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
                 TAX
-                LDA.W #$E000
-                STA.L p2oamLoBuildLo,X
-                LDA.W oamSrcData,X
-                STA.L p2oamLoBuildHi,X
+                LDA.W #$E000                                    ;INSERT|
+                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                LDA.W oamSrcData,X                              ;INSERT|
+                STA.L p2oamLoBuildHi,X                          ;INSERT|
                 INY
-                CPY.W #$0080
-                BCS +
-                JMP.W .loop
-             +: BRA .exit
+                CPY.W #$0080                                    ;INSERT|
+                BCS +                                           ;INSERT|
+                JMP.W .loop                                     ;INSERT|
+             +: BRA .exit                                       ;INSERT|
 
 
-        .skip2: ORA.B tmp32
-                STA.L p2oamLoBuildLo,X
-                LDA.W oamSrcData,X
-                STA.L p2oamLoBuildHi,X
+        .skip2: ORA.B tmp32                                     ;INSERT|
+                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                LDA.W oamSrcData,X                              ;INSERT|
+                STA.L p2oamLoBuildHi,X                          ;INSERT|
                 TYA
-                LSR A
-                LSR A
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
                 TAX
-                LDA.W data_80E9B0,Y
-                EOR.W #$00FF
-                ORA.W #$FF00
-                AND.L p2oamHiBuild,X
-                STA.L p2oamHiBuild,X
+                LDA.W data_80E9B0,Y                             ;INSERT|
+                EOR.W #$00FF                                    ;INSERT|
+                ORA.W #$FF00                                    ;INSERT|
+                AND.L p2oamHiBuild,X                            ;INSERT|
+                STA.L p2oamHiBuild,X                            ;INSERT|
                 INY
-                CPY.W #$0080
-                BEQ .exit
-                JMP.W .loop
+                CPY.W #$0080                                    ;INSERT|
+                BEQ .exit                                       ;INSERT|
+                JMP.W .loop                                     ;INSERT|
 
-         .exit: LDA.W #$0020
-                TSB.W modFlags
+         .exit: LDA.W #$0020                                    ;INSERT|
+                TSB.W modFlags                                  ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 p2OamDmaUpload:
-                REP #$30
-                LDA.W modFlags
-                AND.W #$0021
-                CMP.W #$0021
-                BNE .skip
-                SEP #$20
-                LDX.W #$0000
-                STX.W OAMADDL
-                LDX.W #p2oamLoBuildLo&$FFFF
-                STX.W A1TL7
-                LDA.B #$7E
-                STA.W A1B7
-                STZ.W DMAP7
-                LDA.B #$04
-                STA.W BBAD7
-                LDX.W #$0220
-                STX.W DASL7
-                LDA.B #$80
-                STA.W MDMAEN
-                REP #$20
+                REP #$30                                        ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                AND.W #$0021                                    ;INSERT|
+                CMP.W #$0021                                    ;INSERT|
+                BNE .skip                                       ;INSERT|
+                SEP #$20                                        ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                STX.W OAMADDL                                   ;INSERT|
+                LDX.W #p2oamLoBuildLo&$FFFF                     ;INSERT|
+                STX.W A1TL7                                     ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B7                                      ;INSERT|
+                STZ.W DMAP7                                     ;INSERT|
+                LDA.B #$04                                      ;INSERT|
+                STA.W BBAD7                                     ;INSERT|
+                LDX.W #$0220                                    ;INSERT|
+                STX.W DASL7                                     ;INSERT|
+                LDA.B #$80                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$20                                        ;INSERT|
         .skip:  RTS
 ; --------------------------------------------------------
 ;  SetOamHiBit   [23 ins, returns RTS]
@@ -21510,7 +21510,7 @@ SetupVramGpDmaCh5_Frame:
 AnimOp_SelectGfxSet:
                 LDA.B [animPC]                                  ;80E8AA|000074
                 INC.B animPC                                    ;80E8AC|000074
-            INC.B animPC                                        ;80E8AE|000074
+                INC.B animPC                                    ;80E8AE|000074
                 STA.B tmp32                                     ;80E8B0|000032
                 LDX.W #$0000                                    ;80E8B2|
                 TXY                                             ;80E8B5|
@@ -22420,7 +22420,7 @@ SpawnPlacementsInInitialView:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
                 JSR.W ComputeInitialViewBoxMod                  ;INSERT|
-                BRA +
+                BRA +                                           ;INSERT|
 
      .original: JSR.W ComputeInitialViewBox                     ;80EE7A|80EE80
              +: JMP.W ScanAllPlacementsInBox                    ;80EE7D|80EF03
@@ -22455,24 +22455,24 @@ ComputeInitialViewBox:
                 RTS                                             ;80EEA0|
 
 ComputeInitialViewBoxMod:                                       ;INSERT|
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp34
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0120
-                STA.B tmp36
-                LDA.B playerCamY
+                ADC.W #$0120                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                LDA.B playerCamY                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp38
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp38                                     ;INSERT|
                 CLC
-                ADC.W #$0090
+                ADC.W #$0090                                    ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.B tmp3A
+                SBC.W hudYOffset                                ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 
 scanBoxPrepHorizontal:
@@ -22777,10 +22777,10 @@ TrySpawnAlwaysActivePlacement:
 ;    bit (it's exposed as part of objFlags) to decide whether to self-destruct when off-screen.
 ; --------------------------------------------------------
 FlagOffscreenObjects:
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JMP FlagOffscreenObjectsMod
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                JMP FlagOffscreenObjectsMod                     ;INSERT|
 
              +: LDA.B playerCamX                                ;80F018|000044
                 SEC                                             ;80F01A|
@@ -22809,11 +22809,11 @@ FlagOffscreenObjects:
                 LDX.W objScanStartSlot                          ;80F044|80033E
 
          .loop: LDA.W objActive,X                               ;80F047|800D91
-                BNE +
+                BNE +                                           ;INSERT|
                 JMP .onscreen                                   ;80F04A|80F08D
              +: LDA.W objFlags,X                                ;80F04C|800FC1
                 AND.W #$0800                                    ;80F04F|
-                BEQ +
+                BEQ +                                           ;INSERT|
                 JMP .onscreen                                   ;80F052|80F08D
              +: LDA.W objX,X                                    ;80F054|801179
                 CLC                                             ;80F057|
@@ -22840,39 +22840,39 @@ FlagOffscreenObjects:
                 SBC.B tmp3A                                     ;80F080|00003A
                 BMI .onscreen                                   ;80F082|80F08D
 
-         .skip: LDA.W modFlags
-                BIT.W #$0001
-                BEQ .offscreen
+         .skip: LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .offscreen                                  ;INSERT|
 
-                LDA.W objActive,X
-                BEQ .onscreen
-                LDA.W objFlags,X
-                AND.W #$0800
-                BNE .onscreen
-                LDA.W objX,X
+                LDA.W objActive,X                               ;INSERT|
+                BEQ .onscreen                                   ;INSERT|
+                LDA.W objFlags,X                                ;INSERT|
+                AND.W #$0800                                    ;INSERT|
+                BNE .onscreen                                   ;INSERT|
+                LDA.W objX,X                                    ;INSERT|
                 CLC
-                ADC.W objCullHalfW,X
+                ADC.W objCullHalfW,X                            ;INSERT|
                 SEC
-                SBC.W modTmp0
-                BMI .offscreen
-                LDA.W objX,X
+                SBC.W modTmp0                                   ;INSERT|
+                BMI .offscreen                                  ;INSERT|
+                LDA.W objX,X                                    ;INSERT|
                 SEC
-                SBC.W objCullHalfW,X
+                SBC.W objCullHalfW,X                            ;INSERT|
                 SEC
-                SBC.W modTmp2
-                BPL .offscreen
-                LDA.W objY,X
+                SBC.W modTmp2                                   ;INSERT|
+                BPL .offscreen                                  ;INSERT|
+                LDA.W objY,X                                    ;INSERT|
                 CLC
-                ADC.W objCullHalfH,X
+                ADC.W objCullHalfH,X                            ;INSERT|
                 SEC
-                SBC.W modTmp4
-                BMI .offscreen
-                LDA.W objY,X
+                SBC.W modTmp4                                   ;INSERT|
+                BMI .offscreen                                  ;INSERT|
+                LDA.W objY,X                                    ;INSERT|
                 SEC
-                SBC.W objCullHalfH,X
+                SBC.W objCullHalfH,X                            ;INSERT|
                 SEC
-                SBC.W modTmp6
-                BMI .onscreen
+                SBC.W modTmp6                                   ;INSERT|
+                BMI .onscreen                                   ;INSERT|
 
     .offscreen: LDA.W objFlags,X                                ;80F084|800FC1      ;flag as offscreen if it fails any check.
                 ORA.W #$0200                                    ;80F087|
@@ -22881,61 +22881,61 @@ FlagOffscreenObjects:
      .onscreen: INX                                             ;80F08D|
                 INX                                             ;80F08E|
                 CPX.W objTableEnd                               ;80F08F|800380
-                BCS +
+                BCS +                                           ;INSERT|
                 JMP .loop                                       ;80F092|80F047
              +: RTS                                             ;80F094|
 
 FlagOffscreenObjectsMod:
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 SEC
-                SBC.W #$0010
+                SBC.W #$0010                                    ;INSERT|
                 TAY
-                BPL +
-                LDY.W #$0000
+                BPL +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
 
-             +: STY.B tmp34
+             +: STY.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0120
-                STA.B tmp36
-                LDA.B playerCamY
+                ADC.W #$0120                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                LDA.B playerCamY                                ;INSERT|
                 SEC
-                SBC.W #$0010
+                SBC.W #$0010                                    ;INSERT|
                 TAY
-                BPL +
-                LDY.W #$0000
+                BPL +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
 
-             +: STY.B tmp38
+             +: STY.B tmp38                                     ;INSERT|
                 CLC
-                ADC.W #$0090
-                STA.B tmp3A
+                ADC.W #$0090                                    ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
 
-                LDA.L player2CamX
+                LDA.L player2CamX                               ;INSERT|
                 SEC
-                SBC.W #$0010
+                SBC.W #$0010                                    ;INSERT|
                 TAY
-                BPL +
-                LDY.W #$0000
+                BPL +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
 
-             +: STY.W modTmp0
+             +: STY.W modTmp0                                   ;INSERT|
                 CLC
-                ADC.W #$0120
-                STA.W modTmp2
-                LDA.L player2CamY
+                ADC.W #$0120                                    ;INSERT|
+                STA.W modTmp2                                   ;INSERT|
+                LDA.L player2CamY                               ;INSERT|
                 SEC
-                SBC.W #$0010
+                SBC.W #$0010                                    ;INSERT|
                 TAY
-                BPL +
-                LDY.W #$0000
+                BPL +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
 
-             +: STY.W modTmp4
+             +: STY.W modTmp4                                   ;INSERT|
                 CLC
-                ADC.W #$0090
+                ADC.W #$0090                                    ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.W modTmp6
+                SBC.W hudYOffset                                ;INSERT|
+                STA.W modTmp6                                   ;INSERT|
 
-                LDX.W objScanStartSlot
-                JMP FlagOffscreenObjects_loop
+                LDX.W objScanStartSlot                          ;INSERT|
+                JMP FlagOffscreenObjects_loop                   ;INSERT|
 ; --------------------------------------------------------
 ;  DestroyObject   [62 ins, returns RTS]
 ;    callers: Op_Goto
@@ -23354,7 +23354,7 @@ InitObjectFromSpawnRec:
                 INY                                             ;80F2CC|
                 LDA.B [zp_2A],Y                                 ;80F2CD|00002A
                 STA.W objMaxVelY,X                              ;80F2CF|8011F1
-                LDA.B zp_6C
+                LDA.B zp_6C                                     ;INSERT|
        .store:  STA.W objX,X                                    ;80F2D4|801179
                 STA.W objPrevX,X                                ;80F2D7|800DE1
                 LDA.B zp_6E                                     ;80F2DA|00006E
@@ -23536,29 +23536,29 @@ data_80F5CB:
 ;  (bank-81 code uses JML to the scanBoxPrep ones, i.e. tail-calls)
 ; ----------------------------------------------------------------
 Far_Mul8x16:
-                JSR.W Mul8x16
+                JSR.W Mul8x16                                   ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 Far_scanBoxPrepHorizontal_left:
-                JSR.W scanBoxPrepHorizontal_left
+                JSR.W scanBoxPrepHorizontal_left                ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 Far_scanBoxPrepHorizontal_right:
-                JSR.W scanBoxPrepHorizontal_right
+                JSR.W scanBoxPrepHorizontal_right               ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 Far_scanBoxPrepVertical_down:
-                JSR.W scanBoxPrepVertical_down
+                JSR.W scanBoxPrepVertical_down                  ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 Far_scanBoxPrepVertical_up:
-                JSR.W scanBoxPrepVertical_up
+                JSR.W scanBoxPrepVertical_up                    ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 Far_ScanAllPlacementsInBox:
-                JSR.W ScanAllPlacementsInBox
+                JSR.W ScanAllPlacementsInBox                    ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
                 assert pc() <= $80FFBE
 org $80FFBE
@@ -23622,112 +23622,112 @@ org $81ED00
 ; same 3 instructions as SetTilemapUpdateBits in bank $80 (kept local to
 ; avoid a trampoline): merge A into the pending tilemap-upload mask.
 SetTilemapUpdateBitsMod:
-                ORA.W tilemapUploadMask
-                STA.W tilemapUploadMask
+                ORA.W tilemapUploadMask                         ;INSERT|
+                STA.W tilemapUploadMask                         ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 
 FillTilemapFullMod:
-                LDA.B playerCamX
-                STA.W playerLastCamX
-                LSR A
-                LSR A
-                LSR A
-                AND.W #$FFFE
-                STA.W refillColTileX
+                LDA.B playerCamX                                ;INSERT|
+                STA.W playerLastCamX                            ;INSERT|
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
+                AND.W #$FFFE                                    ;INSERT|
+                STA.W refillColTileX                            ;INSERT|
                 TAX
-
-                LDA.B playerCamY
-                STA.W playerLastCamY
-                LSR A
-                LSR A
-                LSR A
-                AND.W #$FFFE
-                STA.W refillRowTileY
+                                                                ;INSERT|
+                LDA.B playerCamY                                ;INSERT|
+                STA.W playerLastCamY                            ;INSERT|
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
+                LSR A                                           ;INSERT|
+                AND.W #$FFFE                                    ;INSERT|
+                STA.W refillRowTileY                            ;INSERT|
                 TAY
-
-                LDA.W gameModeFlags
-                BIT.W #$000A
-                BNE .exit
+                                                                ;INSERT|
+                LDA.W gameModeFlags                             ;INSERT|
+                BIT.W #$000A                                    ;INSERT|
+                BNE .exit                                       ;INSERT|
                 INX
-                INX
+                INX                                             ;INSERT|
                 DEY
+                DEY                                             ;INSERT|
+                LDA.B playerCamY                                ;INSERT|
+                BIT.W #$0008                                    ;INSERT|
+                BNE +                                           ;INSERT|
                 DEY
-                LDA.B playerCamY
-                BIT.W #$0008
-                BNE +
-                DEY
-                DEY
+                DEY                                             ;INSERT|
 
-             +: LDA.W modFlags
-                BIT.W #$0002
-                BNE .p2
-                LDA.W #$0002
+             +: LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BNE .p2                                         ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
 
 
          .loop: PHX
-                PHY
+                PHY                                             ;INSERT|
                 PHA
-                JSR.W BuildTilemapColMod
-                JSL.L UploadTilemapColumnP1
+                JSR.W BuildTilemapColMod                        ;INSERT|
+                JSL.L UploadTilemapColumnP1                     ;INSERT|
                 PLA
-                PLY
+                PLY                                             ;INSERT|
                 PLX
-
+                                                                ;INSERT|
                 INX
-                INX
-                INC A
-                INC A
+                INX                                             ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
 
-                CMP.W #$0022
-                BNE .loop
+                CMP.W #$0022                                    ;INSERT|
+                BNE .loop                                       ;INSERT|
 
          .exit: RTL
-
-           .p2: LDA.W #$0002
+                                                                ;INSERT|
+           .p2: LDA.W #$0002                                    ;INSERT|
         .loop2: PHX
-                PHY
+                PHY                                             ;INSERT|
                 PHA
-                JSR.W BuildTilemapColMod
-                LDA.L P1colDmaDest0 : STA.L P2colDmaDest0
-                LDA.L P1colDmaLen0  : STA.L P2colDmaLen0
-                LDA.L P1colDmaDest1 : STA.L P2colDmaDest1
-                LDA.L P1colDmaLen1  : STA.L P2colDmaLen1
-                JSL.L UploadTilemapColumnP2
+                JSR.W BuildTilemapColMod                        ;INSERT|
+                LDA.L P1colDmaDest0 : STA.L P2colDmaDest0       ;INSERT|
+                LDA.L P1colDmaLen0  : STA.L P2colDmaLen0        ;INSERT|
+                LDA.L P1colDmaDest1 : STA.L P2colDmaDest1       ;INSERT|
+                LDA.L P1colDmaLen1  : STA.L P2colDmaLen1        ;INSERT|
+                JSL.L UploadTilemapColumnP2                     ;INSERT|
                 PLA
-                PLY
+                PLY                                             ;INSERT|
                 PLX
-
+                                                                ;INSERT|
                 INX
-                INX
-                INC A
-                INC A
+                INX                                             ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
 
-                CMP.W #$0022
-                BNE .loop2
+                CMP.W #$0022                                    ;INSERT|
+                BNE .loop2                                      ;INSERT|
 
                 RTL
-
+                                                                ;INSERT|
 RefillTilemapOnScrollBg1Mod:
 
 
                 ;Vertical refill
-                LDA.W playerLastCamY
-                AND.W #$FFF0
-                STA.B tmp32
-                LDA.B playerCamY
-                AND.W #$FFF0
+                LDA.W playerLastCamY                            ;INSERT|
+                AND.W #$FFF0                                    ;INSERT|
+                STA.B tmp32                                     ;INSERT|
+                LDA.B playerCamY                                ;INSERT|
+                AND.W #$FFF0                                    ;INSERT|
 
                 SEC
-                SBC.B tmp32
-                BEQ .refillX
-                BPL .goDown
+                SBC.B tmp32                                     ;INSERT|
+                BEQ .refillX                                    ;INSERT|
+                BPL .goDown                                     ;INSERT|
 
-                JSR.W RefillRowUpMod
-                BRA .refillX
+                JSR.W RefillRowUpMod                            ;INSERT|
+                BRA .refillX                                    ;INSERT|
 
-       .goDown: JSR.W RefillRowDownMod
+       .goDown: JSR.W RefillRowDownMod                          ;INSERT|
 
 
                 ;Horizontal refill
@@ -23754,7 +23754,7 @@ RefillTilemapOnScrollBg1Mod:
                 LDA.B playerCamY                                 ; load the current camera Y position
                 STA.W playerLastCamY                             ; and store it as the last camera Y position for the next frame's comparison
                 RTL
-
+                                                                ;INSERT|
 
 RefillColumnRightMod:
                 LDA.B playerCamX                                ;INSERT|
@@ -23769,7 +23769,7 @@ RefillColumnRightMod:
 
                 LDA.B playerCamX                                ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BEQ .farHalf                                 ;INSERT|
+                BEQ .farHalf                                    ;INSERT|
 
                 LDY.W refillRowTileY                            ;INSERT|
                 DEY                                             ;INSERT|
@@ -23781,7 +23781,7 @@ RefillColumnRightMod:
                 LDA.W #$0022                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_right            ;INSERT|
 
 
@@ -23801,7 +23801,7 @@ RefillColumnRightMod:
                 LDA.W #$0020                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_right            ;INSERT|
 
          .exit: RTS                                             ;INSERT|
@@ -23821,18 +23821,18 @@ RefillColumnLeftMod:
 
                 LDA.B playerCamX                                ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BNE .farHalf                                  ;INSERT|
+                BNE .farHalf                                    ;INSERT|
 
                 LDY.W refillRowTileY                            ;INSERT|
                 DEY
-                DEY
+                DEY                                             ;INSERT|
                 LDX.W refillColTileX                            ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 LDA.W #$0002                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_left             ;INSERT|
 
 
@@ -23842,9 +23842,9 @@ RefillColumnLeftMod:
                 CMP.W #$0009                                    ;INSERT|
                 BCC .exit                                       ;INSERT|
 
-                LDY.W refillRowTileY
+                LDY.W refillRowTileY                            ;INSERT|
                 DEY
-                DEY
+                DEY                                             ;INSERT|
                 LDX.W refillColTileX                            ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
@@ -23853,221 +23853,221 @@ RefillColumnLeftMod:
                 LDA.W #$0004                                    ;INSERT|
                 JSR.W BuildTilemapColMod                        ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 JMP.W scanBoxPrepHorizontalMod_left             ;INSERT|
 
          .exit: RTS                                             ;INSERT|
 
 
 RefillRowDownMod:
-                LDA.W refillRowTileY                                ;INSERT| ;load camera
-                INC A : INC A
-                STA.W refillRowTileY
+                LDA.W refillRowTileY                            ;INSERT| ;load camera
+                INC A : INC A                                   ;INSERT|
+                STA.W refillRowTileY                            ;INSERT|
 
                 LDA.W refillRowTileY                            ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
-                LDX.W refillColTileX
-                JSR.W GetRowX
+                LDX.W refillColTileX                            ;INSERT|
+                JSR.W GetRowX                                   ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowMod                        ;INSERT|
 
                 LDA.W #$0040                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 JMP.W scanBoxPrepVerticalMod_down               ;INSERT|
 
 
 RefillRowUpMod:
-                LDA.W refillRowTileY
-                DEC A : DEC A
-                STA.W refillRowTileY
+                LDA.W refillRowTileY                            ;INSERT|
+                DEC A : DEC A                                   ;INSERT|
+                STA.W refillRowTileY                            ;INSERT|
 
-                LDY.W refillRowTileY
+                LDY.W refillRowTileY                            ;INSERT|
                 DEY
-                DEY
-                LDX.W refillColTileX
-                JSR.W GetRowX
-                LDA.W #$FFFE
-                JSR.W BuildTilemapRowMod
+                DEY                                             ;INSERT|
+                LDX.W refillColTileX                            ;INSERT|
+                JSR.W GetRowX                                   ;INSERT|
+                LDA.W #$FFFE                                    ;INSERT|
+                JSR.W BuildTilemapRowMod                        ;INSERT|
 
-                LDA.W #$0040
-                JSR.W SetTilemapUpdateBitsMod
-                JMP.W scanBoxPrepVerticalMod_up
+                LDA.W #$0040                                    ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
+                JMP.W scanBoxPrepVerticalMod_up                 ;INSERT|
 
 
 GetRowX:
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 CLC
-                ADC.W #$0008
-                LSR A : LSR A : LSR A : LSR A
-                ASL A 
-                INC A : INC A
+                ADC.W #$0008                                    ;INSERT|
+                LSR A : LSR A : LSR A : LSR A                   ;INSERT|
+                ASL A                                           ;INSERT|
+                INC A : INC A                                   ;INSERT|
                 TAX
-                RTS
+                RTS                                             ;INSERT|
 
 BuildTilemapColMod:
                 PHY
-                PHA
+                PHA                                             ;INSERT|
                 TXA
-                ASL A
+                ASL A                                           ;INSERT|
                 TXA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAX
+                TYA                                             ;INSERT|
+                ASL A                                           ;INSERT|
                 TYA
-                ASL A
-                TYA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAY
+                                                                ;INSERT|
+                STZ.B tmp34                                     ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .loop                                       ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-                STZ.B tmp34
-                LDA.W modFlags
-                BIT.W #$0002
-                BEQ .loop
-                LDA.W #$0080
-                STA.B tmp34
-
-         .loop: JSR.W FetchConvertMetatileColMod
+         .loop: JSR.W FetchConvertMetatileColMod                ;INSERT|
                 INY
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.W #$002C
-                BCC .loop
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.W #$002C                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
 
                 PLA
+                CLC                                             ;INSERT|
+                ADC.W refillColTileX                            ;INSERT|
+                AND.W #$001F                                    ;INSERT|
                 CLC
-                ADC.W refillColTileX
-                AND.W #$001F
-                CLC
-                ADC.W tilemapBaseLeft
-                STA.W P1colDmaDest0
-                STA.W P1colDmaDest1
+                ADC.W tilemapBaseLeft                           ;INSERT|
+                STA.W P1colDmaDest0                             ;INSERT|
+                STA.W P1colDmaDest1                             ;INSERT|
 
                 PLA
-                AND.W #$001F
-                ASL A
-                STA.B tmp32
+                AND.W #$001F                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                STA.B tmp32                                     ;INSERT|
                 TAY
-                LDA.W data_Xtimes20,Y
+                LDA.W data_Xtimes20,Y                           ;INSERT|
                 CLC
-                ADC.W P1colDmaDest0
-                STA.W P1colDmaDest0
-                LDA.W #$0040
+                ADC.W P1colDmaDest0                             ;INSERT|
+                STA.W P1colDmaDest0                             ;INSERT|
+                LDA.W #$0040                                    ;INSERT|
                 SEC
-                SBC.B tmp32
-                CMP.W #$002C
-                BMI +
-                LDA.W #$002C
-             +: STA.W P1colDmaLen0
-                LDA.W #$002C
+                SBC.B tmp32                                     ;INSERT|
+                CMP.W #$002C                                    ;INSERT|
+                BMI +                                           ;INSERT|
+                LDA.W #$002C                                    ;INSERT|
+             +: STA.W P1colDmaLen0                              ;INSERT|
+                LDA.W #$002C                                    ;INSERT|
                 SEC
-                SBC.W P1colDmaLen0
-                BPL + 
-                LDA.W #$0000
-             +: STA.W P1colDmaLen1
+                SBC.W P1colDmaLen0                              ;INSERT|
+                BPL +                                           ;INSERT|
+                LDA.W #$0000                                    ;INSERT|
+             +: STA.W P1colDmaLen1                              ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 FetchConvertMetatileColMod:
-                STX.B refillSaveX
-                STY.B refillSaveY
-                CPX.W levelWidthMetaTiles
-                BCS +
-                CPY.W levelHeightMetaTiles
-                BCC .main
+                STX.B refillSaveX                               ;INSERT|
+                STY.B refillSaveY                               ;INSERT|
+                CPX.W levelWidthMetaTiles                       ;INSERT|
+                BCS +                                           ;INSERT|
+                CPY.W levelHeightMetaTiles                      ;INSERT|
+                BCC .main                                       ;INSERT|
 
-             +: LDA.W levelWrapFlags
-                BIT.W #$0002
-                BEQ .skip
-                STX.B tmp32
-                LDA.W levelWidthMetaTiles
-                DEC A
-                AND.B tmp32
+             +: LDA.W levelWrapFlags                            ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .skip                                       ;INSERT|
+                STX.B tmp32                                     ;INSERT|
+                LDA.W levelWidthMetaTiles                       ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAX
-                STY.B tmp32
-                LDA.W levelHeightMetaTiles
-                DEC A
-                AND.B tmp32
+                STY.B tmp32                                     ;INSERT|
+                LDA.W levelHeightMetaTiles                      ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAY
-                BRA .main
+                BRA .main                                       ;INSERT|
 
 
-         .skip: BIT.W #$0008
-                BEQ .skip2
-                LDX.B tmp34
-                LDA.W tileAttrOr
-                STA.L !P1colSmtLU,X
-                STA.L !P1colSmtLD,X
-                STA.L !P1colSmtRD,X
-                STA.L !P1colSmtRU,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+         .skip: BIT.W #$0008                                    ;INSERT|
+                BEQ .skip2                                      ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                LDA.W tileAttrOr                                ;INSERT|
+                STA.L !P1colSmtLU,X                             ;INSERT|
+                STA.L !P1colSmtLD,X                             ;INSERT|
+                STA.L !P1colSmtRD,X                             ;INSERT|
+                STA.L !P1colSmtRU,X                             ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
+                                                                ;INSERT|
+
+        .skip2: CPX.W levelWidthMetaTiles                       ;INSERT|
+                BCC .skip3                                      ;INSERT|
 
 
-        .skip2: CPX.W levelWidthMetaTiles
-                BCC .skip3
+                CPX.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                BRA .skip3                                      ;INSERT|
 
 
-                CPX.W #$8000
-                BCC +
-                LDX.W #$0000
-                BRA .skip3
-
-
-             +: LDX.W levelWidthMetaTiles
+             +: LDX.W levelWidthMetaTiles                       ;INSERT|
                 DEX
+                                                                ;INSERT|
+        .skip3: CPY.W levelHeightMetaTiles                      ;INSERT|
+                BCC .main                                       ;INSERT|
+                CPY.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
+                BRA .main                                       ;INSERT|
 
-        .skip3: CPY.W levelHeightMetaTiles
-                BCC .main
-                CPY.W #$8000
-                BCC +
-                LDY.W #$0000
-                BRA .main
 
-
-             +: LDY.W levelHeightMetaTiles
+             +: LDY.W levelHeightMetaTiles                      ;INSERT|
                 DEY
-
-         .main: STY.B mulMultiplicand
-                LDA.W levelRowStride
-                STA.B mulMultiplierLo
-                JSL.L Far_Mul8x16
+                                                                ;INSERT|
+         .main: STY.B mulMultiplicand                           ;INSERT|
+                LDA.W levelRowStride                            ;INSERT|
+                STA.B mulMultiplierLo                           ;INSERT|
+                JSL.L Far_Mul8x16                               ;INSERT|
                 TXA
-                ASL A
-                ADC.B mulResult
+                ASL A                                           ;INSERT|
+                ADC.B mulResult                                 ;INSERT|
                 TAY
-                LDA.B [levelTileMapPtr],Y
-                AND.W #$03FF
-                ASL A
-                ASL A
-                ASL A
+                LDA.B [levelTileMapPtr],Y                       ;INSERT|
+                AND.W #$03FF                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
                 TAY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                LDX.B tmp34
-                STA.L !P1colSmtLU,X
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                STA.L !P1colSmtLU,X                             ;INSERT|
                 INY
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.L !P1colSmtRU,X                             ;INSERT|
                 INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.L !P1colSmtRU,X
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.L !P1colSmtLD,X                             ;INSERT|
                 INY
-                INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.L !P1colSmtLD,X
-                INY
-                INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.L !P1colSmtRD,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.L !P1colSmtRD,X                             ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 ; INPORTANT:
 ; A = row offset for screen
@@ -24075,341 +24075,341 @@ FetchConvertMetatileColMod:
 BuildTilemapRowMod:
                 PHA
                 TXA                                      ; devide by 2, but perserve negative flag
-                ASL A
+                ASL A                                           ;INSERT|
                 TXA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAX
                 TYA                                      ; devide by 2, but perserve negative flag
-                ASL A
+                ASL A                                           ;INSERT|
                 TYA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAY
-
-                STZ.B tmp34
-                LDA.W modFlags
-                BIT.W #$0002
-                BEQ +
-                LDA.W #$0080
-                STA.B tmp34
+                                                                ;INSERT|
+                STZ.B tmp34                                     ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
              +: TXA
-                AND.W #$000F
+                AND.W #$000F                                    ;INSERT|
 
-                ASL A
-                ASL A
-                STA.L refillStageStart
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                STA.L refillStageStart                          ;INSERT|
                 CLC
-                ADC.B tmp34
-                STA.B tmp34
+                ADC.B tmp34                                     ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-         .loop: JSR.W FetchConvertMetatileRowMod
+         .loop: JSR.W FetchConvertMetatileRowMod                ;INSERT|
 
                 INX
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.W #$0040
-                BCC .loop
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.W #$0040                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
 
-                LDA.L refillStageStart
-                BEQ .skip
+                LDA.L refillStageStart                          ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
 
-                LDA.B tmp34
-                AND.W #$FF80
-                STA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
+                AND.W #$FF80                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-        .loop2: JSR.W FetchConvertMetatileRowMod
+        .loop2: JSR.W FetchConvertMetatileRowMod                ;INSERT|
                 INX
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.L refillStageStart
-                BCC .loop2
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.L refillStageStart                          ;INSERT|
+                BCC .loop2                                      ;INSERT|
 
 
          .skip: PLA                     ; row offset
                 CLC
                 ADC.W refillRowTileY ;add camera
-                AND.W #$001F
+                AND.W #$001F                                    ;INSERT|
                 ASL A                     ;convert to 16bit pointer
                 TAX
                 LDA.L data_Xtimes20,X     ; row * $20
                 ADC.W tilemapBaseLeft       ; Carry set by ASL
-                STA.W P1rowDmaDest0
+                STA.W P1rowDmaDest0                             ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 FetchConvertMetatileRowMod:
-                STX.B refillSaveX
-                STY.B refillSaveY
-                CPX.W levelWidthMetaTiles
-                BCS +
-                CPY.W levelHeightMetaTiles
-                BCC .main
+                STX.B refillSaveX                               ;INSERT|
+                STY.B refillSaveY                               ;INSERT|
+                CPX.W levelWidthMetaTiles                       ;INSERT|
+                BCS +                                           ;INSERT|
+                CPY.W levelHeightMetaTiles                      ;INSERT|
+                BCC .main                                       ;INSERT|
 
-             +: LDA.W levelWrapFlags
-                BIT.W #$0002
-                BEQ .skip
-                STX.B tmp32
-                LDA.W levelWidthMetaTiles
-                DEC A
-                AND.B tmp32
+             +: LDA.W levelWrapFlags                            ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .skip                                       ;INSERT|
+                STX.B tmp32                                     ;INSERT|
+                LDA.W levelWidthMetaTiles                       ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAX
-                STY.B tmp32
-                LDA.W levelHeightMetaTiles
-                DEC A
-                AND.B tmp32
+                STY.B tmp32                                     ;INSERT|
+                LDA.W levelHeightMetaTiles                      ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAY
-                BRA .main
+                BRA .main                                       ;INSERT|
 
 
-         .skip: BIT.W #$0008
-                BEQ .skip2
-                LDX.B tmp34
-                LDA.W tileAttrOr
-                STA.W !P1rowSmtLU,X
-                STA.W !P1rowSmtLD,X
-                STA.W !P1rowSmtRD,X
-                STA.W !P1rowSmtRU,X
-                LDX.B refillSaveX
+         .skip: BIT.W #$0008                                    ;INSERT|
+                BEQ .skip2                                      ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                LDA.W tileAttrOr                                ;INSERT|
+                STA.W !P1rowSmtLU,X                             ;INSERT|
+                STA.W !P1rowSmtLD,X                             ;INSERT|
+                STA.W !P1rowSmtRD,X                             ;INSERT|
+                STA.W !P1rowSmtRU,X                             ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
                 RTS
+                                                                ;INSERT|
+        .skip2: CPX.W levelWidthMetaTiles                       ;INSERT|
+                BCC .skip3                                      ;INSERT|
+                CPX.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                BRA .skip3                                      ;INSERT|
 
-        .skip2: CPX.W levelWidthMetaTiles
-                BCC .skip3
-                CPX.W #$8000
-                BCC +
-                LDX.W #$0000
-                BRA .skip3
 
-
-             +: LDX.W levelWidthMetaTiles
+             +: LDX.W levelWidthMetaTiles                       ;INSERT|
                 DEX
+                                                                ;INSERT|
+        .skip3: CPY.W levelHeightMetaTiles                      ;INSERT|
+                BCC .main                                       ;INSERT|
+                CPY.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
+                BRA .main                                       ;INSERT|
 
-        .skip3: CPY.W levelHeightMetaTiles
-                BCC .main
-                CPY.W #$8000
-                BCC +
-                LDY.W #$0000
-                BRA .main
 
-
-             +: LDY.W levelHeightMetaTiles
+             +: LDY.W levelHeightMetaTiles                      ;INSERT|
                 DEY
-
-         .main: STY.B mulMultiplicand
-                LDA.W levelRowStride
-                STA.B mulMultiplierLo
-                JSL.L Far_Mul8x16
+                                                                ;INSERT|
+         .main: STY.B mulMultiplicand                           ;INSERT|
+                LDA.W levelRowStride                            ;INSERT|
+                STA.B mulMultiplierLo                           ;INSERT|
+                JSL.L Far_Mul8x16                               ;INSERT|
                 TXA
-                ASL A
-                ADC.B mulResult
+                ASL A                                           ;INSERT|
+                ADC.B mulResult                                 ;INSERT|
                 TAY
-                LDA.B [levelTileMapPtr],Y
-                AND.W #$03FF
-                ASL A
-                ASL A
-                ASL A
+                LDA.B [levelTileMapPtr],Y                       ;INSERT|
+                AND.W #$03FF                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
                 TAY
-             +: LDA.B [tileVisualPtr],Y
-                LDX.B tmp34
-                ORA.W tileAttrOr
-                STA.W !P1rowSmtLU,X
+             +: LDA.B [tileVisualPtr],Y                         ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.W !P1rowSmtLU,X                             ;INSERT|
                 INY
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.W !P1rowSmtRU,X                             ;INSERT|
                 INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.W !P1rowSmtRU,X
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.W !P1rowSmtLD,X                             ;INSERT|
                 INY
-                INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.W !P1rowSmtLD,X
-                INY
-                INY
-                LDA.B [tileVisualPtr],Y
-                ORA.W tileAttrOr
-                STA.W !P1rowSmtRD,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+                INY                                             ;INSERT|
+                LDA.B [tileVisualPtr],Y                         ;INSERT|
+                ORA.W tileAttrOr                                ;INSERT|
+                STA.W !P1rowSmtRD,X                             ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 UploadTilemapRowP1:
-                SEP #$30
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
-                REP #$30
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
+                REP #$30                                        ;INSERT|
 
-                LDA.W P1rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$1700
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
+                LDA.W P1rowDmaDest0                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$1700                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
 UploadTilemapColumnP1:
-                SEP #$30
-                LDA.B #$81
-                STA.W VMAIN
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
+                SEP #$30                                        ;INSERT|
+                LDA.B #$81                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
 
-                REP #$30
-                LDA.W P1colDmaDest0
-                STA.W VMADDL
-                LDA.W #$3E30
-                STA.W A1TL0
-                LDA.W P1colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P1colDmaDest0                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3E30                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P1colDmaLen0                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P1colDmaLen1
-                BEQ .skip
+                LDA.W P1colDmaLen1                              ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
-                REP #$30
-                LDA.W P1colDmaDest1
-                STA.W VMADDL
-                LDA.W P1colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P1colDmaDest1                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P1colDmaLen1                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-         .skip: REP #$30
-                LDA.W P1colDmaDest0
+         .skip: REP #$30                                        ;INSERT|
+                LDA.W P1colDmaDest0                             ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W #$3E64
-                STA.W A1TL0
-                LDA.W P1colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3E64                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P1colDmaLen0                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P1colDmaLen1
-                BEQ .skip2
+                LDA.W P1colDmaLen1                              ;INSERT|
+                BEQ .skip2                                      ;INSERT|
 
-                REP #$30
-                LDA.W P1colDmaDest1
+                REP #$30                                        ;INSERT|
+                LDA.W P1colDmaDest1                             ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W P1colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P1colDmaLen1                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-        .skip2: LDA.B #$80
-                STA.W VMAIN
-                REP #$30
+        .skip2: LDA.B #$80                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 UploadTilemapRowP2:
-                SEP #$30
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
-                REP #$30
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
+                REP #$30                                        ;INSERT|
 
-                LDA.W P2rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$1780
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
+                LDA.W P2rowDmaDest0                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$1780                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 UploadTilemapColumnP2:
-                SEP #$30
-                LDA.B #$81
-                STA.W VMAIN
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
+                SEP #$30                                        ;INSERT|
+                LDA.B #$81                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
 
-                REP #$30
-                LDA.W P2colDmaDest0
-                STA.W VMADDL
-                LDA.W #$3EB0
-                STA.W A1TL0
-                LDA.W P2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P2colDmaDest0                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3EB0                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P2colDmaLen0                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P2colDmaLen1
-                BEQ .skip
+                LDA.W P2colDmaLen1                              ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
-                REP #$30
-                LDA.W P2colDmaDest1
-                STA.W VMADDL
-                LDA.W P2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P2colDmaDest1                             ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P2colDmaLen1                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-         .skip: REP #$30
-                LDA.W P2colDmaDest0
+         .skip: REP #$30                                        ;INSERT|
+                LDA.W P2colDmaDest0                             ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W #$3EE4
-                STA.W A1TL0
-                LDA.W P2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3EE4                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P2colDmaLen0                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P2colDmaLen1
-                BEQ .skip2
+                LDA.W P2colDmaLen1                              ;INSERT|
+                BEQ .skip2                                      ;INSERT|
 
-                REP #$30
-                LDA.W P2colDmaDest1
+                REP #$30                                        ;INSERT|
+                LDA.W P2colDmaDest1                             ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W P2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P2colDmaLen1                              ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-        .skip2: LDA.B #$80
-                STA.W VMAIN
-                REP #$30
+        .skip2: LDA.B #$80                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
 FillTilemapFullBg2Mod:
                 LDA.W parallaxCamX                              ;80C655|8016A5
@@ -24434,25 +24434,25 @@ FillTilemapFullBg2Mod:
                 BIT.W #$0004                                    ;80C678|
                 BNE .skip                                       ;80C67B|80C6A4
                 INX
-                INX
+                INX                                             ;INSERT|
                 DEY
-                DEY
+                DEY                                             ;INSERT|
                 LDA.W parallaxCamY                              ;80C681|8016A7
                 BIT.W #$0008                                    ;80C684|
                 BNE +                                           ;80C687|80C68B
                 DEY                                             ;80C689|
                 DEY                                             ;80C68A|
 
-             +: LDA.W modFlags
-                BIT.W #$0002
-                BNE .p2
+             +: LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BNE .p2                                         ;INSERT|
                 LDA.W #$0002                                    ;80C68B|
 
          .loop: PHX                                             ;80C68E|
                 PHY                                             ;80C68F|
                 PHA                                             ;80C690|
-                JSR.W BuildTilemapColBg2Mod
-                JSL.L UploadTilemapColumnBg2P1
+                JSR.W BuildTilemapColBg2Mod                     ;INSERT|
+                JSL.L UploadTilemapColumnBg2P1                  ;INSERT|
                 PLA                                             ;80C697|
                 PLY                                             ;80C698|
                 PLX                                             ;80C699|
@@ -24468,12 +24468,12 @@ FillTilemapFullBg2Mod:
        .p2loop: PHX                                             ;80C68E|
                 PHY                                             ;80C68F|
                 PHA                                             ;80C690|
-                JSR.W BuildTilemapColBg2Mod
-                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0
-                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0
-                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1
-                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1
-                JSL.L UploadTilemapColumnBg2P2
+                JSR.W BuildTilemapColBg2Mod                     ;INSERT|
+                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0 ;INSERT|
+                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0  ;INSERT|
+                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1 ;INSERT|
+                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1  ;INSERT|
+                JSL.L UploadTilemapColumnBg2P2                  ;INSERT|
                 PLA                                             ;80C697|
                 PLY                                             ;80C698|
                 PLX                                             ;80C699|
@@ -24485,16 +24485,16 @@ FillTilemapFullBg2Mod:
                 BNE .p2loop                                     ;80C6A1|80C68E
                 RTL                                             ;80C6A3|
 
-         .skip: LDA.W modFlags
-                BIT.W #$0002
-                BNE .2p2
+         .skip: LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BNE .2p2                                        ;INSERT|
                 LDA.W #$0000                                    ;80C6A4|
 
         .loop2: PHX                                             ;80C6A7|
                 PHY                                             ;80C6A8|
                 PHA                                             ;80C6A9|
-                JSR.W BuildTilemapColBg2Mod
-                JSL.L UploadTilemapColumnBg2P1
+                JSR.W BuildTilemapColBg2Mod                     ;INSERT|
+                JSL.L UploadTilemapColumnBg2P1                  ;INSERT|
                 PLA                                             ;80C6B0|
                 PLY                                             ;80C6B1|
                 PLX                                             ;80C6B2|
@@ -24506,16 +24506,16 @@ FillTilemapFullBg2Mod:
                 BNE .loop2                                      ;80C6BA|80C6A7
                 RTL                                             ;80C6BC|
 
-          .2p2: LDA.W #$0000
+          .2p2: LDA.W #$0000                                    ;INSERT|
       .p2loop2: PHX                                             ;80C6A7|
                 PHY                                             ;80C6A8|
                 PHA                                             ;80C6A9|
-                JSR.W BuildTilemapColBg2Mod
-                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0
-                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0
-                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1
-                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1
-                JSL.L UploadTilemapColumnBg2P2
+                JSR.W BuildTilemapColBg2Mod                     ;INSERT|
+                LDA.L P1Bg2colDmaDest0 : STA.L P2Bg2colDmaDest0 ;INSERT|
+                LDA.L P1Bg2colDmaLen0  : STA.L P2Bg2colDmaLen0  ;INSERT|
+                LDA.L P1Bg2colDmaDest1 : STA.L P2Bg2colDmaDest1 ;INSERT|
+                LDA.L P1Bg2colDmaLen1  : STA.L P2Bg2colDmaLen1  ;INSERT|
+                JSL.L UploadTilemapColumnBg2P2                  ;INSERT|
                 PLA                                             ;80C6B0|
                 PLY                                             ;80C6B1|
                 PLX                                             ;80C6B2|
@@ -24529,25 +24529,25 @@ FillTilemapFullBg2Mod:
 
 
 RefillTilemapOnScrollBg2Mod:
-                LDA.W ram_1A00
+                LDA.W ram_1A00                                  ;INSERT|
                 BMI .exit                                       ;INSERT|
 
                 ;Vertical refill
-                LDA.W parallaxLastCamY 
-                AND.W #$FFF0           
-                STA.B tmp32            
-                LDA.W parallaxCamY     
-                AND.W #$FFF0           
-                SEC                    
-                SBC.B tmp32            
-                BEQ .refillX           
-                BPL .goDown            
+                LDA.W parallaxLastCamY                          ;INSERT|
+                AND.W #$FFF0                                    ;INSERT|
+                STA.B tmp32                                     ;INSERT|
+                LDA.W parallaxCamY                              ;INSERT|
+                AND.W #$FFF0                                    ;INSERT|
+                SEC                                             ;INSERT|
+                SBC.B tmp32                                     ;INSERT|
+                BEQ .refillX                                    ;INSERT|
+                BPL .goDown                                     ;INSERT|
 
-                JSR.W RefillRowUpBg2Mod
-                BRA .refillX
+                JSR.W RefillRowUpBg2Mod                         ;INSERT|
+                BRA .refillX                                    ;INSERT|
 
 
-       .goDown: JSR.W RefillRowDownBg2Mod
+       .goDown: JSR.W RefillRowDownBg2Mod                       ;INSERT|
 
                 ;Horizontal refill
       .refillX: LDA.W parallaxLastCamX                          ;INSERT|         ; last camera X position
@@ -24590,7 +24590,7 @@ RefillColumnRightBg2Mod:
 
                 LDA.W parallaxCamX                              ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BEQ .farHalf                                  ;INSERT|
+                BEQ .farHalf                                    ;INSERT|
 
 
                 LDY.W refillBg2RowTileY                         ;INSERT|
@@ -24603,9 +24603,9 @@ RefillColumnRightBg2Mod:
                 LDA.W #$0022                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
       .farHalf: LDA.W parallaxCamX                              ;INSERT|
                 SEC                                             ;INSERT|
@@ -24623,7 +24623,7 @@ RefillColumnRightBg2Mod:
                 LDA.W #$0020                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
 
          .exit: RTS                                             ;INSERT|
 
@@ -24642,20 +24642,20 @@ RefillColumnLeftBg2Mod:
 
                 LDA.W parallaxCamX                              ;INSERT|
                 AND.W #$0008                                    ;INSERT|
-                BNE .farHalf                                  ;INSERT|
+                BNE .farHalf                                    ;INSERT|
 
                 LDY.W refillBg2RowTileY                         ;INSERT|
                 DEY
-                DEY
+                DEY                                             ;INSERT|
                 LDX.W refillBg2ColTileX                         ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
                 LDA.W #$0002                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
       .farHalf: LDA.W parallaxLastCamX                          ;INSERT|
                 SEC                                             ;INSERT|
@@ -24665,7 +24665,7 @@ RefillColumnLeftBg2Mod:
                 
                 LDY.W refillBg2RowTileY                         ;INSERT|
                 DEY
-                DEY
+                DEY                                             ;INSERT|
                 LDX.W refillBg2ColTileX                         ;INSERT|
                 INX                                             ;INSERT|
                 INX                                             ;INSERT|
@@ -24674,635 +24674,635 @@ RefillColumnLeftBg2Mod:
                 LDA.W #$0004                                    ;INSERT|
                 JSR.W BuildTilemapColBg2Mod                     ;INSERT|
                 LDA.W #$0100                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
 
          .exit: RTS                                             ;INSERT|
 
 RefillRowDownBg2Mod:
-                LDA.W refillBg2RowTileY                              ;INSERT| ;load camera
-                INC A : INC A
+                LDA.W refillBg2RowTileY                         ;INSERT| ;load camera
+                INC A : INC A                                   ;INSERT|
                 STA.W refillBg2RowTileY                         ;INSERT|
 
                 LDA.W refillBg2RowTileY                         ;INSERT|
                 CLC                                             ;INSERT|
                 ADC.W #$0010                                    ;INSERT|
                 TAY                                             ;INSERT|
-                JSR.W Bg2GetRowX
+                JSR.W Bg2GetRowX                                ;INSERT|
                 LDA.W #$0010                                    ;INSERT|
                 JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
 
 
                 LDA.W #$0400                                    ;INSERT|
-                JSR.W SetTilemapUpdateBitsMod                       ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 RefillRowUpBg2Mod:
-                LDA.W refillBg2RowTileY
-                DEC A : DEC A
-                STA.W refillBg2RowTileY
+                LDA.W refillBg2RowTileY                         ;INSERT|
+                DEC A : DEC A                                   ;INSERT|
+                STA.W refillBg2RowTileY                         ;INSERT|
 
-                LDY.W refillBg2RowTileY
+                LDY.W refillBg2RowTileY                         ;INSERT|
                 DEY
-                DEY
-                JSR.W Bg2GetRowX
-                LDA.W #$FFFE
-                JSR.W BuildTilemapRowBg2Mod
+                DEY                                             ;INSERT|
+                JSR.W Bg2GetRowX                                ;INSERT|
+                LDA.W #$FFFE                                    ;INSERT|
+                JSR.W BuildTilemapRowBg2Mod                     ;INSERT|
 
-                LDA.W #$0400
-                JSR.W SetTilemapUpdateBitsMod
+                LDA.W #$0400                                    ;INSERT|
+                JSR.W SetTilemapUpdateBitsMod                   ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 Bg2GetRowX:
-                LDA.B parallaxCamX
+                LDA.B parallaxCamX                              ;INSERT|
                 CLC
-                ADC.W #$0008
-                LSR A : LSR A : LSR A : LSR A
-                ASL A 
-                INC A : INC A
+                ADC.W #$0008                                    ;INSERT|
+                LSR A : LSR A : LSR A : LSR A                   ;INSERT|
+                ASL A                                           ;INSERT|
+                INC A : INC A                                   ;INSERT|
                 TAX
-                RTS
+                RTS                                             ;INSERT|
 
 
 BuildTilemapColBg2Mod:
                 PHY
-                PHA
+                PHA                                             ;INSERT|
                 TXA
-                ASL A
+                ASL A                                           ;INSERT|
                 TXA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAX
+                TYA                                             ;INSERT|
+                ASL A                                           ;INSERT|
                 TYA
-                ASL A
-                TYA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAY
+                                                                ;INSERT|
+                STZ.B tmp34                                     ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .loop                                       ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-                STZ.B tmp34
-                LDA.W modFlags
-                BIT.W #$0002
-                BEQ .loop
-                LDA.W #$0080
-                STA.B tmp34
-
-         .loop: JSR.W FetchConvertMetatileColBg2Mod
+         .loop: JSR.W FetchConvertMetatileColBg2Mod             ;INSERT|
                 INY
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.W #$002C
-                BCC .loop
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.W #$002C                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
 
                 PLA
+                CLC                                             ;INSERT|
+                ADC.W refillBg2ColTileX                         ;INSERT|
+                AND.W #$001F                                    ;INSERT|
                 CLC
-                ADC.W refillBg2ColTileX
-                AND.W #$001F
-                CLC
-                ADC.W tilemapBaseBg2Left
-                STA.W P1Bg2colDmaDest0
-                STA.W P1Bg2colDmaDest1
+                ADC.W tilemapBaseBg2Left                        ;INSERT|
+                STA.W P1Bg2colDmaDest0                          ;INSERT|
+                STA.W P1Bg2colDmaDest1                          ;INSERT|
 
                 PLA
-                AND.W #$001F
-                ASL A
-                STA.B tmp32
+                AND.W #$001F                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                STA.B tmp32                                     ;INSERT|
                 TAY
-                LDA.W data_Xtimes20,Y
+                LDA.W data_Xtimes20,Y                           ;INSERT|
                 CLC
-                ADC.W P1Bg2colDmaDest0
-                STA.W P1Bg2colDmaDest0
-                LDA.W #$0040
+                ADC.W P1Bg2colDmaDest0                          ;INSERT|
+                STA.W P1Bg2colDmaDest0                          ;INSERT|
+                LDA.W #$0040                                    ;INSERT|
                 SEC
-                SBC.B tmp32
-                CMP.W #$002C
-                BMI +
-                LDA.W #$002C
-             +: STA.W P1Bg2colDmaLen0
-                LDA.W #$002C
+                SBC.B tmp32                                     ;INSERT|
+                CMP.W #$002C                                    ;INSERT|
+                BMI +                                           ;INSERT|
+                LDA.W #$002C                                    ;INSERT|
+             +: STA.W P1Bg2colDmaLen0                           ;INSERT|
+                LDA.W #$002C                                    ;INSERT|
                 SEC
-                SBC.W P1Bg2colDmaLen0
-                BPL + 
-                LDA.W #$0000
-             +: STA.W P1Bg2colDmaLen1
+                SBC.W P1Bg2colDmaLen0                           ;INSERT|
+                BPL +                                           ;INSERT|
+                LDA.W #$0000                                    ;INSERT|
+             +: STA.W P1Bg2colDmaLen1                           ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 FetchConvertMetatileColBg2Mod:
-                STX.B refillSaveX
-                STY.B refillSaveY
-                CPX.W levelWidthMetaTilesBg2
-                BCS +
-                CPY.W levelHeightMetaTilesBg2
-                BCC .main
+                STX.B refillSaveX                               ;INSERT|
+                STY.B refillSaveY                               ;INSERT|
+                CPX.W levelWidthMetaTilesBg2                    ;INSERT|
+                BCS +                                           ;INSERT|
+                CPY.W levelHeightMetaTilesBg2                   ;INSERT|
+                BCC .main                                       ;INSERT|
 
-             +: LDA.W levelWrapFlagsBg2
-                BIT.W #$0002
-                BEQ .skip
-                STX.B tmp32
-                LDA.W levelWidthMetaTilesBg2
-                DEC A
-                AND.B tmp32
+             +: LDA.W levelWrapFlagsBg2                         ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .skip                                       ;INSERT|
+                STX.B tmp32                                     ;INSERT|
+                LDA.W levelWidthMetaTilesBg2                    ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAX
-                STY.B tmp32
-                LDA.W levelHeightMetaTilesBg2
-                DEC A
-                AND.B tmp32
+                STY.B tmp32                                     ;INSERT|
+                LDA.W levelHeightMetaTilesBg2                   ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAY
-                BRA .main
+                BRA .main                                       ;INSERT|
 
 
-         .skip: BIT.W #$0008
-                BEQ .skip2
-                LDX.B tmp34
-                LDA.W tileAttrOrBg2
-                STA.L !P1Bg2colSmtLU,X
-                STA.L !P1Bg2colSmtLD,X
-                STA.L !P1Bg2colSmtRD,X
-                STA.L !P1Bg2colSmtRU,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+         .skip: BIT.W #$0008                                    ;INSERT|
+                BEQ .skip2                                      ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                LDA.W tileAttrOrBg2                             ;INSERT|
+                STA.L !P1Bg2colSmtLU,X                          ;INSERT|
+                STA.L !P1Bg2colSmtLD,X                          ;INSERT|
+                STA.L !P1Bg2colSmtRD,X                          ;INSERT|
+                STA.L !P1Bg2colSmtRU,X                          ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
+                                                                ;INSERT|
+
+        .skip2: CPX.W levelWidthMetaTilesBg2                    ;INSERT|
+                BCC .skip3                                      ;INSERT|
 
 
-        .skip2: CPX.W levelWidthMetaTilesBg2
-                BCC .skip3
+                CPX.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                BRA .skip3                                      ;INSERT|
 
 
-                CPX.W #$8000
-                BCC +
-                LDX.W #$0000
-                BRA .skip3
-
-
-             +: LDX.W levelWidthMetaTilesBg2
+             +: LDX.W levelWidthMetaTilesBg2                    ;INSERT|
                 DEX
+                                                                ;INSERT|
+        .skip3: CPY.W levelHeightMetaTilesBg2                   ;INSERT|
+                BCC .main                                       ;INSERT|
+                CPY.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
+                BRA .main                                       ;INSERT|
 
-        .skip3: CPY.W levelHeightMetaTilesBg2
-                BCC .main
-                CPY.W #$8000
-                BCC +
-                LDY.W #$0000
-                BRA .main
 
-
-             +: LDY.W levelHeightMetaTilesBg2
+             +: LDY.W levelHeightMetaTilesBg2                   ;INSERT|
                 DEY
-
-         .main: STY.B mulMultiplicand
-                LDA.W levelRowStrideBg2
-                STA.B mulMultiplierLo
-                JSL.L Far_Mul8x16
+                                                                ;INSERT|
+         .main: STY.B mulMultiplicand                           ;INSERT|
+                LDA.W levelRowStrideBg2                         ;INSERT|
+                STA.B mulMultiplierLo                           ;INSERT|
+                JSL.L Far_Mul8x16                               ;INSERT|
                 TXA
-                ASL A
-                ADC.B mulResult
+                ASL A                                           ;INSERT|
+                ADC.B mulResult                                 ;INSERT|
                 TAY
-                LDA.B [levelBg2TileMapPtr],Y
-                AND.W #$03FF
-                ASL A
-                ASL A
-                ASL A
+                LDA.B [levelBg2TileMapPtr],Y                    ;INSERT|
+                AND.W #$03FF                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
                 TAY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                LDX.B tmp34
-                STA.L !P1Bg2colSmtLU,X
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                STA.L !P1Bg2colSmtLU,X                          ;INSERT|
                 INY
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.L !P1Bg2colSmtRU,X                          ;INSERT|
                 INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.L !P1Bg2colSmtRU,X
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.L !P1Bg2colSmtLD,X                          ;INSERT|
                 INY
-                INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.L !P1Bg2colSmtLD,X
-                INY
-                INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.L !P1Bg2colSmtRD,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.L !P1Bg2colSmtRD,X                          ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 
 BuildTilemapRowBg2Mod:
                 PHA
+                TXA                                             ;INSERT|
+                ASL A                                           ;INSERT|
                 TXA
-                ASL A
-                TXA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAX
+                TYA                                             ;INSERT|
+                ASL A                                           ;INSERT|
                 TYA
-                ASL A
-                TYA
-                ROR A
+                ROR A                                           ;INSERT|
                 TAY
-
-                STZ.B tmp34
-                LDA.W modFlags
-                BIT.W #$0002
-                BEQ +
-                LDA.W #$0080
-                STA.B tmp34
+                                                                ;INSERT|
+                STZ.B tmp34                                     ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ +                                           ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
              +: TXA
-                AND.W #$000F
+                AND.W #$000F                                    ;INSERT|
 
-                ASL A
-                ASL A
-                STA.L refillStageStart
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                STA.L refillStageStart                          ;INSERT|
                 CLC
-                ADC.B tmp34
-                STA.B tmp34
+                ADC.B tmp34                                     ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-         .loop: JSR.W FetchConvertMetatileRowBg2Mod
+         .loop: JSR.W FetchConvertMetatileRowBg2Mod             ;INSERT|
 
                 INX
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.W #$0040
-                BCC .loop
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.W #$0040                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
 
 
-                LDA.L refillStageStart
-                BEQ .skip
+                LDA.L refillStageStart                          ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
-                LDA.B tmp34
-                AND.W #$FF80
-                STA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
+                AND.W #$FF80                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
-        .loop2: JSR.W FetchConvertMetatileRowBg2Mod
+        .loop2: JSR.W FetchConvertMetatileRowBg2Mod             ;INSERT|
                 INX
-                LDA.B tmp34
+                LDA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0004
-                STA.B tmp34
-                AND.W #$007F
-                CMP.L refillStageStart
-                BCC .loop2
+                ADC.W #$0004                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
+                AND.W #$007F                                    ;INSERT|
+                CMP.L refillStageStart                          ;INSERT|
+                BCC .loop2                                      ;INSERT|
 
          .skip: PLA                     ; row offset
                 CLC
-                ADC.W refillBg2RowTileY
-                AND.W #$001F
-                ASL A
+                ADC.W refillBg2RowTileY                         ;INSERT|
+                AND.W #$001F                                    ;INSERT|
+                ASL A                                           ;INSERT|
                 TAX
                 LDA.L data_Xtimes20,X     ; row * $20
                 ADC.W tilemapBaseBg2Left  ; Carry cleared by ASL
-                STA.W P1Bg2rowDmaDest0
+                STA.W P1Bg2rowDmaDest0                          ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 FetchConvertMetatileRowBg2Mod:
-                STX.B refillSaveX
-                STY.B refillSaveY
-                CPX.W levelWidthMetaTilesBg2
-                BCS +
-                CPY.W levelHeightMetaTilesBg2
-                BCC .main
+                STX.B refillSaveX                               ;INSERT|
+                STY.B refillSaveY                               ;INSERT|
+                CPX.W levelWidthMetaTilesBg2                    ;INSERT|
+                BCS +                                           ;INSERT|
+                CPY.W levelHeightMetaTilesBg2                   ;INSERT|
+                BCC .main                                       ;INSERT|
 
-             +: LDA.W levelWrapFlagsBg2
-                BIT.W #$0002
-                BEQ .skip
-                STX.B tmp32
-                LDA.W levelWidthMetaTilesBg2
-                DEC A
-                AND.B tmp32
+             +: LDA.W levelWrapFlagsBg2                         ;INSERT|
+                BIT.W #$0002                                    ;INSERT|
+                BEQ .skip                                       ;INSERT|
+                STX.B tmp32                                     ;INSERT|
+                LDA.W levelWidthMetaTilesBg2                    ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAX
-                STY.B tmp32
-                LDA.W levelHeightMetaTilesBg2
-                DEC A
-                AND.B tmp32
+                STY.B tmp32                                     ;INSERT|
+                LDA.W levelHeightMetaTilesBg2                   ;INSERT|
+                DEC A                                           ;INSERT|
+                AND.B tmp32                                     ;INSERT|
                 TAY
-                BRA .main
+                BRA .main                                       ;INSERT|
 
 
-         .skip: BIT.W #$0008
-                BEQ .skip2
-                LDX.B tmp34
-                LDA.W tileAttrOrBg2
-                STA.W !P1Bg2rowSmtLU,X
-                STA.W !P1Bg2rowSmtLD,X
-                STA.W !P1Bg2rowSmtRD,X
-                STA.W !P1Bg2rowSmtRU,X
-                LDX.B refillSaveX
+         .skip: BIT.W #$0008                                    ;INSERT|
+                BEQ .skip2                                      ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                LDA.W tileAttrOrBg2                             ;INSERT|
+                STA.W !P1Bg2rowSmtLU,X                          ;INSERT|
+                STA.W !P1Bg2rowSmtLD,X                          ;INSERT|
+                STA.W !P1Bg2rowSmtRD,X                          ;INSERT|
+                STA.W !P1Bg2rowSmtRU,X                          ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
                 RTS
+                                                                ;INSERT|
+
+        .skip2: CPX.W levelWidthMetaTilesBg2                    ;INSERT|
+                BCC .skip3                                      ;INSERT|
+                CPX.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDX.W #$0000                                    ;INSERT|
+                BRA .skip3                                      ;INSERT|
 
 
-        .skip2: CPX.W levelWidthMetaTilesBg2
-                BCC .skip3
-                CPX.W #$8000
-                BCC +
-                LDX.W #$0000
-                BRA .skip3
-
-
-             +: LDX.W levelWidthMetaTilesBg2
+             +: LDX.W levelWidthMetaTilesBg2                    ;INSERT|
                 DEX
+                                                                ;INSERT|
+        .skip3: CPY.W levelHeightMetaTilesBg2                   ;INSERT|
+                BCC .main                                       ;INSERT|
+                CPY.W #$8000                                    ;INSERT|
+                BCC +                                           ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
+                BRA .main                                       ;INSERT|
 
-        .skip3: CPY.W levelHeightMetaTilesBg2
-                BCC .main
-                CPY.W #$8000
-                BCC +
-                LDY.W #$0000
-                BRA .main
 
-
-             +: LDY.W levelHeightMetaTilesBg2
+             +: LDY.W levelHeightMetaTilesBg2                   ;INSERT|
                 DEY
-
-         .main: STY.B mulMultiplicand
-                LDA.W levelRowStrideBg2
-                STA.B mulMultiplierLo
-                JSL.L Far_Mul8x16
+                                                                ;INSERT|
+         .main: STY.B mulMultiplicand                           ;INSERT|
+                LDA.W levelRowStrideBg2                         ;INSERT|
+                STA.B mulMultiplierLo                           ;INSERT|
+                JSL.L Far_Mul8x16                               ;INSERT|
                 TXA
-                ASL A
-                ADC.B mulResult
+                ASL A                                           ;INSERT|
+                ADC.B mulResult                                 ;INSERT|
                 TAY
-                LDA.B [levelBg2TileMapPtr],Y
-                AND.W #$03FF
-                ASL A
-                ASL A
-                ASL A
+                LDA.B [levelBg2TileMapPtr],Y                    ;INSERT|
+                AND.W #$03FF                                    ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
+                ASL A                                           ;INSERT|
                 TAY
-                LDA.B [Bg2tileVisualPtr],Y
-                LDX.B tmp34
-                ORA.W tileAttrOrBg2
-                STA.W !P1Bg2rowSmtLU,X
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                LDX.B tmp34                                     ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.W !P1Bg2rowSmtLU,X                          ;INSERT|
                 INY
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.W !P1Bg2rowSmtRU,X                          ;INSERT|
                 INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.W !P1Bg2rowSmtRU,X
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.W !P1Bg2rowSmtLD,X                          ;INSERT|
                 INY
-                INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.W !P1Bg2rowSmtLD,X
-                INY
-                INY
-                LDA.B [Bg2tileVisualPtr],Y
-                ORA.W tileAttrOrBg2
-                STA.W !P1Bg2rowSmtRD,X
-                LDX.B refillSaveX
-                LDY.B refillSaveY
+                INY                                             ;INSERT|
+                LDA.B [Bg2tileVisualPtr],Y                      ;INSERT|
+                ORA.W tileAttrOrBg2                             ;INSERT|
+                STA.W !P1Bg2rowSmtRD,X                          ;INSERT|
+                LDX.B refillSaveX                               ;INSERT|
+                LDY.B refillSaveY                               ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 UploadTilemapRowBg2P1:
-                SEP #$30
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
-                REP #$30
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
+                REP #$30                                        ;INSERT|
 
-                LDA.W P1Bg2rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$1800
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
+                LDA.W P1Bg2rowDmaDest0                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$1800                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
 UploadTilemapColumnBg2P1:
-                SEP #$30
-                LDA.B #$81
-                STA.W VMAIN
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
+                SEP #$30                                        ;INSERT|
+                LDA.B #$81                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
 
-                REP #$30
-                LDA.W P1Bg2colDmaDest0
-                STA.W VMADDL
-                LDA.W #$3F18
-                STA.W A1TL0
-                LDA.W P1Bg2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P1Bg2colDmaDest0                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3F18                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P1Bg2colDmaLen0                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P1Bg2colDmaLen1
-                BEQ .skip
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
-                REP #$30
-                LDA.W P1Bg2colDmaDest1
-                STA.W VMADDL
-                LDA.W P1Bg2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P1Bg2colDmaDest1                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-         .skip: REP #$30
-                LDA.W P1Bg2colDmaDest0
+         .skip: REP #$30                                        ;INSERT|
+                LDA.W P1Bg2colDmaDest0                          ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W #$3F4C
-                STA.W A1TL0
-                LDA.W P1Bg2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3F4C                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P1Bg2colDmaLen0                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P1Bg2colDmaLen1
-                BEQ .skip2
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                BEQ .skip2                                      ;INSERT|
 
-                REP #$30
-                LDA.W P1Bg2colDmaDest1
+                REP #$30                                        ;INSERT|
+                LDA.W P1Bg2colDmaDest1                          ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W P1Bg2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-        .skip2: LDA.B #$80
-                STA.W VMAIN
-                REP #$30
+        .skip2: LDA.B #$80                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
 UploadTilemapRowBg2P2:
-                SEP #$30
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
-                REP #$30
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
+                REP #$30                                        ;INSERT|
 
-                LDA.W P2Bg2rowDmaDest0
-                STA.W VMADDL
-                LDA.W #$1880
-                STA.W A1TL0
-                LDA.W #$0080
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
-                REP #$30
+                LDA.W P2Bg2rowDmaDest0                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$1880                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 UploadTilemapColumnBg2P2:
-                SEP #$30
-                LDA.B #$81
-                STA.W VMAIN
-                LDA.B #$01
-                STA.W DMAP0
-                LDA.B #$18
-                STA.W BBAD0
+                SEP #$30                                        ;INSERT|
+                LDA.B #$81                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
 
-                REP #$30
-                LDA.W P2Bg2colDmaDest0
-                STA.W VMADDL
-                LDA.W #$3F98
-                STA.W A1TL0
-                LDA.W P2Bg2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P2Bg2colDmaDest0                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3F98                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P2Bg2colDmaLen0                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P2Bg2colDmaLen1
-                BEQ .skip
+                LDA.W P2Bg2colDmaLen1                           ;INSERT|
+                BEQ .skip                                       ;INSERT|
 
-                REP #$30
-                LDA.W P2Bg2colDmaDest1
-                STA.W VMADDL
-                LDA.W P2Bg2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                REP #$30                                        ;INSERT|
+                LDA.W P2Bg2colDmaDest1                          ;INSERT|
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P2Bg2colDmaLen1                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-         .skip: REP #$30
-                LDA.W P2Bg2colDmaDest0
+         .skip: REP #$30                                        ;INSERT|
+                LDA.W P2Bg2colDmaDest0                          ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W #$3FCC
-                STA.W A1TL0
-                LDA.W P2Bg2colDmaLen0
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$7E
-                STA.W A1B0
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W #$3FCC                                    ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                LDA.W P2Bg2colDmaLen0                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-                LDA.W P2Bg2colDmaLen1
-                BEQ .skip2
+                LDA.W P2Bg2colDmaLen1                           ;INSERT|
+                BEQ .skip2                                      ;INSERT|
 
-                REP #$30
-                LDA.W P2Bg2colDmaDest1
+                REP #$30                                        ;INSERT|
+                LDA.W P2Bg2colDmaDest1                          ;INSERT|
                 INC
-                STA.W VMADDL
-                LDA.W P2Bg2colDmaLen1
-                STA.W DASL0
-                SEP #$30
-                LDA.B #$01
-                STA.W MDMAEN
+                STA.W VMADDL                                    ;INSERT|
+                LDA.W P2Bg2colDmaLen1                           ;INSERT|
+                STA.W DASL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W MDMAEN                                    ;INSERT|
 
-        .skip2: LDA.B #$80
-                STA.W VMAIN
-                REP #$30
+        .skip2: LDA.B #$80                                      ;INSERT|
+                STA.W VMAIN                                     ;INSERT|
+                REP #$30                                        ;INSERT|
                 RTL
-
+                                                                ;INSERT|
 
 scanBoxPrepHorizontalMod:
 
     .left:
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp34
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0020
-                STA.B tmp36
-                BRA .addY
+                ADC.W #$0020                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                BRA .addY                                       ;INSERT|
 
     .right:
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 CLC
-                ADC.W #$0110
-                STA.B tmp36
+                ADC.W #$0110                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
                 SEC
-                SBC.W #$0020
-                STA.B tmp34
+                SBC.W #$0020                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
 
     .addY:
-                LDA.B playerCamY
+                LDA.B playerCamY                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp38
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp38                                     ;INSERT|
                 CLC
-                ADC.W #$0090
+                ADC.W #$0090                                    ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.B tmp3A
+                SBC.W hudYOffset                                ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
 
-                JSL.L Far_ScanAllPlacementsInBox
+                JSL.L Far_ScanAllPlacementsInBox                ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 
 scanBoxPrepVerticalMod:
 
     .down:
-                LDA.B playerCamY
+                LDA.B playerCamY                                ;INSERT|
                 CLC
-                ADC.W #$0080
+                ADC.W #$0080                                    ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.B tmp3A
+                SBC.W hudYOffset                                ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
                 SEC
-                SBC.W #$0020
-                STA.B tmp38
-                BRA .addX
+                SBC.W #$0020                                    ;INSERT|
+                STA.B tmp38                                     ;INSERT|
+                BRA .addX                                       ;INSERT|
 
     .up:
-                LDA.B playerCamY
+                LDA.B playerCamY                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp38
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp38                                     ;INSERT|
                 CLC
-                ADC.W #$0020
-                STA.B tmp3A
+                ADC.W #$0020                                    ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
 
     .addX:
-                LDA.B playerCamX
+                LDA.B playerCamX                                ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp34
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0120
-                STA.B tmp36
+                ADC.W #$0120                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
 
-                JSL.L Far_ScanAllPlacementsInBox
+                JSL.L Far_ScanAllPlacementsInBox                ;INSERT|
                 RTS
-
+                                                                ;INSERT|
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

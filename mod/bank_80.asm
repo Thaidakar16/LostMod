@@ -349,7 +349,7 @@ frameCounter            = $0338  ; incremented once per NMI (free-running frame 
 ram_033C                = $033C  ; refs=2 (r1/w1) [LDA:1,STA:1], 2 site(s)
 objScanStartSlot        = $033E  ; refs=6 (r3/w3) [LDX:3,STA:2,STZ:1], 5 site(s)  First object-table slot that spawn/respawn dedup scans are allowed to match against (lets reserved low slots -- the vikings -- be skipped in some contexts). Set to $0002 or $0006 depending on game mode by the scene-setup code.
 hudYOffset              = $0340  ; refs=15 (r13/w2) [SBC:8,ADC:5,STZ:1,STA:1], 11 site(s)
-dialogMinTileRow                = $0342  ; refs=4 (r2/w2) [STA:2,CMP:1,LDA:1], 2 site(s)
+dialogMinTileRow        = $0342  ; refs=4 (r2/w2) [STA:2,CMP:1,LDA:1], 2 site(s)
 backdropColorR          = $0344  ; red plane of fixed/backdrop colour -> COLDATA |$20
 backdropColorG          = $0346  ; green plane of fixed/backdrop colour -> COLDATA |$40
 backdropColorB          = $0348  ; blue plane of fixed/backdrop colour -> COLDATA |$80
@@ -429,33 +429,33 @@ camFollowDistDown       = $03FA  ; refs=4 (r2/w2) [LDA:2,STZ:1,STA:1], 3 site(s)
 camFollowDistUp         = $03FC  ; refs=4 (r2/w2) [LDA:2,STZ:1,STA:1], 3 site(s)
 spawnHalfW              = $03FE  ; refs=4 (r1/w3) [STA:2,STY:1,LDA:1], 4 site(s); member of a 0x28-stride table (likely per-object field)
 spawnHalfH              = $0400  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s)
-vikingInv                = $0402  ; refs=9 (r6/w3) [LDA:6,STA:2,STZ:1], 7 site(s); indexed (,X/,Y) -> array/table
-hudShownInv                = $041A  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s); indexed (,X/,Y) -> array/table
-vikingInvSel0                = $0432  ; refs=17 (r10/w7) [LDA:9,STA:6,LDY:1,STZ:1], 8 site(s); indexed (,X/,Y) -> array/table
-vikingInvSel1                = $0434  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
-vikingInvSel2                = $0436  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
-hudShownInvSel0                = $0438  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
-hudShownInvSel1                = $043A  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
-hudShownInvSel2                = $043C  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
-hudOamDirty            = $043E  ; refs=5 (r3/w2) [INC:2,STA:1,LDA:1,STZ:1], 3 site(s)
+vikingInv               = $0402  ; refs=9 (r6/w3) [LDA:6,STA:2,STZ:1], 7 site(s); indexed (,X/,Y) -> array/table
+hudShownInv             = $041A  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s); indexed (,X/,Y) -> array/table
+vikingInvSel0           = $0432  ; refs=17 (r10/w7) [LDA:9,STA:6,LDY:1,STZ:1], 8 site(s); indexed (,X/,Y) -> array/table
+vikingInvSel1           = $0434  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
+vikingInvSel2           = $0436  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
+hudShownInvSel0         = $0438  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
+hudShownInvSel1         = $043A  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
+hudShownInvSel2         = $043C  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
+hudOamDirty             = $043E  ; refs=5 (r3/w2) [INC:2,STA:1,LDA:1,STZ:1], 3 site(s)
 ram_043F                = $043F  ; refs=3 (r2/w1) [LDY:2,STY:1], 3 site(s)
-hudShownHp0                = $0441  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
-hudShownHp1                = $0443  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
-hudShownHp2                = $0445  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
-hudHpOffset0                = $0447  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
-hudHpOffset1                = $0449  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
-hudHpOffset2                = $044B  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
-hudShownHpOffset0                = $044D  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
-hudShownHpOffset1                = $044F  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
-hudShownHpOffset2                = $0451  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
-hudGfxDmaPending            = $0453  ; refs=5 (r2/w3) [STZ:3,INC:1,LDA:1], 3 site(s)
+hudShownHp0             = $0441  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
+hudShownHp1             = $0443  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
+hudShownHp2             = $0445  ; refs=5 (r2/w3) [STA:3,LDA:1,CMP:1], 4 site(s)
+hudHpOffset0            = $0447  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
+hudHpOffset1            = $0449  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
+hudHpOffset2            = $044B  ; refs=5 (r4/w1) [LDA:3,SBC:1,STZ:1], 2 site(s)
+hudShownHpOffset0       = $044D  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+hudShownHpOffset1       = $044F  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+hudShownHpOffset2       = $0451  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+hudGfxDmaPending        = $0453  ; refs=5 (r2/w3) [STZ:3,INC:1,LDA:1], 3 site(s)
 hudDirtyFlag            = $0455  ; refs=8 (r7/w1) [INC:6,LDA:1,STZ:1], 6 site(s)
-vikingPortraitState0                = $0457  ; refs=6 (r2/w4) [STA:4,LDA:2], 2 site(s); indexed (,X/,Y) -> array/table
-vikingPortraitState1                = $0459  ; refs=4 (r2/w2) [STA:2,LDA:2], 2 site(s)
-vikingPortraitState2                = $045B  ; refs=4 (r2/w2) [STA:2,LDA:2], 2 site(s)
-hudShownPortraitState0                = $045D  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
-hudShownPortraitState1                = $045F  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
-hudShownPortraitState2                = $0461  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+vikingPortraitState0    = $0457  ; refs=6 (r2/w4) [STA:4,LDA:2], 2 site(s); indexed (,X/,Y) -> array/table
+vikingPortraitState1    = $0459  ; refs=4 (r2/w2) [STA:2,LDA:2], 2 site(s)
+vikingPortraitState2    = $045B  ; refs=4 (r2/w2) [STA:2,LDA:2], 2 site(s)
+hudShownPortraitState0  = $045D  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+hudShownPortraitState1  = $045F  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
+hudShownPortraitState2  = $0461  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
 ram_0463                = $0463  ; refs=4 (r3/w1) [LDA:2,STA:1,LDY:1], 3 site(s)
 ram_0465                = $0465  ; refs=23 (r19/w4) [LDA:14,STA:4,CMP:2,LDY:1], 7 site(s)
 ram_0467                = $0467  ; refs=20 (r6/w14) [STA:14,DEC:3,LDA:3], 8 site(s)
@@ -693,14 +693,14 @@ ram_19E2                = $19E2  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 gameModeFlags           = $19E3  ; global mode bitfield (bit0=alt video layout, bit3=in-game vs menu, ...)
 ram_19E4                = $19E4  ; refs=3 (r3/w0) [LDX:2,LDA:1], 2 site(s)
 ram_19E5                = $19E5  ; refs=2 (r2/w0) [LDA:1,ORA:1], 1 site(s)
-hudGfxVramAddr           = $19E6  ; refs=4 (r4/w0) [LDA:3,LDX:1], 3 site(s)
+hudGfxVramAddr          = $19E6  ; refs=4 (r4/w0) [LDA:3,LDX:1], 3 site(s)
 bg12nbaShadow           = $19E7  ; shadow of BG12NBA (BG1/2 char base) for the current scene
 vramDmaVmaddAB          = $19E8  ; refs=4 (r4/w0) [LDA:3,ADC:1], 4 site(s)
 ram_19E9                = $19E9  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 tilemapBaseLeft         = $19EA  ; refs=6 (r6/w0) [LDY:3,LDX:2,LDA:1], 5 site(s)
-bg1tilemapAddr                = $19EB  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
+bg1tilemapAddr          = $19EB  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
 tilemapBaseBg2Left      = $19EC  ; refs=4 (r4/w0) [LDY:2,LDA:1,LDX:1], 3 site(s)
-bg2tilemapAddr                = $19ED  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
+bg2tilemapAddr          = $19ED  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 tilemapVramAddr         = $19EE  ; VRAM word address used as base for tilemap clears/uploads
 bg1scShadow             = $19EF  ; shadow of BG1SC (BG1 tilemap base/size) for the current scene
 levelWidthMetaTiles     = $19F0  ; refs=10 (r10/w0) [CPX:5,LDA:3,LDX:2], 4 site(s)
@@ -1694,14 +1694,14 @@ DialogBox_TriggerGate:
                 ORA.W backdropColorG                            ;8083E4|800346
                 ORA.W backdropColorB                            ;8083E7|800348
                 BEQ +                                           ;8083EA|8083EF
-                JMP.W DialogBox_Run                          ;8083EC|808402
+                JMP.W DialogBox_Run                             ;8083EC|808402
 
 
              +: LDA.W #$0004                                    ;8083EF|
                 LDX.W #$0004                                    ;8083F2|
                 LDY.W #$0004                                    ;8083F5|
                 JSR.W color_80CF31                              ;8083F8|80CF31
-                JSR.W DialogBox_Run                          ;8083FB|808402
+                JSR.W DialogBox_Run                             ;8083FB|808402
                 JSR.W Op_ClearBackdrop                          ;8083FE|80CF82
 
          .exit: RTS                                             ;808401|
@@ -1733,7 +1733,7 @@ DialogBox_TriggerGate:
 ; --------------------------------------------------------
 DialogBox_Run:
                 LDA.W vblankCmd                                 ;808402|800333   ; poll vblankCmd (wait for NMI to consume)
-                BNE DialogBox_Run                            ;808405|808402
+                BNE DialogBox_Run                               ;808405|808402
                 JSR.W sub_80891D                                ;808407|80891D
                 LDA.W #$00E7                                    ;80840A|
                 JSR.W sub_8088E7                                ;80840D|8088E7
@@ -1754,7 +1754,7 @@ DialogBox_Run:
 
          .loop: JSR.W ComputeButtonEdges                        ;80843A|80925C
                 JSR.W sub_80847D                                ;80843D|80847D
-                JSR.W DialogBox_NavConfirm                   ;808440|8084B9
+                JSR.W DialogBox_NavConfirm                      ;808440|8084B9
                 BCS .skip                                       ;808443|808454
                 JSL.L ComputeInactivity                         ;808445|818368
                 JSR.W SetupCgramGpDma                           ;808449|808667
@@ -3046,9 +3046,9 @@ VBlank_Flush_DmaA:
                 BCS .skip                                       ;808B5A|808B73
                 JSR.W RunDeferredFarCall                        ;808B5C|808BFF
                 BCS .skip                                       ;808B5F|808B73
-                JSR.W HudGfxDmaTrigger                             ;808B61|80B31C
+                JSR.W HudGfxDmaTrigger                          ;808B61|80B31C
                 BCS .skip                                       ;808B64|808B73
-                JSR.W UploadHudOamTables                           ;808B66|80BAED
+                JSR.W UploadHudOamTables                        ;808B66|80BAED
                 BCS .skip                                       ;808B69|808B73
                 JSR.W StreamTilemap                             ;808B6B|8089E1
                 BCS .skip                                       ;808B6E|808B73
@@ -3069,9 +3069,9 @@ VBlank_Flush_DmaB:
                 BCS .skip                                       ;808B81|808B9A
                 JSR.W RunDeferredFarCall                        ;808B83|808BFF
                 BCS .skip                                       ;808B86|808B9A
-                JSR.W HudGfxDmaTrigger                             ;808B88|80B31C
+                JSR.W HudGfxDmaTrigger                          ;808B88|80B31C
                 BCS .skip                                       ;808B8B|808B9A
-                JSR.W UploadHudOamTables                           ;808B8D|80BAED
+                JSR.W UploadHudOamTables                        ;808B8D|80BAED
                 BCS .skip                                       ;808B90|808B9A
                 JSR.W StreamTilemap                             ;808B92|8089E1
                 BCS .skip                                       ;808B95|808B9A
@@ -3092,7 +3092,7 @@ VBlank_Flush_Tilemap:
                 BCS .skip                                       ;808BA8|808BBC
                 JSR.W RunDeferredFarCall                        ;808BAA|808BFF
                 BCS .skip                                       ;808BAD|808BBC
-                JSR.W HudGfxDmaTrigger                             ;808BAF|80B31C
+                JSR.W HudGfxDmaTrigger                          ;808BAF|80B31C
                 BCS .skip                                       ;808BB2|808BBC
                 JSR.W StreamTilemap                             ;808BB4|8089E1
                 BCS .skip                                       ;808BB7|808BBC
@@ -3165,8 +3165,8 @@ VBlank_UpdateMode7HdmaPtrs:
 ; --------------------------------------------------------
 VBlank_Cgram_Oam_DmaC:
                 JSR.W StartCgramDma                             ;808BEA|808C2A
-                JSR.W UploadHudOamTables                           ;808BED|80BAED
-                JMP.W HudGfxDmaTrigger                             ;808BF0|80B31C
+                JSR.W UploadHudOamTables                        ;808BED|80BAED
+                JMP.W HudGfxDmaTrigger                          ;808BF0|80B31C
 
 
 ; --------------------------------------------------------
@@ -3456,7 +3456,7 @@ ApplyRasterSplitRegs:
                 JSR.W WaitForHBlank                             ;808C92|808DE1   ; h-blank / timing sync before reg writes
                 LDA.B #$8F                                      ;808C95|
                 STA.W INIDISP                                   ;808C97|802100
-                LDA.W bg1tilemapAddr                                  ;808C9A|8019EB
+                LDA.W bg1tilemapAddr                            ;808C9A|8019EB
                 ORA.B #$01                                      ;808C9D|
                 STA.W BG1SC                                     ;808C9F|802107
                 LDA.W ram_033C                                  ;808CA2|80033C
@@ -5124,10 +5124,10 @@ sub_809577:
                 SEC                                             ;8095B3|
                 SBC.B tmp3A                                     ;8095B4|00003A
                 BMI .skip3                                      ;8095B6|8095BD
-                CMP.W dialogMinTileRow                                  ;8095B8|800342
+                CMP.W dialogMinTileRow                          ;8095B8|800342
                 BCS .skip4                                      ;8095BB|8095C0
 
-        .skip3: LDA.W dialogMinTileRow                                  ;8095BD|800342
+        .skip3: LDA.W dialogMinTileRow                          ;8095BD|800342
 
         .skip4: LDX.B zp_6C                                     ;8095C0|00006C
                 RTS                                             ;8095C2|
@@ -5965,7 +5965,7 @@ ScreenReinitHdmaOff:
                 JSR.W ClearObjectTable                          ;809B51|80EC42
                 JSR.W sub_80DFFC                                ;809B54|80DFFC
                 JSR.W SpawnPlayers                              ;809B57|809F07
-                JSR.W InitHud                                ;809B5A|80B2C8
+                JSR.W InitHud                                   ;809B5A|80B2C8
                 JSR.W ComputeCameraBounds                       ;809B5D|809E0D
                 JSR.W ComputeCameras                            ;809B60|809E60
                 LDA.W modFlags
@@ -6046,7 +6046,7 @@ sub_809B89:
                 TAX                                             ;809B8A|
                 LDA.W data_80F5CB,X                             ;809B8B|80F5CB
                 LDX.W #$19C7                                    ;809B8E|
-                JSR.W DecompressGfxEntryToWram7E                                ;809B91|80BCCA
+                JSR.W DecompressGfxEntryToWram7E                ;809B91|80BCCA
                 LDA.W parallaxScaleX                            ;809B94|801A06
                 AND.W #$8000                                    ;809B97|
                 XBA                                             ;809B9A|
@@ -6107,10 +6107,10 @@ oam_809BC3:
                 STA.W BG2SC                                     ;INSERT|802108
                 BRA ++                                          ;INSERT|
 
-             +: LDA.W bg1tilemapAddr                                  ;809BDC|8019EB
+             +: LDA.W bg1tilemapAddr                            ;809BDC|8019EB
                 ORA.B #$01                                      ;809BDF|
                 STA.W BG1SC                                     ;809BE1|802107
-                LDA.W bg2tilemapAddr                                  ;809BE4|8019ED
+                LDA.W bg2tilemapAddr                            ;809BE4|8019ED
                 ORA.B #$01                                      ;809BE7|
                 STA.W BG2SC                                     ;809BE9|802108
 
@@ -6182,7 +6182,7 @@ sub_809C5C:
                 STY.B zp_56                                     ;809C6E|000056
                 STX.B levelTileMapPtr                           ;809C70|000050
                 LDA.W ram_19F5                                  ;809C72|8019F5
-                JSR.W DecompressGfxEntryToWram                                ;809C75|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;809C75|80BCCD
                 ; X = first free byte after level tilemap. Before storing to tileVisualPtr,
                 ; optionally expand the tilemap in-place to add 2 left-border columns.
                 LDA.W modFlags                                  ;INSERT|
@@ -6193,11 +6193,11 @@ sub_809C5C:
              +: STX.B tileVisualPtr                             ;809C78|000054
                 LDY.W #$007F                                    ;809C7A|
                 LDA.W ram_19F9                                  ;809C7D|8019F9
-                JSR.W DecompressGfxEntryToWram                                ;809C80|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;809C80|80BCCD
                 PHX                                             ;809C83|
                 LDX.W ram_19E4                                  ;809C84|8019E4
                 LDA.W ram_19F7                                  ;809C87|8019F7
-                JSR.W DecompressGfxEntryToVram                        ;809C8A|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;809C8A|80BD06
                 PLX                                             ;809C8D|
                 RTS                                             ;809C8E|
 
@@ -6205,13 +6205,13 @@ sub_809C5C:
          .skip: PHX                                             ;809C8F|
                 LDX.W tilemapBaseLeft                           ;809C90|8019EA
                 LDA.W ram_19F5                                  ;809C93|8019F5
-                JSR.W DecompressGfxEntryToVram                        ;809C96|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;809C96|80BD06
                 PLX                                             ;809C99|
 
         .skip2: PHX                                             ;809C9A|
                 LDX.W ram_19E4                                  ;809C9B|8019E4
                 LDA.W ram_19F7                                  ;809C9E|8019F7
-                JSR.W DecompressGfxEntryToVram                        ;809CA1|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;809CA1|80BD06
                 PLX                                             ;809CA4|
                 RTS                                             ;809CA5|
 
@@ -6561,7 +6561,7 @@ sub_809CA6:
                 LDA.W ram_1A00                                  ;809CAD|801A00
                 BMI .exit                                       ;809CB0|809CEB
                 STX.B levelBg2TileMapPtr                        ;809CB2|000058
-                JSR.W DecompressGfxEntryToWram                                ;809CB4|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;809CB4|80BCCD
                 LDA.B tileVisualPtr                             ;809CB7|000054
                 STA.B Bg2tileVisualPtr                          ;809CB9|00005C
                 LDA.W ram_1A04                                  ;809CBB|801A04
@@ -6570,7 +6570,7 @@ sub_809CA6:
                 BEQ .skip                                       ;809CC3|809CCD
                 STX.B Bg2tileVisualPtr                          ;809CC5|00005C
                 LDY.W #$007F                                    ;809CC7|
-                JSR.W DecompressGfxEntryToWram                                ;809CCA|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;809CCA|80BCCD
 
          .skip: PHX                                             ;809CCD|
                 LDA.W ram_1A02                                  ;809CCE|801A02
@@ -6585,7 +6585,7 @@ sub_809CA6:
                 SBC.B tmp32                                     ;809CE1|000032
                 TAX                                             ;809CE3|
                 LDA.W ram_1A02                                  ;809CE4|801A02
-                JSR.W DecompressGfxEntryToVram                        ;809CE7|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;809CE7|80BD06
 
         .skip2: PLX                                             ;809CEA|
 
@@ -6603,18 +6603,18 @@ sub_809CEC:
                 BIT.W #$0008                                    ;809CEF|
                 BNE .exit                                       ;809CF2|809D13
                 JSR.W ClearBg1Tilemap                           ;809CF4|808D63
-                LDA.W hudGfxVramAddr                             ;809CF7|8019E6
+                LDA.W hudGfxVramAddr                            ;809CF7|8019E6
                 CLC                                             ;809CFA|
                 ADC.W #$0930                                    ;809CFB|
                 TAX                                             ;809CFE|
                 LDA.W #$014F                                    ;809CFF|
-                JSR.W DecompressGfxEntryToVram                        ;809D02|80BD06
-                LDA.W hudGfxVramAddr                             ;809D05|8019E6
+                JSR.W DecompressGfxEntryToVram                  ;809D02|80BD06
+                LDA.W hudGfxVramAddr                            ;809D05|8019E6
                 CLC                                             ;809D08|
                 ADC.W #$0980                                    ;809D09|
                 TAX                                             ;809D0C|
                 LDA.W #$0001                                    ;809D0D|
-                JSR.W DecompressGfxEntryToVram                        ;809D10|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;809D10|80BD06
 
          .exit: RTS                                             ;809D13|
 
@@ -6641,7 +6641,7 @@ color_809D14:
                 TAX                                             ;809D2A|
                 PLA                                             ;809D2B|
                 PHY                                             ;809D2C|
-                JSR.W DecompressGfxEntryToWram7E                                ;809D2D|80BCCA
+                JSR.W DecompressGfxEntryToWram7E                ;809D2D|80BCCA
                 PLY                                             ;809D30|
                 BRA color_809D14                                ;809D31|809D14
 
@@ -6953,7 +6953,7 @@ ComputeCameras:
                 AND.W #$00FF                                    ;809EBD|
                 STA.W bg2CamXFrac                               ;809EC0|8016B1
                 LDA.B zp_B3                                     ;809EC3|0000B3
-                STA.W parallaxCamX                                 ;809EC5|8016A5   ; parallaxCamX = hi(playerCamX * parallaxScaleX) -- BG2 parallax
+                STA.W parallaxCamX                              ;809EC5|8016A5   ; parallaxCamX = hi(playerCamX * parallaxScaleX) -- BG2 parallax
                 LDA.W parallaxScaleY                            ;809EC8|801A08
                 STA.B mulMultiplicand                           ;809ECB|0000AC
                 LDA.B playerCamY                                ;809ECD|000046
@@ -7153,11 +7153,11 @@ loc_809F77:
 ;    reads:     hudShownHp0, hudShownHp1, hudShownHp2
 ; --------------------------------------------------------
 sub_809FF3:
-                LDA.W hudShownHp0                                  ;809FF3|800441
+                LDA.W hudShownHp0                               ;809FF3|800441
                 STA.W objArgHp                                  ;809FF6|800FE9
-                LDA.W hudShownHp1                                  ;809FF9|800443
+                LDA.W hudShownHp1                               ;809FF9|800443
                 STA.W ram_0FEB                                  ;809FFC|800FEB
-                LDA.W hudShownHp2                                  ;809FFF|800445
+                LDA.W hudShownHp2                               ;809FFF|800445
                 STA.W ram_0FED                                  ;80A002|800FED
                 LDA.W #$0006                                    ;80A005|
                 STA.W objScanStartSlot                          ;80A008|80033E
@@ -7253,7 +7253,7 @@ RunGameplayFrame_NoBlank:
                 BIT.W #$0001
                 BEQ +
                 JSR.W SwapP1P2vars
-                JSR.W CameraFollowActiveViking                  ;80A0B5|808515
+                JSR.W CameraFollowActiveViking
                 JSR.W SwapP1P2vars
 
              +: JSR.W UpdateOAMPosition_Step1                   ;80A0B8|80E02D
@@ -7274,7 +7274,7 @@ RunGameplayFrame_NoBlank:
                 BIT.W #$0001
                 BEQ +
                 JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep2                  ;80A0B5|808515
+                JSR.W CameraFollowStep2
                 JSR.W SwapP1P2vars
 
              +: JSR.W UpdateOAMPosition_Step2                   ;80A0D6|80E032
@@ -7294,7 +7294,7 @@ RunGameplayFrame_NoBlank:
                 BIT.W #$0001
                 BEQ +
                 JSR.W SwapP1P2vars
-                JSR.W CameraFollowStep3                  ;80A0B5|808515
+                JSR.W CameraFollowStep3
                 JSR.W SwapP1P2vars
 
              +: JSR.W FlagOffscreenObjects                      ;80A0F1|80F018
@@ -7333,7 +7333,7 @@ sub_80A115:
                 STA.W gfxLoadedId,X                             ;80A122|800CE9
                 LDX.W #$8000                                    ;80A125|
                 LDY.W #$007E                                    ;80A128|
-                JSR.W DecompressGfxEntryToWram                                ;80A12B|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;80A12B|80BCCD
                 PLY                                             ;80A12E|
                 PLX                                             ;80A12F|
                 LDA.W zp_02,Y                                   ;80A130|800002
@@ -7408,7 +7408,7 @@ sub_80A160:
                 BNE .skip                                       ;80A1A1|80A1B1
                 TXY                                             ;80A1A3|
                 PLA                                             ;80A1A4|
-                JSR.W GetGfxEntryPtr                                ;80A1A5|80BC34
+                JSR.W GetGfxEntryPtr                            ;80A1A5|80BC34
                 STA.W gfxSetSrcBank,Y                           ;80A1A8|800CA9
                 TXA                                             ;80A1AB|
                 STA.W gfxSetSrcLo,Y                             ;80A1AC|800C89
@@ -7422,7 +7422,7 @@ sub_80A160:
                 PLA                                             ;80A1BB|
                 LDX.B zp_2E                                     ;80A1BC|00002E
                 LDY.B zp_30                                     ;80A1BE|000030
-                JSR.W DecompressGfxEntryToWram                                ;80A1C0|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;80A1C0|80BCCD
                 STX.B zp_2E                                     ;80A1C3|00002E
                 STY.B zp_30                                     ;80A1C5|000030
 
@@ -7529,7 +7529,7 @@ sub_80A1D5:
 
          .cont: LDX.W #$F000                                    ;80A280|
                 LDY.W #$007F                                    ;80A283|
-                JSR.W DecompressGfxEntryToWram                                ;80A286|80BCCD
+                JSR.W DecompressGfxEntryToWram                  ;80A286|80BCCD
 
         .skip5: JSL.L farsub_81812B                             ;80A289|81812B
                 RTS                                             ;80A28D|
@@ -10647,8 +10647,8 @@ UpdateHud:
              +: JSR.W input_80B965                              ;80B28D|80B965
                 JSR.W sub_80BA02                                ;80B290|80BA02
                 JSR.W sub_80B949                                ;80B293|80B949
-                JSR.W UpdateHudHealth                                ;80B296|80B435
-                JSR.W SetupHudGfxDma                         ;80B299|80B29D
+                JSR.W UpdateHudHealth                           ;80B296|80B435
+                JSR.W SetupHudGfxDma                            ;80B299|80B29D
 
          .exit: RTS                                             ;80B29C|
 
@@ -10663,7 +10663,7 @@ UpdateHud:
 SetupHudGfxDma:
                 LDA.W hudDirtyFlag                              ;80B29D|800455
                 BEQ .exit                                       ;80B2A0|80B2C7
-                STZ.W hudGfxDmaPending                              ;80B2A2|800453
+                STZ.W hudGfxDmaPending                          ;80B2A2|800453
                 SEP #$20                                        ;80B2A5|
                 LDA.B #$01                                      ;80B2A7|
                 STA.W DMAP6                                     ;80B2A9|804360
@@ -10676,7 +10676,7 @@ SetupHudGfxDma:
                 STA.W A1TL6                                     ;80B2BB|804362
                 LDA.W #$1000                                    ;80B2BE|
                 STA.W DASL6                                     ;80B2C1|804365
-                INC.W hudGfxDmaPending                              ;80B2C4|800453
+                INC.W hudGfxDmaPending                          ;80B2C4|800453
 
          .exit: RTS                                             ;80B2C7|
 
@@ -10691,9 +10691,9 @@ SetupHudGfxDma:
 InitHud:
                 STZ.W hudYOffset                                ;80B2C8|800340
                 STZ.W hudDirtyFlag                              ;80B2CB|800455
-                STZ.W hudGfxDmaPending                              ;80B2CE|800453
+                STZ.W hudGfxDmaPending                          ;80B2CE|800453
                 LDA.W #$0002                                    ;80B2D1|
-                STA.W dialogMinTileRow                                  ;80B2D4|800342
+                STA.W dialogMinTileRow                          ;80B2D4|800342
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BNE +                                           ;INSERT|
@@ -10707,23 +10707,23 @@ InitHud:
                 ; I HAVE NO IDEA WHAT THIS IS. I will try it both ways
                 ; It works better if i skip the store.
                 LDA.W #$0007                                    ;80B2E5|
-                STA.W dialogMinTileRow                                  ;80B2E8|800342
-             +: LDX.W hudGfxVramAddr                             ;80B2EB|8019E6
+                STA.W dialogMinTileRow                          ;80B2E8|800342
+             +: LDX.W hudGfxVramAddr                            ;80B2EB|8019E6
                 LDA.W #$0003                                    ;80B2EE|
-                JSR.W DecompressGfxEntryToVram                        ;80B2F1|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;80B2F1|80BD06
                 LDA.W #$0000                                    ;80B2F4|
                 LDX.W tilemapVramAddr                           ;80B2F7|8019EE
-                JSR.W DecompressGfxEntryToVram                        ;80B2FA|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;80B2FA|80BD06
                 LDA.W #$0003                                    ;80B2FD|
                 LDX.W #$6000                                    ;80B300|
                 LDY.W #$007E                                    ;80B303|
-                JSR.W DecompressGfxEntryToWram                                ;80B306|80BCCD
-                JSR.W InitHudPortraits                              ;80B309|80B8DC
-                JSR.W InitHudInventory                                ;80B30C|80B91D
-                JSR.W InitHudHealth                                ;80B30F|80B931
-                JSR.W InitHudCursors                                ;80B312|80BA1B
-                JSR.W SetupHudGfxDma                         ;80B315|80B29D
-                JSR.W HudGfxDmaTrigger                             ;80B318|80B31C
+                JSR.W DecompressGfxEntryToWram                  ;80B306|80BCCD
+                JSR.W InitHudPortraits                          ;80B309|80B8DC
+                JSR.W InitHudInventory                          ;80B30C|80B91D
+                JSR.W InitHudHealth                             ;80B30F|80B931
+                JSR.W InitHudCursors                            ;80B312|80BA1B
+                JSR.W SetupHudGfxDma                            ;80B315|80B29D
+                JSR.W HudGfxDmaTrigger                          ;80B318|80B31C
 
          .exit: RTS                                             ;80B31B|
 
@@ -10736,14 +10736,14 @@ InitHud:
 ;    reads:     hudGfxDmaPending, hudGfxVramAddr
 ; --------------------------------------------------------
 HudGfxDmaTrigger:
-                LDA.W hudGfxDmaPending                              ;80B31C|800453
+                LDA.W hudGfxDmaPending                          ;80B31C|800453
                 BNE +                                           ;80B31F|80B323
                 CLC                                             ;80B321|
                 RTS                                             ;80B322|
 
 
-             +: STZ.W hudGfxDmaPending                              ;80B323|800453
-                LDA.W hudGfxVramAddr                             ;80B326|8019E6
+             +: STZ.W hudGfxDmaPending                          ;80B323|800453
+                LDA.W hudGfxVramAddr                            ;80B326|8019E6
                 STA.W VMADDL                                    ;80B329|802116   ; set VRAM addr (low) for upcoming write
                 SEP #$20                                        ;80B32C|
                 LDA.B #$40                                      ;80B32E|
@@ -10768,19 +10768,19 @@ StageHudPortrait:
                 TYA                                             ;80B33E|
                 ADC.B tmp32                                     ;80B33F|000032
                 ADC.W #$0004                                    ;80B341|
-                JSR.W GetGfxEntryPtr                                ;80B344|80BC34
+                JSR.W GetGfxEntryPtr                            ;80B344|80BC34
                 PHA                                             ;80B347|
                 PHX                                             ;80B348|
                 TYA                                             ;80B349|
                 ASL A                                           ;80B34A|
                 TAY                                             ;80B34B|
                 PEA.W $007E                                     ;80B34C|
-                LDA.W hudPortraitDestTbl,Y                             ;80B34F|80B36A
+                LDA.W hudPortraitDestTbl,Y                      ;80B34F|80B36A
                 PHA                                             ;80B352|
                 PEA.W $0004                                     ;80B353|
                 PEA.W $0003                                     ;80B356|
                 PEA.W $0400                                     ;80B359|
-                JSR.W CopyGfxRectToWram                                ;80B35C|808FCA
+                JSR.W CopyGfxRectToWram                         ;80B35C|808FCA
                 PLA                                             ;80B35F|
                 PLA                                             ;80B360|
                 PLA                                             ;80B361|
@@ -10814,7 +10814,7 @@ StageHudInvIcon:
          .skip: INC A                                           ;80B37F|
                 PHA                                             ;80B380|
                 LDA.W #$000E                                    ;80B381|
-                JSR.W GetGfxEntryPtr                                ;80B384|80BC34
+                JSR.W GetGfxEntryPtr                            ;80B384|80BC34
                 STX.B zp_2A                                     ;80B387|00002A
                 STA.B zp_2C                                     ;80B389|00002C
                 PLA                                             ;80B38B|
@@ -10834,12 +10834,12 @@ StageHudInvIcon:
                 PHX                                             ;80B39E|
                 PHA                                             ;80B39F|
                 PEA.W $007E                                     ;80B3A0|
-                LDA.W hudInvIconDestTbl,Y                             ;80B3A3|80B3C0
+                LDA.W hudInvIconDestTbl,Y                       ;80B3A3|80B3C0
                 PHA                                             ;80B3A6|
                 PEA.W $0002                                     ;80B3A7|
                 PEA.W $0002                                     ;80B3AA|
                 PEA.W $0400                                     ;80B3AD|
-                JSR.W CopyGfxRectToWram                                ;80B3B0|808FCA
+                JSR.W CopyGfxRectToWram                         ;80B3B0|808FCA
                 PLA                                             ;80B3B3|
                 PLA                                             ;80B3B4|
                 PLA                                             ;80B3B5|
@@ -10871,7 +10871,7 @@ StageHudHealthTile:
                 PHY                                             ;80B3DB|
                 PHA                                             ;80B3DC|
                 LDA.W #$000D                                    ;80B3DD|
-                JSR.W GetGfxEntryPtr                                ;80B3E0|80BC34
+                JSR.W GetGfxEntryPtr                            ;80B3E0|80BC34
                 STX.B zp_2A                                     ;80B3E3|00002A
                 STA.B zp_2C                                     ;80B3E5|00002C
                 PLA                                             ;80B3E7|
@@ -10892,12 +10892,12 @@ StageHudHealthTile:
                 ASL A                                           ;80B3FB|
                 TAY                                             ;80B3FC|
                 PEA.W $007E                                     ;80B3FD|
-                LDA.W hudHealthTileDestTbl,Y                             ;80B400|80B41D
+                LDA.W hudHealthTileDestTbl,Y                    ;80B400|80B41D
                 PHA                                             ;80B403|
                 PEA.W $0001                                     ;80B404|
                 PEA.W $0001                                     ;80B407|
                 PEA.W $0400                                     ;80B40A|
-                JSR.W CopyGfxRectToWram                                ;80B40D|808FCA
+                JSR.W CopyGfxRectToWram                         ;80B40D|808FCA
                 PLA                                             ;80B410|
                 PLA                                             ;80B411|
                 PLA                                             ;80B412|
@@ -10924,22 +10924,22 @@ hudHealthTileDestTbl:
 ;    calls:     StageHudHealthTile
 ; --------------------------------------------------------
 UpdateHudHealth:
-                LDA.W hudHpOffset0                                  ;80B435|800447
-                CMP.W hudShownHpOffset0                                  ;80B438|80044D
+                LDA.W hudHpOffset0                              ;80B435|800447
+                CMP.W hudShownHpOffset0                         ;80B438|80044D
                 BNE +                                           ;80B43B|80B445
                 LDA.W objArgHp                                  ;80B43D|800FE9
-                CMP.W hudShownHp0                                  ;80B440|800441
+                CMP.W hudShownHp0                               ;80B440|800441
                 BEQ .skip2                                      ;80B443|80B486
 
-             +: LDA.W hudHpOffset0                                  ;80B445|800447
+             +: LDA.W hudHpOffset0                              ;80B445|800447
                 INC A                                           ;80B448|
                 INC A                                           ;80B449|
                 INC A                                           ;80B44A|
                 LDY.W #$0003                                    ;80B44B|
-                JSR.W StageHudHealthTile                                ;80B44E|80B3DA
+                JSR.W StageHudHealthTile                        ;80B44E|80B3DA
                 LDA.W objArgHp                                  ;80B451|800FE9
                 SEC                                             ;80B454|
-                SBC.W hudHpOffset0                                  ;80B455|800447
+                SBC.W hudHpOffset0                              ;80B455|800447
                 LDY.W #$0000                                    ;80B458|
 
          .loop: PHA                                             ;80B45B|
@@ -10952,35 +10952,35 @@ UpdateHudHealth:
 
              +: LDA.W #$0000                                    ;80B468|
 
-         .skip: JSR.W StageHudHealthTile                                ;80B46B|80B3DA
+         .skip: JSR.W StageHudHealthTile                        ;80B46B|80B3DA
                 PLA                                             ;80B46E|
                 DEC A                                           ;80B46F|
                 DEC A                                           ;80B470|
                 INY                                             ;80B471|
                 CPY.W #$0003                                    ;80B472|
                 BCC .loop                                       ;80B475|80B45B
-                LDA.W hudHpOffset0                                  ;80B477|800447
-                STA.W hudShownHpOffset0                                  ;80B47A|80044D
+                LDA.W hudHpOffset0                              ;80B477|800447
+                STA.W hudShownHpOffset0                         ;80B47A|80044D
                 LDA.W objArgHp                                  ;80B47D|800FE9
-                STA.W hudShownHp0                                  ;80B480|800441
+                STA.W hudShownHp0                               ;80B480|800441
                 INC.W hudDirtyFlag                              ;80B483|800455
 
-        .skip2: LDA.W hudHpOffset1                                  ;80B486|800449
-                CMP.W hudShownHpOffset1                                  ;80B489|80044F
+        .skip2: LDA.W hudHpOffset1                              ;80B486|800449
+                CMP.W hudShownHpOffset1                         ;80B489|80044F
                 BNE +                                           ;80B48C|80B496
                 LDA.W ram_0FEB                                  ;80B48E|800FEB
-                CMP.W hudShownHp1                                  ;80B491|800443
+                CMP.W hudShownHp1                               ;80B491|800443
                 BEQ .skip4                                      ;80B494|80B4D7
 
-             +: LDA.W hudHpOffset1                                  ;80B496|800449
+             +: LDA.W hudHpOffset1                              ;80B496|800449
                 INC A                                           ;80B499|
                 INC A                                           ;80B49A|
                 INC A                                           ;80B49B|
                 LDY.W #$0007                                    ;80B49C|
-                JSR.W StageHudHealthTile                                ;80B49F|80B3DA
+                JSR.W StageHudHealthTile                        ;80B49F|80B3DA
                 LDA.W ram_0FEB                                  ;80B4A2|800FEB
                 SEC                                             ;80B4A5|
-                SBC.W hudHpOffset1                                  ;80B4A6|800449
+                SBC.W hudHpOffset1                              ;80B4A6|800449
                 LDY.W #$0004                                    ;80B4A9|
 
         .loop2: PHA                                             ;80B4AC|
@@ -10993,35 +10993,35 @@ UpdateHudHealth:
 
              +: LDA.W #$0000                                    ;80B4B9|
 
-        .skip3: JSR.W StageHudHealthTile                                ;80B4BC|80B3DA
+        .skip3: JSR.W StageHudHealthTile                        ;80B4BC|80B3DA
                 PLA                                             ;80B4BF|
                 DEC A                                           ;80B4C0|
                 DEC A                                           ;80B4C1|
                 INY                                             ;80B4C2|
                 CPY.W #$0007                                    ;80B4C3|
                 BCC .loop2                                      ;80B4C6|80B4AC
-                LDA.W hudHpOffset1                                  ;80B4C8|800449
-                STA.W hudShownHpOffset1                                  ;80B4CB|80044F
+                LDA.W hudHpOffset1                              ;80B4C8|800449
+                STA.W hudShownHpOffset1                         ;80B4CB|80044F
                 LDA.W ram_0FEB                                  ;80B4CE|800FEB
-                STA.W hudShownHp1                                  ;80B4D1|800443
+                STA.W hudShownHp1                               ;80B4D1|800443
                 INC.W hudDirtyFlag                              ;80B4D4|800455
 
-        .skip4: LDA.W hudHpOffset2                                  ;80B4D7|80044B
-                CMP.W hudShownHpOffset2                                  ;80B4DA|800451
+        .skip4: LDA.W hudHpOffset2                              ;80B4D7|80044B
+                CMP.W hudShownHpOffset2                         ;80B4DA|800451
                 BNE +                                           ;80B4DD|80B4E7
                 LDA.W ram_0FED                                  ;80B4DF|800FED
-                CMP.W hudShownHp2                                  ;80B4E2|800445
+                CMP.W hudShownHp2                               ;80B4E2|800445
                 BEQ .exit                                       ;80B4E5|80B528
 
-             +: LDA.W hudHpOffset2                                  ;80B4E7|80044B
+             +: LDA.W hudHpOffset2                              ;80B4E7|80044B
                 INC A                                           ;80B4EA|
                 INC A                                           ;80B4EB|
                 INC A                                           ;80B4EC|
                 LDY.W #$000B                                    ;80B4ED|
-                JSR.W StageHudHealthTile                                ;80B4F0|80B3DA
+                JSR.W StageHudHealthTile                        ;80B4F0|80B3DA
                 LDA.W ram_0FED                                  ;80B4F3|800FED
                 SEC                                             ;80B4F6|
-                SBC.W hudHpOffset2                                  ;80B4F7|80044B
+                SBC.W hudHpOffset2                              ;80B4F7|80044B
                 LDY.W #$0008                                    ;80B4FA|
 
         .loop3: PHA                                             ;80B4FD|
@@ -11034,17 +11034,17 @@ UpdateHudHealth:
 
              +: LDA.W #$0000                                    ;80B50A|
 
-        .skip5: JSR.W StageHudHealthTile                                ;80B50D|80B3DA
+        .skip5: JSR.W StageHudHealthTile                        ;80B50D|80B3DA
                 PLA                                             ;80B510|
                 DEC A                                           ;80B511|
                 DEC A                                           ;80B512|
                 INY                                             ;80B513|
                 CPY.W #$000B                                    ;80B514|
                 BCC .loop3                                      ;80B517|80B4FD
-                LDA.W hudHpOffset2                                  ;80B519|80044B
-                STA.W hudShownHpOffset2                                  ;80B51C|800451
+                LDA.W hudHpOffset2                              ;80B519|80044B
+                STA.W hudShownHpOffset2                         ;80B51C|800451
                 LDA.W ram_0FED                                  ;80B51F|800FED
-                STA.W hudShownHp2                                  ;80B522|800445
+                STA.W hudShownHp2                               ;80B522|800445
                 INC.W hudDirtyFlag                              ;80B525|800455
 
          .exit: RTS                                             ;80B528|
@@ -11154,7 +11154,7 @@ input_80B5B3:
                 ASL A                                           ;80B5CE|
                 TAY                                             ;80B5CF|
                 LDA.W #$0000                                    ;80B5D0|
-                JSR.W StageHudInvIcon                                ;80B5D3|80B370
+                JSR.W StageHudInvIcon                           ;80B5D3|80B370
                 BRA .exit                                       ;80B5D6|80B5E3
 
 
@@ -11162,7 +11162,7 @@ input_80B5B3:
                 ASL A                                           ;80B5DB|
                 TAY                                             ;80B5DC|
                 LDA.W ram_0463                                  ;80B5DD|800463
-                JSR.W StageHudInvIcon                                ;80B5E0|80B370
+                JSR.W StageHudInvIcon                           ;80B5E0|80B370
 
          .exit: RTS                                             ;80B5E3|
 
@@ -11185,7 +11185,7 @@ input_80B5B3:
                 STA.W ram_0576,Y                                ;80B604|800576
                 STA.W ram_057A,Y                                ;80B607|80057A
                 STA.W ram_057E,Y                                ;80B60A|80057E
-                INC.W hudOamDirty                              ;80B60D|80043E
+                INC.W hudOamDirty                               ;80B60D|80043E
                 REP #$20                                        ;80B610|
                 RTS                                             ;80B612|
 
@@ -11197,9 +11197,9 @@ input_80B5B3:
                 ASL A                                           ;80B61A|
                 ASL A                                           ;80B61B|
                 TAY                                             ;80B61C|
-                LDA.W vikingInvSel0,X                                ;80B61D|800432
+                LDA.W vikingInvSel0,X                           ;80B61D|800432
                 TAX                                             ;80B620|
-                LDA.W invCursorYTbl,X                             ;80B621|80BB3D
+                LDA.W invCursorYTbl,X                           ;80B621|80BB3D
                 SEP #$20                                        ;80B624|
                 STA.W ram_0572,Y                                ;80B626|800572
                 STA.W ram_0576,Y                                ;80B629|800576
@@ -11207,7 +11207,7 @@ input_80B5B3:
                 ADC.B #$08                                      ;80B62D|
                 STA.W ram_057A,Y                                ;80B62F|80057A
                 STA.W ram_057E,Y                                ;80B632|80057E
-                INC.W hudOamDirty                              ;80B635|80043E
+                INC.W hudOamDirty                               ;80B635|80043E
                 REP #$20                                        ;80B638|
 
         .exit2: RTS                                             ;80B63A|
@@ -11240,7 +11240,7 @@ input_80B63B:
                 ASL A                                           ;80B65B|
                 TAY                                             ;80B65C|
                 LDA.W #$0000                                    ;80B65D|
-                JSR.W StageHudInvIcon                                ;80B660|80B370
+                JSR.W StageHudInvIcon                           ;80B660|80B370
                 LDA.W #$0011                                    ;80B663|
                 STA.W ram_0467                                  ;80B666|800467
                 LDA.W ram_0465                                  ;80B669|800465
@@ -11274,7 +11274,7 @@ input_80B63B:
                 ASL A                                           ;80B69A|
                 TAY                                             ;80B69B|
                 LDA.W #$0000                                    ;80B69C|
-                JSR.W StageHudInvIcon                                ;80B69F|80B370
+                JSR.W StageHudInvIcon                           ;80B69F|80B370
                 LDA.W #$0011                                    ;80B6A2|
                 STA.W ram_0467                                  ;80B6A5|800467
                 LDA.W ram_0465                                  ;80B6A8|800465
@@ -11361,7 +11361,7 @@ input_80B6EF:
                 CMP.W p2vikingIdx                               ;80B71B|8003DA
                 BEQ .loop                                       ;80B71E|80B704
                 STA.W p1vikingIdx,X                             ;80B720|8003D8
-                JSR.W PlaceInvCursorSprites                                ;80B723|80BA65
+                JSR.W PlaceInvCursorSprites                     ;80B723|80BA65
                 LDA.W #$0011                                    ;80B726|
                 STA.W ram_0467                                  ;80B729|800467
                 JSR.W input_80B834                              ;80B72C|80B834
@@ -11389,7 +11389,7 @@ input_80B6EF:
                 CMP.W p2vikingIdx                               ;80B75A|8003DA
                 BEQ .loop2                                      ;80B75D|80B740
                 STA.W p1vikingIdx,X                             ;80B75F|8003D8
-                JSR.W PlaceInvCursorSprites                                ;80B762|80BA65
+                JSR.W PlaceInvCursorSprites                     ;80B762|80BA65
                 LDA.W #$0011                                    ;80B765|
                 STA.W ram_0467                                  ;80B768|800467
                 JSR.W input_80B834                              ;80B76B|80B834
@@ -11400,12 +11400,12 @@ input_80B6EF:
                 BIT.W #$0200                                    ;80B777|
                 BEQ .skip3                                      ;80B77A|80B79C
                 LDY.W p1vikingIdx,X                             ;80B77C|8003D8
-                LDA.W vikingInvSel0,Y                                ;80B77F|800432
+                LDA.W vikingInvSel0,Y                           ;80B77F|800432
                 BIT.W #$0001                                    ;80B782|
                 BEQ .skip3                                      ;80B785|80B79C
                 AND.W #$FFFE                                    ;80B787|
-                STA.W vikingInvSel0,Y                                ;80B78A|800432
-                JSR.W PlaceInvCursorSprites                                ;80B78D|80BA65
+                STA.W vikingInvSel0,Y                           ;80B78A|800432
+                JSR.W PlaceInvCursorSprites                     ;80B78D|80BA65
                 LDA.W #$0011                                    ;80B790|
                 STA.W ram_0467                                  ;80B793|800467
                 LDA.W #$00C4                                    ;80B796|
@@ -11415,12 +11415,12 @@ input_80B6EF:
                 BIT.W #$0100                                    ;80B79F|
                 BEQ .skip4                                      ;80B7A2|80B7C4
                 LDY.W p1vikingIdx,X                             ;80B7A4|8003D8
-                LDA.W vikingInvSel0,Y                                ;80B7A7|800432
+                LDA.W vikingInvSel0,Y                           ;80B7A7|800432
                 BIT.W #$0001                                    ;80B7AA|
                 BNE .skip4                                      ;80B7AD|80B7C4
                 ORA.W #$0001                                    ;80B7AF|
-                STA.W vikingInvSel0,Y                                ;80B7B2|800432
-                JSR.W PlaceInvCursorSprites                                ;80B7B5|80BA65
+                STA.W vikingInvSel0,Y                           ;80B7B2|800432
+                JSR.W PlaceInvCursorSprites                     ;80B7B5|80BA65
                 LDA.W #$0011                                    ;80B7B8|
                 STA.W ram_0467                                  ;80B7BB|800467
                 LDA.W #$00C4                                    ;80B7BE|
@@ -11430,12 +11430,12 @@ input_80B6EF:
                 BIT.W #$0800                                    ;80B7C7|
                 BEQ .skip5                                      ;80B7CA|80B7EC
                 LDY.W p1vikingIdx,X                             ;80B7CC|8003D8
-                LDA.W vikingInvSel0,Y                                ;80B7CF|800432
+                LDA.W vikingInvSel0,Y                           ;80B7CF|800432
                 BIT.W #$0002                                    ;80B7D2|
                 BEQ .skip5                                      ;80B7D5|80B7EC
                 AND.W #$FFFD                                    ;80B7D7|
-                STA.W vikingInvSel0,Y                                ;80B7DA|800432
-                JSR.W PlaceInvCursorSprites                                ;80B7DD|80BA65
+                STA.W vikingInvSel0,Y                           ;80B7DA|800432
+                JSR.W PlaceInvCursorSprites                     ;80B7DD|80BA65
                 LDA.W #$0011                                    ;80B7E0|
                 STA.W ram_0467                                  ;80B7E3|800467
                 LDA.W #$00C4                                    ;80B7E6|
@@ -11445,12 +11445,12 @@ input_80B6EF:
                 BIT.W #$0400                                    ;80B7EF|
                 BEQ .skip6                                      ;80B7F2|80B814
                 LDY.W p1vikingIdx,X                             ;80B7F4|8003D8
-                LDA.W vikingInvSel0,Y                                ;80B7F7|800432
+                LDA.W vikingInvSel0,Y                           ;80B7F7|800432
                 BIT.W #$0002                                    ;80B7FA|
                 BNE .skip6                                      ;80B7FD|80B814
                 ORA.W #$0002                                    ;80B7FF|
-                STA.W vikingInvSel0,Y                                ;80B802|800432
-                JSR.W PlaceInvCursorSprites                                ;80B805|80BA65
+                STA.W vikingInvSel0,Y                           ;80B802|800432
+                JSR.W PlaceInvCursorSprites                     ;80B805|80BA65
                 LDA.W #$0011                                    ;80B808|
                 STA.W ram_0467                                  ;80B80B|800467
                 LDA.W #$00C4                                    ;80B80E|
@@ -11460,7 +11460,7 @@ input_80B6EF:
                 BIT.W #$8000                                    ;80B817|
                 BEQ +                                           ;80B81A|80B822
                 JSR.W input_80BB41                              ;80B81C|80BB41
-                JSR.W PlaceInvCursorSprites                                ;80B81F|80BA65
+                JSR.W PlaceInvCursorSprites                     ;80B81F|80BA65
 
              +: LDA.W joy1Pressed,X                             ;80B822|8003C8
                 BIT.W #$2000                                    ;80B825|
@@ -11554,7 +11554,7 @@ sub_80B885:
              +: LDA.W #$0083                                    ;80B897|
                 JSR.W sub_8088E7                                ;80B89A|8088E7
                 LDA.W ram_0463                                  ;80B89D|800463
-                STA.W vikingInv,Y                                ;80B8A0|800402
+                STA.W vikingInv,Y                               ;80B8A0|800402
                 LDA.W ram_0465                                  ;80B8A3|800465
                 LSR A                                           ;80B8A6|
                 LSR A                                           ;80B8A7|
@@ -11563,21 +11563,21 @@ sub_80B885:
                 ASL A                                           ;80B8AA|
                 ASL A                                           ;80B8AB|
                 STA.B tmp32                                     ;80B8AC|000032
-                LDA.W vikingInvSel0,X                                ;80B8AE|800432
+                LDA.W vikingInvSel0,X                           ;80B8AE|800432
                 ASL A                                           ;80B8B1|
                 ADC.B tmp32                                     ;80B8B2|000032
                 TAY                                             ;80B8B4|
-                LDA.W vikingInv,Y                                ;80B8B5|800402
+                LDA.W vikingInv,Y                               ;80B8B5|800402
                 BNE .skip                                       ;80B8B8|80B8C3
                 LDA.W ram_0465                                  ;80B8BA|800465
                 AND.W #$0003                                    ;80B8BD|
-                STA.W vikingInvSel0,X                                ;80B8C0|800432
+                STA.W vikingInvSel0,X                           ;80B8C0|800432
 
          .skip: LDA.W ram_0465                                  ;80B8C3|800465
                 ASL A                                           ;80B8C6|
                 TAY                                             ;80B8C7|
                 LDA.W #$0000                                    ;80B8C8|
-                JSR.W StageHudInvIcon                                ;80B8CB|80B370
+                JSR.W StageHudInvIcon                           ;80B8CB|80B370
                 LDY.W ram_043F                                  ;80B8CE|80043F
                 JSR.W sub_80BB99                                ;80B8D1|80BB99
                 LDA.W #$0001                                    ;80B8D4|
@@ -11595,28 +11595,28 @@ sub_80B885:
 ; --------------------------------------------------------
 InitHudPortraits:
                 LDA.W #$0001                                    ;80B8DC|
-                STA.W vikingPortraitState0                                  ;80B8DF|800457
-                STA.W vikingPortraitState1                                  ;80B8E2|800459
-                STA.W vikingPortraitState2                                  ;80B8E5|80045B
+                STA.W vikingPortraitState0                      ;80B8DF|800457
+                STA.W vikingPortraitState1                      ;80B8E2|800459
+                STA.W vikingPortraitState2                      ;80B8E5|80045B
                 LDA.W #$0000                                    ;80B8E8|
                 LDY.W p1vikingIdx                               ;80B8EB|8003D8
-                STA.W vikingPortraitState0,Y                                ;80B8EE|800457
+                STA.W vikingPortraitState0,Y                    ;80B8EE|800457
                 LDY.W p2vikingIdx                               ;80B8F1|8003DA
                 BMI +                                           ;80B8F4|80B8F9
-                STA.W vikingPortraitState0,Y                                ;80B8F6|800457
+                STA.W vikingPortraitState0,Y                    ;80B8F6|800457
 
              +: LDY.W #$0000                                    ;80B8F9|
-                LDA.W vikingPortraitState0                                  ;80B8FC|800457
-                STA.W hudShownPortraitState0                                  ;80B8FF|80045D
-                JSR.W StageHudPortrait                                ;80B902|80B337
+                LDA.W vikingPortraitState0                      ;80B8FC|800457
+                STA.W hudShownPortraitState0                    ;80B8FF|80045D
+                JSR.W StageHudPortrait                          ;80B902|80B337
                 LDY.W #$0001                                    ;80B905|
-                LDA.W vikingPortraitState1                                  ;80B908|800459
-                STA.W hudShownPortraitState1                                  ;80B90B|80045F
-                JSR.W StageHudPortrait                                ;80B90E|80B337
+                LDA.W vikingPortraitState1                      ;80B908|800459
+                STA.W hudShownPortraitState1                    ;80B90B|80045F
+                JSR.W StageHudPortrait                          ;80B90E|80B337
                 LDY.W #$0002                                    ;80B911|
-                LDA.W vikingPortraitState2                                  ;80B914|80045B
-                STA.W hudShownPortraitState2                                  ;80B917|800461
-                JMP.W StageHudPortrait                                ;80B91A|80B337
+                LDA.W vikingPortraitState2                      ;80B914|80045B
+                STA.W hudShownPortraitState2                    ;80B917|800461
+                JMP.W StageHudPortrait                          ;80B91A|80B337
 
 
 ; --------------------------------------------------------
@@ -11629,9 +11629,9 @@ InitHudPortraits:
 InitHudInventory:
                 LDY.W #$0000                                    ;80B91D|
 
-         .loop: LDA.W vikingInv,Y                                ;80B920|800402
-                STA.W hudShownInv,Y                                ;80B923|80041A
-                JSR.W StageHudInvIcon                                ;80B926|80B370
+         .loop: LDA.W vikingInv,Y                               ;80B920|800402
+                STA.W hudShownInv,Y                             ;80B923|80041A
+                JSR.W StageHudInvIcon                           ;80B926|80B370
                 INY                                             ;80B929|
                 INY                                             ;80B92A|
                 CPY.W #$0018                                    ;80B92B|
@@ -11647,13 +11647,13 @@ InitHudInventory:
 ; --------------------------------------------------------
 InitHudHealth:
                 LDA.W #$FFFF                                    ;80B931|
-                STA.W hudShownHp0                                  ;80B934|800441
-                STA.W hudShownHp1                                  ;80B937|800443
-                STA.W hudShownHp2                                  ;80B93A|800445
-                STA.W hudShownHpOffset0                                  ;80B93D|80044D
-                STA.W hudShownHpOffset1                                  ;80B940|80044F
-                STA.W hudShownHpOffset2                                  ;80B943|800451
-                JMP.W UpdateHudHealth                                ;80B946|80B435
+                STA.W hudShownHp0                               ;80B934|800441
+                STA.W hudShownHp1                               ;80B937|800443
+                STA.W hudShownHp2                               ;80B93A|800445
+                STA.W hudShownHpOffset0                         ;80B93D|80044D
+                STA.W hudShownHpOffset1                         ;80B940|80044F
+                STA.W hudShownHpOffset2                         ;80B943|800451
+                JMP.W UpdateHudHealth                           ;80B946|80B435
 
 
 ; --------------------------------------------------------
@@ -11663,19 +11663,19 @@ InitHudHealth:
 ;    calls:     PlaceInvCursorSprites
 ; --------------------------------------------------------
 sub_80B949:
-                LDA.W vikingInvSel0                                  ;80B949|800432
-                CMP.W hudShownInvSel0                                  ;80B94C|800438
+                LDA.W vikingInvSel0                             ;80B949|800432
+                CMP.W hudShownInvSel0                           ;80B94C|800438
                 BNE .skip                                       ;80B94F|80B962
-                LDA.W vikingInvSel1                                  ;80B951|800434
-                CMP.W hudShownInvSel1                                  ;80B954|80043A
+                LDA.W vikingInvSel1                             ;80B951|800434
+                CMP.W hudShownInvSel1                           ;80B954|80043A
                 BNE .skip                                       ;80B957|80B962
-                LDA.W vikingInvSel2                                  ;80B959|800436
-                CMP.W hudShownInvSel2                                  ;80B95C|80043C
+                LDA.W vikingInvSel2                             ;80B959|800436
+                CMP.W hudShownInvSel2                           ;80B95C|80043C
                 BNE .skip                                       ;80B95F|80B962
                 RTS                                             ;80B961|
 
 
-         .skip: JMP.W PlaceInvCursorSprites                                ;80B962|80BA65
+         .skip: JMP.W PlaceInvCursorSprites                     ;80B962|80BA65
 
 
 ; --------------------------------------------------------
@@ -11686,8 +11686,8 @@ sub_80B949:
 ;    calls:     StageHudPortrait
 ; --------------------------------------------------------
 input_80B965:
-                LDA.W vikingPortraitState0                                  ;80B965|800457
-                STA.W hudShownPortraitState0                                  ;80B968|80045D
+                LDA.W vikingPortraitState0                      ;80B965|800457
+                STA.W hudShownPortraitState0                    ;80B968|80045D
                 LDA.W objTypeId                                 ;80B96B|801129
                 BPL +                                           ;80B96E|80B975
                 LDA.W #$0002                                    ;80B970|
@@ -11704,14 +11704,14 @@ input_80B965:
 
          .skip: LDA.W #$0000                                    ;80B984|
 
-         .cont: STA.W vikingPortraitState0                                  ;80B987|800457
-                CMP.W hudShownPortraitState0                                  ;80B98A|80045D
+         .cont: STA.W vikingPortraitState0                      ;80B987|800457
+                CMP.W hudShownPortraitState0                    ;80B98A|80045D
                 BEQ +                                           ;80B98D|80B995
                 LDY.W #$0000                                    ;80B98F|
-                JSR.W StageHudPortrait                                ;80B992|80B337
+                JSR.W StageHudPortrait                          ;80B992|80B337
 
-             +: LDA.W vikingPortraitState1                                  ;80B995|800459
-                STA.W hudShownPortraitState1                                  ;80B998|80045F
+             +: LDA.W vikingPortraitState1                      ;80B995|800459
+                STA.W hudShownPortraitState1                    ;80B998|80045F
                 LDA.W ram_112B                                  ;80B99B|80112B
                 BPL +                                           ;80B99E|80B9A5
                 LDA.W #$0002                                    ;80B9A0|
@@ -11730,14 +11730,14 @@ input_80B965:
 
         .skip2: LDA.W #$0000                                    ;80B9BA|
 
-        .cont2: STA.W vikingPortraitState1                                  ;80B9BD|800459
-                CMP.W hudShownPortraitState1                                  ;80B9C0|80045F
+        .cont2: STA.W vikingPortraitState1                      ;80B9BD|800459
+                CMP.W hudShownPortraitState1                    ;80B9C0|80045F
                 BEQ +                                           ;80B9C3|80B9CB
                 LDY.W #$0001                                    ;80B9C5|
-                JSR.W StageHudPortrait                                ;80B9C8|80B337
+                JSR.W StageHudPortrait                          ;80B9C8|80B337
 
-             +: LDA.W vikingPortraitState2                                  ;80B9CB|80045B
-                STA.W hudShownPortraitState2                                  ;80B9CE|800461
+             +: LDA.W vikingPortraitState2                      ;80B9CB|80045B
+                STA.W hudShownPortraitState2                    ;80B9CE|800461
                 LDA.W ram_112D                                  ;80B9D1|80112D
                 BPL +                                           ;80B9D4|80B9DB
                 LDA.W #$0002                                    ;80B9D6|
@@ -11756,11 +11756,11 @@ input_80B965:
 
         .skip3: LDA.W #$0000                                    ;80B9F0|
 
-        .cont3: STA.W vikingPortraitState2                                  ;80B9F3|80045B
-                CMP.W hudShownPortraitState2                                  ;80B9F6|800461
+        .cont3: STA.W vikingPortraitState2                      ;80B9F3|80045B
+                CMP.W hudShownPortraitState2                    ;80B9F6|800461
                 BEQ .exit                                       ;80B9F9|80BA01
                 LDY.W #$0002                                    ;80B9FB|
-                JSR.W StageHudPortrait                                ;80B9FE|80B337
+                JSR.W StageHudPortrait                          ;80B9FE|80B337
 
          .exit: RTS                                             ;80BA01|
 
@@ -11775,11 +11775,11 @@ input_80B965:
 sub_80BA02:
                 LDY.W #$0000                                    ;80BA02|
 
-         .loop: LDA.W vikingInv,Y                                ;80BA05|800402
-                CMP.W hudShownInv,Y                                ;80BA08|80041A
+         .loop: LDA.W vikingInv,Y                               ;80BA05|800402
+                CMP.W hudShownInv,Y                             ;80BA08|80041A
                 BEQ +                                           ;80BA0B|80BA13
-                STA.W hudShownInv,Y                                ;80BA0D|80041A
-                JSR.W StageHudInvIcon                                ;80BA10|80B370
+                STA.W hudShownInv,Y                             ;80BA0D|80041A
+                JSR.W StageHudInvIcon                           ;80BA10|80B370
 
              +: INY                                             ;80BA13|
                 INY                                             ;80BA14|
@@ -11801,9 +11801,9 @@ InitHudCursors:
                 ADC.W #$1FF0                                    ;80BA1F|
                 TAX                                             ;80BA22|
                 LDA.W #$000F                                    ;80BA23|
-                JSR.W DecompressGfxEntryToVram                        ;80BA26|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;80BA26|80BD06
                 LDA.W #$3FFF                                    ;80BA29|
-                STA.W oamLoBuildHi                                  ;80BA2C|800573
+                STA.W oamLoBuildHi                              ;80BA2C|800573
                 STA.W ram_0583                                  ;80BA2F|800583
                 STA.W ram_0593                                  ;80BA32|800593
                 LDA.W #$7FFF                                    ;80BA35|
@@ -11820,8 +11820,8 @@ InitHudCursors:
                 STA.W ram_059F                                  ;80BA56|80059F
                 STZ.W oamHiBuild                                ;80BA59|800771
                 STZ.W ram_0773                                  ;80BA5C|800773
-                JSR.W PlaceInvCursorSprites                                ;80BA5F|80BA65
-                JMP.W UploadHudOamTables                           ;80BA62|80BAED
+                JSR.W PlaceInvCursorSprites                     ;80BA5F|80BA65
+                JMP.W UploadHudOamTables                        ;80BA62|80BAED
 
 
 ; --------------------------------------------------------
@@ -11832,48 +11832,48 @@ InitHudCursors:
 ; --------------------------------------------------------
 PlaceInvCursorSprites:
                 SEP #$20                                        ;80BA65|
-                LDY.W vikingInvSel0                                  ;80BA67|800432
-                STY.W hudShownInvSel0                                  ;80BA6A|800438
-                LDA.W invCursorXTbl_V0,Y                             ;80BA6D|80BB31
-                STA.W oamLoBuildLo                                ;80BA70|800571
+                LDY.W vikingInvSel0                             ;80BA67|800432
+                STY.W hudShownInvSel0                           ;80BA6A|800438
+                LDA.W invCursorXTbl_V0,Y                        ;80BA6D|80BB31
+                STA.W oamLoBuildLo                              ;80BA70|800571
                 STA.W ram_0579                                  ;80BA73|800579
                 CLC                                             ;80BA76|
                 ADC.B #$08                                      ;80BA77|
                 STA.W ram_0575                                  ;80BA79|800575
                 STA.W ram_057D                                  ;80BA7C|80057D
-                LDA.W invCursorYTbl,Y                             ;80BA7F|80BB3D
+                LDA.W invCursorYTbl,Y                           ;80BA7F|80BB3D
                 STA.W ram_0572                                  ;80BA82|800572
                 STA.W ram_0576                                  ;80BA85|800576
                 CLC                                             ;80BA88|
                 ADC.B #$08                                      ;80BA89|
                 STA.W ram_057A                                  ;80BA8B|80057A
                 STA.W ram_057E                                  ;80BA8E|80057E
-                LDY.W vikingInvSel1                                  ;80BA91|800434
-                STY.W hudShownInvSel1                                  ;80BA94|80043A
-                LDA.W invCursorXTbl_V1,Y                             ;80BA97|80BB35
+                LDY.W vikingInvSel1                             ;80BA91|800434
+                STY.W hudShownInvSel1                           ;80BA94|80043A
+                LDA.W invCursorXTbl_V1,Y                        ;80BA97|80BB35
                 STA.W ram_0581                                  ;80BA9A|800581
                 STA.W ram_0589                                  ;80BA9D|800589
                 CLC                                             ;80BAA0|
                 ADC.B #$08                                      ;80BAA1|
                 STA.W ram_0585                                  ;80BAA3|800585
                 STA.W ram_058D                                  ;80BAA6|80058D
-                LDA.W invCursorYTbl,Y                             ;80BAA9|80BB3D
+                LDA.W invCursorYTbl,Y                           ;80BAA9|80BB3D
                 STA.W ram_0582                                  ;80BAAC|800582
                 STA.W ram_0586                                  ;80BAAF|800586
                 CLC                                             ;80BAB2|
                 ADC.B #$08                                      ;80BAB3|
                 STA.W ram_058A                                  ;80BAB5|80058A
                 STA.W ram_058E                                  ;80BAB8|80058E
-                LDY.W vikingInvSel2                                  ;80BABB|800436
-                STY.W hudShownInvSel2                                  ;80BABE|80043C
-                LDA.W invCursorXTbl_V2,Y                             ;80BAC1|80BB39
+                LDY.W vikingInvSel2                             ;80BABB|800436
+                STY.W hudShownInvSel2                           ;80BABE|80043C
+                LDA.W invCursorXTbl_V2,Y                        ;80BAC1|80BB39
                 STA.W ram_0591                                  ;80BAC4|800591
                 STA.W ram_0599                                  ;80BAC7|800599
                 CLC                                             ;80BACA|
                 ADC.B #$08                                      ;80BACB|
                 STA.W ram_0595                                  ;80BACD|800595
                 STA.W ram_059D                                  ;80BAD0|80059D
-                LDA.W invCursorYTbl,Y                             ;80BAD3|80BB3D
+                LDA.W invCursorYTbl,Y                           ;80BAD3|80BB3D
                 STA.W ram_0592                                  ;80BAD6|800592
                 STA.W ram_0596                                  ;80BAD9|800596
                 CLC                                             ;80BADC|
@@ -11881,7 +11881,7 @@ PlaceInvCursorSprites:
                 STA.W ram_059A                                  ;80BADF|80059A
                 STA.W ram_059E                                  ;80BAE2|80059E
                 LDA.B #$01                                      ;80BAE5|
-                STA.W hudOamDirty                              ;80BAE7|80043E
+                STA.W hudOamDirty                               ;80BAE7|80043E
                 REP #$20                                        ;80BAEA|
                 RTS                                             ;80BAEC|
 
@@ -11894,7 +11894,7 @@ PlaceInvCursorSprites:
 ;    reads:     hudOamDirty, oamLoBuildLo, oamHiBuild, ram_0772, ram_0773
 ; --------------------------------------------------------
 UploadHudOamTables:
-                LDA.W hudOamDirty                              ;80BAED|80043E   ; if hudOamDirty set: program OAM tables via OAMADDL/OAMDATA
+                LDA.W hudOamDirty                               ;80BAED|80043E   ; if hudOamDirty set: program OAM tables via OAMADDL/OAMDATA
                 AND.W #$00FF                                    ;80BAF0|
                 BNE +                                           ;80BAF3|80BAF7
                 CLC                                             ;80BAF5|
@@ -11906,7 +11906,7 @@ UploadHudOamTables:
                 SEP #$20                                        ;80BAFD|
                 LDY.W #$0000                                    ;80BAFF|
 
-         .loop: LDA.W oamLoBuildLo,Y                              ;80BB02|800571
+         .loop: LDA.W oamLoBuildLo,Y                            ;80BB02|800571
                 STA.W OAMDATA                                   ;80BB05|802104
                 INY                                             ;80BB08|
                 CPY.W #$0030                                    ;80BB09|
@@ -11921,7 +11921,7 @@ UploadHudOamTables:
                 STA.W OAMDATA                                   ;80BB21|802104
                 LDA.W ram_0773                                  ;80BB24|800773
                 STA.W OAMDATA                                   ;80BB27|802104
-                STZ.W hudOamDirty                              ;80BB2A|80043E
+                STZ.W hudOamDirty                               ;80BB2A|80043E
                 REP #$20                                        ;80BB2D|
                 SEC                                             ;80BB2F|
                 RTS                                             ;80BB30|
@@ -11949,7 +11949,7 @@ invCursorYTbl:
 input_80BB41:
                 LDY.W p1vikingIdx,X                             ;80BB41|8003D8
                 STY.W ram_043F                                  ;80BB44|80043F
-                LDA.W vikingInvSel0,Y                                ;80BB47|800432
+                LDA.W vikingInvSel0,Y                           ;80BB47|800432
                 ASL A                                           ;80BB4A|
                 STA.B tmp32                                     ;80BB4B|000032
                 TYA                                             ;80BB4D|
@@ -11957,11 +11957,11 @@ input_80BB41:
                 ASL A                                           ;80BB4F|
                 ADC.B tmp32                                     ;80BB50|000032
                 TAY                                             ;80BB52|
-                LDA.W vikingInv,Y                                ;80BB53|800402
+                LDA.W vikingInv,Y                               ;80BB53|800402
                 BEQ .exit                                       ;80BB56|80BB85
                 STA.W ram_0463                                  ;80BB58|800463
                 LDA.W #$0000                                    ;80BB5B|
-                STA.W vikingInv,Y                                ;80BB5E|800402
+                STA.W vikingInv,Y                               ;80BB5E|800402
                 TYA                                             ;80BB61|
                 LSR A                                           ;80BB62|
                 STA.W ram_0465                                  ;80BB63|800465
@@ -11992,7 +11992,7 @@ data_80BB86:
 ;    reads:     tmp32, vikingInv, vikingInvSel0, ram_043F
 ; --------------------------------------------------------
 sub_80BB99:
-                LDA.W vikingInvSel0,Y                                ;80BB99|800432
+                LDA.W vikingInvSel0,Y                           ;80BB99|800432
                 ASL A                                           ;80BB9C|
                 STA.B tmp32                                     ;80BB9D|000032
                 TYA                                             ;80BB9F|
@@ -12002,7 +12002,7 @@ sub_80BB99:
                 TAY                                             ;80BBA4|
                 LDX.W #$0004                                    ;80BBA5|
 
-         .loop: LDA.W vikingInv,Y                                ;80BBA8|800402
+         .loop: LDA.W vikingInv,Y                               ;80BBA8|800402
                 BNE .skip                                       ;80BBAB|80BBC0
                 TYA                                             ;80BBAD|
                 INC A                                           ;80BBAE|
@@ -12022,7 +12022,7 @@ sub_80BB99:
                 LSR A                                           ;80BBC1|
                 AND.W #$0003                                    ;80BBC2|
                 LDY.W ram_043F                                  ;80BBC5|80043F
-                STA.W vikingInvSel0,Y                                ;80BBC8|800432
+                STA.W vikingInvSel0,Y                           ;80BBC8|800432
                 RTS                                             ;80BBCB|
 
 
@@ -12046,7 +12046,7 @@ sub_80BBCC:
                 TAX                                             ;80BBDF|
                 LDY.W #$0000                                    ;80BBE0|
 
-         .loop: LDA.W vikingInv,X                                ;80BBE3|800402
+         .loop: LDA.W vikingInv,X                               ;80BBE3|800402
                 BEQ .skip2                                      ;80BBE6|80BBF4
                 INX                                             ;80BBE8|
                 INX                                             ;80BBE9|
@@ -12085,7 +12085,7 @@ sub_80BBFF:
                 PEA.W $0000                                     ;80BC00|
                 PLD                                             ;80BC03|
                 PHX                                             ;80BC04|
-                JSR.W GetGfxEntryPtr                                ;80BC05|80BC34
+                JSR.W GetGfxEntryPtr                            ;80BC05|80BC34
                 STA.B zp_2C                                     ;80BC08|00002C
                 STX.B zp_2A                                     ;80BC0A|00002A
                 LDA.B [zp_2A]                                   ;80BC0C|00002A
@@ -12164,7 +12164,7 @@ GetGfxEntryPtr:
                 PLD                                             ;80BC6F|
                 STX.B zp_2E                                     ;80BC70|00002E
                 STY.B zp_30                                     ;80BC72|000030
-                JSR.W GetGfxEntryPtr                                ;80BC74|80BC34
+                JSR.W GetGfxEntryPtr                            ;80BC74|80BC34
                 STA.B zp_2C                                     ;80BC77|00002C
                 STX.B zp_2A                                     ;80BC79|00002A
                 LDA.B [zp_2A]                                   ;80BC7B|00002A
@@ -12212,7 +12212,7 @@ GetGfxEntryPtr:
                 PHB                                             ;80BCC2|
                 PHK                                             ;80BCC3|
                 PLB                                             ;80BCC4|
-                JSR.W DecompressGfxEntryToWram7E                                ;80BCC5|80BCCA
+                JSR.W DecompressGfxEntryToWram7E                ;80BCC5|80BCCA
                 PLB                                             ;80BCC8|
                 RTL                                             ;80BCC9|
 
@@ -12238,7 +12238,7 @@ DecompressGfxEntryToWram:
                 PHY                                             ;80BCD2|
                 PHX                                             ;80BCD3|
                 STX.B tmp32                                     ;80BCD4|000032
-                JSR.W GetGfxEntryPtr                                ;80BCD6|80BC34
+                JSR.W GetGfxEntryPtr                            ;80BCD6|80BC34
                 PHA                                             ;80BCD9|
                 PHX                                             ;80BCDA|
                 LDA.B tmp32                                     ;80BCDB|000032
@@ -12284,7 +12284,7 @@ DecompressGfxEntryToWram:
 DecompressGfxEntryToVram:
                 PHX                                             ;80BD06|
                 STX.B tmp32                                     ;80BD07|000032
-                JSR.W GetGfxEntryPtr                                ;80BD09|80BC34
+                JSR.W GetGfxEntryPtr                            ;80BD09|80BC34
                 PHA                                             ;80BD0C|
                 PHX                                             ;80BD0D|
                 LDA.B tmp32                                     ;80BD0E|000032
@@ -12962,7 +12962,7 @@ SetTilemapUpdateBits:
 ; operands are authoritative.
 ProcessTilemapEdits:
                 LDA.W tilemapUploadMask                         ;80C04B|8003AE
-                BNE +                                          ;80C04E|80C052
+                BNE +                                           ;80C04E|80C052
                 LDA.L p2tilemapUploadMask
                 BNE .p2
                 CLC
@@ -13012,7 +13012,7 @@ ProcessTilemapEdits:
 
 
                 ;MODDED P2
-           .p2: LDA.L p2tilemapUploadMask                         ;80C04B|8003AE
+           .p2: LDA.L p2tilemapUploadMask                       ;80C04B|8003AE
                 BEQ .exit
 
                 BIT.W #$0010                                    ;INSERT|
@@ -13369,7 +13369,7 @@ RefillColumnRight:
              +: LDA.W #$0022                                    ;80C1D5|         ; step 4: A = same +$22 offset, passed to BuildTilemapCol as the signed
                 JSR.W BuildTilemapCol                           ;80C1D8|80C2BE   ; column offset used for the VRAM destination/wrap math (see its header)
                 LDA.W #$0001                                    ;80C1DB|         ; step 5: flag bit0 = "a column DMA is ready" for VBlank_Flush_Tilemap
-                JSR.W SetTilemapUpdateBits                          ;80C1DE|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C1DE|80C044
                 JMP.W scanBoxPrepHorizontal_right               ;80C1E1|80EEB1   ; step 6: tail-call into the sprite/object clip-window setup for the right edge
 
 
@@ -13398,7 +13398,7 @@ RefillColumnLeft:
              +: LDA.W #$FFFE                                    ;80C1FD|         ; step 4: A = -2, the signed column offset (this column is 2 tiles LEFT
                 JSR.W BuildTilemapCol                           ;80C200|80C2BE   ; of refillColTileX) passed into BuildTilemapCol's wrap/dest math
                 LDA.W #$0001                                    ;80C203|         ; step 5: same column-DMA-ready flag as RefillColumnRight
-                JSR.W SetTilemapUpdateBits                          ;80C206|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C206|80C044
                 JMP.W scanBoxPrepHorizontal_left                ;80C209|80EEA1   ; step 6: tail-call into the sprite/object clip-window setup for the left edge
 
 ; --------------------------------------------------------
@@ -13422,7 +13422,7 @@ RefillRowDown:
              +: STA.W refillRowTileY                            ;80C21B|8016C7
                 LDA.B playerCamY                                ;80C21E|000046   ; step 2: is camY sitting on the first half of the metatile, or the second half?
                 AND.W #$0008                                    ;80C220|         ; (bit3 = the 8px sub-position within the current metatile row)
-                BEQ .farHalf                                  ;80C223|80C241   ; bit3 CLEAR (on a metatile) -> the "first half" path below (.skip)
+                BEQ .farHalf                                    ;80C223|80C241   ; bit3 CLEAR (on a metatile) -> the "first half" path below (.skip)
                                                                                         ; bit3 SET (mid-metatile, i.e. we just crossed into a new row) -> fall
                                                                                         ; through and stage the row one metatile-row AHEAD right now:
                 LDX.W refillColTileX                            ;80C225|8016C5
@@ -13435,7 +13435,7 @@ RefillRowDown:
                 LDA.W #$001E                                    ;80C232|         ; A = same +$1E, passed through as BuildTilemapRow's signed row offset
                 JSR.W BuildTilemapRow                           ;80C235|80C3D4
                 LDA.W #$0002                                    ;80C238|         ; flag bit1 = "a row DMA is ready" for VBlank_Flush_Tilemap
-                JSR.W SetTilemapUpdateBits                          ;80C23B|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C23B|80C044
                 JMP.W scanBoxPrepVertical_down                  ;80C23E|80EED3   ; tail-call: sprite/object clip-window setup for the bottom edge
 
 
@@ -13455,7 +13455,7 @@ RefillRowDown:
                 LDA.W #$001C                                    ;80C259|         ; normal one)
                 JSR.W BuildTilemapRow                           ;80C25C|80C3D4
                 LDA.W #$0002                                    ;80C25F|
-                JSR.W SetTilemapUpdateBits                          ;80C262|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C262|80C044
                 JMP.W scanBoxPrepVertical_down                  ;80C265|80EED3
 
          .exit: RTS                                             ;80C268|
@@ -13481,7 +13481,7 @@ RefillRowUp:
              +: STA.W refillRowTileY                            ;80C278|8016C7
                 LDA.B playerCamY                                ;80C27B|000046   ; step 2: same metatile-alignment check as RefillRowDown, but NOTE THE
                 AND.W #$0008                                    ;80C27D|         ; POLARITY IS FLIPPED (BNE here vs BEQ there) -- this is deliberate, not
-                BNE .farHalf                                       ;80C280|80C29B   ; a bug: rounding DOWN to an even tile lands on a different side of the
+                BNE .farHalf                                    ;80C280|80C29B   ; a bug: rounding DOWN to an even tile lands on a different side of the
                                                                                         ; boundary depending on scroll direction, so "aligned" vs "mid-metatile"
                                                                                         ; swap which branch is the immediate/near one for up vs down.
                                                                                         ; bit3 CLEAR (aligned) -> near case, stage the row right now:
@@ -13494,7 +13494,7 @@ RefillRowUp:
                 LDA.W #$FFFE                                    ;80C28C|         ; A = -2, the matching signed row offset for BuildTilemapRow
                 JSR.W BuildTilemapRow                           ;80C28F|80C3D4
                 LDA.W #$0002                                    ;80C292|         ; flag bit1 = "a row DMA is ready", same as RefillRowDown
-                JSR.W SetTilemapUpdateBits                          ;80C295|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C295|80C044
                 JMP.W scanBoxPrepVertical_up                    ;80C298|80EEE7   ; tail-call: sprite/object clip-window setup for the top edge
 
 
@@ -13511,7 +13511,7 @@ RefillRowUp:
                 LDA.W #$0000                                    ;80C2AE|
                 JSR.W BuildTilemapRow                           ;80C2B1|80C3D4
                 LDA.W #$0002                                    ;80C2B4|
-                JSR.W SetTilemapUpdateBits                          ;80C2B7|80C044
+                JSR.W SetTilemapUpdateBits                      ;80C2B7|80C044
                 JMP.W scanBoxPrepVertical_up                    ;80C2BA|80EEE7
 
          .exit: RTS                                             ;80C2BD|
@@ -14112,7 +14112,7 @@ FillTilemapFullBg2:
                 TAX                                             ;80C664|
 
                 LDA.W parallaxCamY                              ;80C665|8016A7
-                STA.W parallaxLastCamY                               ;80C668|8016AF
+                STA.W parallaxLastCamY                          ;80C668|8016AF
                 LSR A                                           ;80C66B|
                 LSR A                                           ;80C66C|
                 LSR A                                           ;80C66D|
@@ -14389,7 +14389,7 @@ RefillTilemapOnScrollBg2:
                 BMI .exit
 
                 ;Vertical refill
-                LDA.W parallaxLastCamY                               ;80C7DE|8016AF
+                LDA.W parallaxLastCamY                          ;80C7DE|8016AF
                 AND.W #$FFF8                                    ;80C7E1|
                 STA.B tmp32                                     ;80C7E4|000032
                 LDA.W parallaxCamY                              ;80C7E6|8016A7
@@ -14431,7 +14431,7 @@ RefillTilemapOnScrollBg2:
                 LDA.W parallaxCamX                              ;80C818|8016A5
                 STA.W parallaxLastCamX                          ;80C81B|8016AD
                 LDA.W parallaxCamY                              ;80C81E|8016A7
-                STA.W parallaxLastCamY                               ;80C821|8016AF
+                STA.W parallaxLastCamY                          ;80C821|8016AF
          .exit: RTS                                             ;80C824|
 
 
@@ -14458,7 +14458,7 @@ RefillColumnRightBg2:
              +: LDA.W #$0022                                    ;80C840|
                 JSR.W BuildTilemapColBg2                        ;80C843|80C91E
                 LDA.W #$0004                                    ;80C846|
-                JMP.W SetTilemapUpdateBits                          ;80C849|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C849|80C044
 
 
 ; --------------------------------------------------------
@@ -14483,7 +14483,7 @@ RefillColumnLeftBg2:
              +: LDA.W #$FFFE                                    ;80C864|
                 JSR.W BuildTilemapColBg2                        ;80C867|80C91E
                 LDA.W #$0004                                    ;80C86A|
-                JMP.W SetTilemapUpdateBits                          ;80C86D|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C86D|80C044
 
 
 ; --------------------------------------------------------
@@ -14517,12 +14517,12 @@ RefillRowDownBg2:
                 LDA.W #$001E                                    ;80C899|
                 JSR.W BuildTilemapRowBg2                        ;80C89C|80CA32
                 LDA.W #$0008                                    ;80C89F|
-                JMP.W SetTilemapUpdateBits                          ;80C8A2|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C8A2|80C044
 
 
          .skip: LDA.W parallaxCamY                              ;80C8A5|8016A7
                 SEC                                             ;80C8A8|
-                SBC.W parallaxLastCamY                               ;80C8A9|8016AF
+                SBC.W parallaxLastCamY                          ;80C8A9|8016AF
                 CMP.W #$0009                                    ;80C8AC|
                 BCC .exit                                       ;80C8AF|80C8CA
                 LDX.W refillBg2ColTileX                         ;80C8B1|8016C9
@@ -14535,7 +14535,7 @@ RefillRowDownBg2:
                 LDA.W #$001C                                    ;80C8BE|
                 JSR.W BuildTilemapRowBg2                        ;80C8C1|80CA32
                 LDA.W #$0008                                    ;80C8C4|
-                JMP.W SetTilemapUpdateBits                          ;80C8C7|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C8C7|80C044
 
 
          .exit: RTS                                             ;80C8CA|
@@ -14571,10 +14571,10 @@ RefillRowUpBg2:
                 LDA.W #$FFFE                                    ;80C8F1|
                 JSR.W BuildTilemapRowBg2                        ;80C8F4|80CA32
                 LDA.W #$0008                                    ;80C8F7|
-                JMP.W SetTilemapUpdateBits                          ;80C8FA|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C8FA|80C044
 
 
-         .skip: LDA.W parallaxLastCamY                               ;80C8FD|8016AF
+         .skip: LDA.W parallaxLastCamY                          ;80C8FD|8016AF
                 SEC                                             ;80C900|
                 SBC.W parallaxCamY                              ;80C901|8016A7
                 CMP.W #$0009                                    ;80C904|
@@ -14586,7 +14586,7 @@ RefillRowUpBg2:
                 LDA.W #$0000                                    ;80C911|
                 JSR.W BuildTilemapRowBg2                        ;80C914|80CA32
                 LDA.W #$0008                                    ;80C917|
-                JMP.W SetTilemapUpdateBits                          ;80C91A|80C044
+                JMP.W SetTilemapUpdateBits                      ;80C91A|80C044
 
 
          .exit: RTS                                             ;80C91D|
@@ -20439,10 +20439,10 @@ AnimOp_AddTileDelta:
          .loop: LDA.W spriteGroupFlags,Y                        ;80E259|8009F9
                 AND.W animSpriteMask                            ;80E25C|80038E
                 BEQ .skip                                       ;80E25F|80E26A
-                LDA.W oamSrcData,X                          ;80E261|800793
+                LDA.W oamSrcData,X                              ;80E261|800793
                 CLC                                             ;80E264|
                 ADC.B tmp34                                     ;80E265|000034
-                STA.W oamSrcData,X                          ;80E267|800793
+                STA.W oamSrcData,X                              ;80E267|800793
 
          .skip: INX                                             ;80E26A|
                 INX                                             ;80E26B|
@@ -20454,10 +20454,10 @@ AnimOp_AddTileDelta:
                 RTS                                             ;80E273|
 
 
-        .loop2: LDA.W oamSrcData,X                          ;80E274|800793
+        .loop2: LDA.W oamSrcData,X                              ;80E274|800793
                 CLC                                             ;80E277|
                 ADC.B tmp34                                     ;80E278|000034
-                STA.W oamSrcData,X                          ;80E27A|800793
+                STA.W oamSrcData,X                              ;80E27A|800793
                 INX                                             ;80E27D|
                 INX                                             ;80E27E|
                 INX                                             ;80E27F|
@@ -20491,7 +20491,7 @@ AnimOp_SetTiles:
                 CLC                                             ;80E2A4|
                 ADC.B tmp3A                                     ;80E2A5|00003A
                 SEP #$20                                        ;80E2A7|
-                STA.W oamSrcData,X                          ;80E2A9|800793
+                STA.W oamSrcData,X                              ;80E2A9|800793
                 XBA                                             ;80E2AC|
                 AND.B #$01                                      ;80E2AD|
                 STA.B tmp32                                     ;80E2AF|000032
@@ -20517,7 +20517,7 @@ AnimOp_SetTiles:
                 CLC                                             ;80E2CE|
                 ADC.B tmp3A                                     ;80E2CF|00003A
                 SEP #$20                                        ;80E2D1|
-                STA.W oamSrcData,X                          ;80E2D3|800793
+                STA.W oamSrcData,X                              ;80E2D3|800793
                 XBA                                             ;80E2D6|
                 AND.B #$01                                      ;80E2D7|
                 STA.B tmp32                                     ;80E2D9|000032
@@ -24422,7 +24422,7 @@ FillTilemapFullBg2Mod:
                 TAX                                             ;80C664|
 
                 LDA.W parallaxCamY                              ;80C665|8016A7
-                STA.W parallaxLastCamY                               ;80C668|8016AF
+                STA.W parallaxLastCamY                          ;80C668|8016AF
                 LSR A                                           ;80C66B|
                 LSR A                                           ;80C66C|
                 LSR A                                           ;80C66D|
@@ -24482,7 +24482,7 @@ FillTilemapFullBg2Mod:
                 INC A                                           ;80C69C|
                 INC A                                           ;80C69D|
                 CMP.W #$0022                                    ;80C69E|
-                BNE .p2loop                                       ;80C6A1|80C68E
+                BNE .p2loop                                     ;80C6A1|80C68E
                 RTL                                             ;80C6A3|
 
          .skip: LDA.W modFlags
@@ -24524,7 +24524,7 @@ FillTilemapFullBg2Mod:
                 INC A                                           ;80C6B5|
                 INC A                                           ;80C6B6|
                 CMP.W #$0040                                    ;80C6B7|
-                BNE .p2loop2                                      ;80C6BA|80C6A7
+                BNE .p2loop2                                    ;80C6BA|80C6A7
                 RTL                                             ;80C6BC|
 
 
@@ -24571,7 +24571,7 @@ RefillTilemapOnScrollBg2Mod:
                 LDA.W parallaxCamX                              ;80C818|8016A5
                 STA.W parallaxLastCamX                          ;80C81B|8016AD
                 LDA.W parallaxCamY                              ;80C81E|8016A7
-                STA.W parallaxLastCamY                               ;80C821|8016AF
+                STA.W parallaxLastCamY                          ;80C821|8016AF
 
          .exit: RTL                                             ;80C824|
 

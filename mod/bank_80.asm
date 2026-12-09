@@ -472,9 +472,9 @@ ram_04F1                = $04F1  ; refs=4 (r2/w2) [STA:2,ADC:1,LDA:1], 2 site(s)
 ram_04F3                = $04F3  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 ram_04F5                = $04F5  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 ram_04F7                = $04F7  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-oamBuildLo              = $0571  ; refs=5 (r1/w4) [STA:4,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
+oamLoBuildLo            = $0571  ; refs=5 (r1/w4) [STA:4,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
 ram_0572                = $0572  ; refs=4 (r0/w4) [STA:4], 3 site(s); indexed (,X/,Y) -> array/table
-ram_0573                = $0573  ; refs=4 (r0/w4) [STA:4], 2 site(s); indexed (,X/,Y) -> array/table
+oamLoBuildHi            = $0573  ; refs=4 (r0/w4) [STA:4], 2 site(s); indexed (,X/,Y) -> array/table
 ram_0575                = $0575  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0576                = $0576  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
 ram_0577                = $0577  ; refs=1 (r0/w1) [STA:1], 1 site(s)
@@ -508,10 +508,10 @@ ram_059B                = $059B  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059D                = $059D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059E                = $059E  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059F                = $059F  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-oamBuildHi              = $0771  ; refs=12 (r6/w6) [LDA:4,STZ:3,STA:3,ORA:1], 6 site(s); indexed (,X/,Y) -> array/table
+oamHiBuild              = $0771  ; refs=12 (r6/w6) [LDA:4,STZ:3,STA:3,ORA:1], 6 site(s); indexed (,X/,Y) -> array/table
 ram_0772                = $0772  ; refs=2 (r1/w1) [LDA:1,STZ:1], 2 site(s)
 ram_0773                = $0773  ; refs=3 (r1/w2) [STZ:2,LDA:1], 3 site(s)
-oamSrcPriority          = $0793  ; refs=9 (r5/w4) [LDA:5,STA:4], 2 site(s); indexed (,X/,Y) -> array/table  ; Per-sprite OAM priority/misc source byte, one entry per OAM source slot (parallel array to oamSrcAttr).
+oamSrcData              = $0793  ; refs=9 (r5/w4) [LDA:5,STA:4], 2 site(s); indexed (,X/,Y) -> array/table  ; Per-sprite OAM priority/misc source byte, one entry per OAM source slot (parallel array to oamSrcAttr).
 oamSrcPalette           = $0794  ; refs=25 (r12/w13) [STA:13,LDA:12], 6 site(s); indexed (,X/,Y) -> array/table  ; Per-sprite OAM palette/priority attribute byte, written at spawn time from objFlags bits 1-5 and updated by AnimOp_SetPalette.
 oamSrcAttr              = $0985  ; refs=24 (r12/w12) [LDA:12,STA:10,STZ:2], 8 site(s); indexed (,X/,Y) -> array/table
 spriteGroupFlags        = $09F9  ; refs=13 (r11/w2) [LDA:11,STA:2], 1 site(s); indexed (,X/,Y) -> array/table  ; Per-sprite group-membership flags, tested against animSpriteMask so an AnimOp can target a subset of an object's sprites instead of all of them.
@@ -832,7 +832,6 @@ QueueOrRunAudioCommand      = $858002
 ; my vars: (IS THERE A SINGLE FREE VWRAM SPOT???!!!)
 ; YES!!! (probably)
 ; We are going to assume that from 3810 to 3FFF is completely free.
-; Most of this will immediately get used for staging.
 
 modFlags = $0310                  ; low bit represents whether the mod is active or not. 0 = inactive, 1 = active
 
@@ -938,6 +937,12 @@ p2bg2ScrollXLo          = $7E385A
 p2bg2ScrollXHi          = $7E385B
 p2bg2ScrollYLo          = $7E385C
 p2bg2ScrollYHi          = $7E385D
+
+
+;The p2 oam tables start here and end a bit before the col staging.
+p2oamLoBuildLo          = $7E3C00
+p2oamLoBuildHi          = $7E3C02
+p2oamHiBuild            = $7E3E00
 
 ;i could probably use 0x38E0 to 0x39FF for the columns.
 ;but, we could also use the original queuing space! either work and ill make it easy to switch
@@ -1165,10 +1170,10 @@ MainLoop:
 
              +: JSR.W UpdateOAMPosition_Step1                   ;8080A6|80E02D      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080A9|80E0B7      ;Might be relevant
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;8080AC|80E860      ;Not relevant to this step of the mod
                 JSR.W SnapshotCameras                           ;8080AF|80BFBB      ;Needs different outputs for the NMI/Fblank
 
@@ -1187,10 +1192,10 @@ MainLoop:
 
              +: JSR.W UpdateOAMPosition_Step2                   ;8080C2|80E032      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080C5|80E0B7      ;Might be relevant
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SetupVramGpDmaCh5_Frame                   ;8080C8|80E885      ;Not relevant to this step of the mod
                 JSL.L UpdateScreenShake                         ;8080CB|81815B      ;Adjust NMI/Fblank to update this for both players
                 JSR.W SnapshotCameras                           ;8080CF|80BFBB      ;Needs different outputs for the NMI/Fblank
@@ -1217,10 +1222,10 @@ MainLoop:
 
                 JSR.W SetupCgramGpDma                           ;8080EF|808667      ;Not relevant to this step of the mod
                 JSR.W BuildSpriteOam                            ;8080F2|80E0B7      ;Same as before
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SnapshotCameras                           ;8080F5|80BFBB      ;Same as before
                 LDA.W #$0006                                    ;8080F8|
                 STA.W vblankCmd                                 ;8080FB|800333   ; issue VBlank command to NMI
@@ -2969,12 +2974,16 @@ NMI_Handler:
                 JSR.W ApplyColorMathRegs                        ;808B26|808D89   ; 2nd shadow flush: CGADSUB + fixed colour
 
                 LDA.W modFlags
+                BIT.W #$0001
                 BEQ +
 
                 JSR.W LatchBgScroll                             ;INSERT|
-                LDA.W modFlags                                  ;INSERT|
-                AND.W #$FFFB                                    ;INSERT|
-                STA.W modFlags                                  ;INSERT|
+                LDA.W rasterIrqActive
+                AND.W #$00FF
+                BNE ++
+                JSR.W OamDmaUpload                              ;INSERT|
+            ++: LDA.W #$000C
+                TRB.W modFlags                                  ;INSERT|
 
              +: JSR.W ReadJoypads                               ;808B29|809281   ; consume auto-joypad read -> $03C2/$03C4
                 STZ.W vblankCmd                                 ;808B2C|800333   ; issue VBlank command to NMI   ; clear vblankCmd: release the slot to the main thread
@@ -3293,6 +3302,7 @@ IRQ_Handler:
                 LDA.W rasterIrqActive                           ;808C56|800335   ; rasterSplitOwner: !=0 -> custom effect owns IRQ
                 BNE .skip                                       ;808C59|808C82   ;   ...so skip the default split, just run $858000
                 LDA.W modFlags                                  ;INSERT|
+                BIT.B #$01
                 BNE .splitscreen                                ;INSERT|
                 LDA.W gameModeFlags                             ;808C5B|8019E3
                 BIT.B #$01                                      ;808C5E|         ; bit0 = split-screen / alt video layout active?
@@ -3409,6 +3419,8 @@ modIrqBlankApply:
                 STA.W BG2VOFS
                 LDA.L p2bg2ScrollYHi
                 STA.W BG2VOFS
+
+                JSR.W p2OamDmaUpload
 
                 RTS
 
@@ -7246,10 +7258,10 @@ RunGameplayFrame_NoBlank:
 
              +: JSR.W UpdateOAMPosition_Step1                   ;80A0B8|80E02D
                 JSR.W BuildSpriteOam                            ;80A0BB|80E0B7
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SetupVramGpDmaCh5_GfxSet                  ;80A0BE|80E860
                 JSR.W SnapshotCameras                           ;80A0C1|80BFBB
                 JSR.W InitInterruptMode                         ;80A0C4|809202
@@ -7267,10 +7279,10 @@ RunGameplayFrame_NoBlank:
 
              +: JSR.W UpdateOAMPosition_Step2                   ;80A0D6|80E032
                 JSR.W BuildSpriteOam                            ;80A0D9|80E0B7
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SetupVramGpDmaCh5_Frame                   ;80A0DC|80E885
                 JSR.W SnapshotCameras                           ;80A0DF|80BFBB
                 JSR.W InitInterruptMode                         ;80A0E2|809202
@@ -7292,10 +7304,10 @@ RunGameplayFrame_NoBlank:
                 JSR.W UpdatePaletteCycling                      ;80A0FD|808219
                 JSR.W SetupCgramGpDma                           ;80A100|808667
                 JSR.W BuildSpriteOam                            ;80A103|80E0B7
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L BuildSpriteOamP2
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSR.W BuildSpriteOamP2
              +: JSR.W SnapshotCameras                           ;80A106|80BFBB
                 JSR.W InitInterruptMode                         ;80A109|809202
                 LDA.W #$0006                                    ;80A10C|
@@ -11765,7 +11777,7 @@ sub_80BA02:
 ; --------------------------------------------------------
 ;  sub_80BA1B   [26 ins, returns ?]
 ;    callers: sub_80B2C8
-;    writes:    ram_0573, ram_0577, ram_057B, ram_057F, ram_0583, ram_0587 ...
+;    writes:    oamLoBuildHi, ram_0577, ram_057B, ram_057F, ram_0583, ram_0587 ...
 ;    reads:     vramDmaVmaddAB
 ;    calls:     DecompressGfxEntry, sub_80BA65, UploadOamTables
 ; --------------------------------------------------------
@@ -11777,7 +11789,7 @@ sub_80BA1B:
                 LDA.W #$000F                                    ;80BA23|
                 JSR.W DecompressGfxEntry                        ;80BA26|80BD06
                 LDA.W #$3FFF                                    ;80BA29|
-                STA.W ram_0573                                  ;80BA2C|800573
+                STA.W oamLoBuildHi                                  ;80BA2C|800573
                 STA.W ram_0583                                  ;80BA2F|800583
                 STA.W ram_0593                                  ;80BA32|800593
                 LDA.W #$7FFF                                    ;80BA35|
@@ -11792,7 +11804,7 @@ sub_80BA1B:
                 STA.W ram_057F                                  ;80BA50|80057F
                 STA.W ram_058F                                  ;80BA53|80058F
                 STA.W ram_059F                                  ;80BA56|80059F
-                STZ.W oamBuildHi                                ;80BA59|800771
+                STZ.W oamHiBuild                                ;80BA59|800771
                 STZ.W ram_0773                                  ;80BA5C|800773
                 JSR.W sub_80BA65                                ;80BA5F|80BA65
                 JMP.W UploadOamTables                           ;80BA62|80BAED
@@ -11801,7 +11813,7 @@ sub_80BA1B:
 ; --------------------------------------------------------
 ;  sub_80BA65   [53 ins, returns RTS]
 ;    callers: input_80B6EF, sub_80B949, sub_80BA1B
-;    writes:    ram_0438, ram_043A, ram_043C, oamDirtyFlag, oamBuildLo, ram_0572 ...
+;    writes:    ram_0438, ram_043A, ram_043C, oamDirtyFlag, oamLoBuildLo, ram_0572 ...
 ;    reads:     ram_0432, ram_0434, ram_0436
 ; --------------------------------------------------------
 sub_80BA65:
@@ -11809,7 +11821,7 @@ sub_80BA65:
                 LDY.W ram_0432                                  ;80BA67|800432
                 STY.W ram_0438                                  ;80BA6A|800438
                 LDA.W data_80BB31,Y                             ;80BA6D|80BB31
-                STA.W oamBuildLo                                ;80BA70|800571
+                STA.W oamLoBuildLo                                ;80BA70|800571
                 STA.W ram_0579                                  ;80BA73|800579
                 CLC                                             ;80BA76|
                 ADC.B #$08                                      ;80BA77|
@@ -11865,7 +11877,7 @@ sub_80BA65:
 ;    callers: VBlank_Flush_DmaA, VBlank_Flush_DmaB, VBlank_Cgram_Oam_DmaC, sub_80BA1B
 ;    writes HW: OAMADDL, OAMDATA
 ;    writes:    oamDirtyFlag
-;    reads:     oamDirtyFlag, oamBuildLo, oamBuildHi, ram_0772, ram_0773
+;    reads:     oamDirtyFlag, oamLoBuildLo, oamHiBuild, ram_0772, ram_0773
 ; --------------------------------------------------------
 UploadOamTables:
                 LDA.W oamDirtyFlag                              ;80BAED|80043E   ; if oamDirtyFlag set: program OAM tables via OAMADDL/OAMDATA
@@ -11880,7 +11892,7 @@ UploadOamTables:
                 SEP #$20                                        ;80BAFD|
                 LDY.W #$0000                                    ;80BAFF|
 
-         .loop: LDA.W oamBuildLo,Y                              ;80BB02|800571
+         .loop: LDA.W oamLoBuildLo,Y                              ;80BB02|800571
                 STA.W OAMDATA                                   ;80BB05|802104
                 INY                                             ;80BB08|
                 CPY.W #$0030                                    ;80BB09|
@@ -11889,7 +11901,7 @@ UploadOamTables:
                 LDA.W #$0100                                    ;80BB10|
                 STA.W OAMADDL                                   ;80BB13|802102
                 SEP #$20                                        ;80BB16|
-                LDA.W oamBuildHi                                ;80BB18|800771
+                LDA.W oamHiBuild                                ;80BB18|800771
                 STA.W OAMDATA                                   ;80BB1B|802104
                 LDA.W ram_0772                                  ;80BB1E|800772
                 STA.W OAMDATA                                   ;80BB21|802104
@@ -12878,9 +12890,8 @@ LatchBgScroll:
                 STA.W BG1SC                                     ;INSERT|
                 LDA.B #$10                                      ;INSERT|
                 STA.W BG2SC                                     ;INSERT|
-                LDA.W modFlags                                  ;INSERT|
-                ORA.B #$04                                      ;INSERT|
-                STA.W modFlags                                  ;INSERT|
+                LDA.B #$04                                      ;INSERT|
+                TSB.W modFlags                                  ;INSERT|
 
          .done: REP #$30                                        ;80C041|
                 RTS                                             ;80C043|
@@ -19794,7 +19805,7 @@ ClearSoundCueIfDespawning:
 ; --------------------------------------------------------
 ;  sub_80DFFC   [25 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
-;    writes:    ram_0572, oamBuildHi, ram_0772, ram_0773, oamSrcAttr
+;    writes:    ram_0572, oamHiBuild, ram_0772, ram_0773, oamSrcAttr
 ; --------------------------------------------------------
 sub_80DFFC:
                 SEP #$30                                        ;80DFFC|
@@ -19806,7 +19817,7 @@ sub_80DFFC:
                 BCC .loop                                       ;80E006|80E000
                 LDX.B #$03                                      ;80E008|
 
-        .loop2: STZ.W oamBuildHi,X                              ;80E00A|800771
+        .loop2: STZ.W oamHiBuild,X                              ;80E00A|800771
                 INX                                             ;80E00D|
                 CPX.B #$20                                      ;80E00E|
                 BCC .loop2                                      ;80E010|80E00A
@@ -19820,7 +19831,7 @@ sub_80DFFC:
                 INY                                             ;80E01C|
                 CPY.B #$40                                      ;80E01D|
                 BCC .loop3                                      ;80E01F|80E016
-                STZ.W oamBuildHi                                ;80E021|800771
+                STZ.W oamHiBuild                                ;80E021|800771
                 STZ.W ram_0772                                  ;80E024|800772
                 STZ.W ram_0773                                  ;80E027|800773
                 REP #$30                                        ;80E02A|
@@ -19935,8 +19946,8 @@ DivBy3TypeTbl:
 ;  BuildSpriteOam   [95 ins, returns RTS]
 ;    callers: MainLoop, RunGameplayFrame_NoBlank
 ;    writes HW: A1B1, A1B4, A1TL1, A1TL4, BBAD1, BBAD4, DASL1, DASL4, DMAP1, DMAP4
-;    writes:    tmp32, oamBuildLo, ram_0573, oamBuildHi
-;    reads:     tmp32, playerCamX, playerCamY, hudYOffset  , oamBuildHi, oamSrcPriority ...
+;    writes:    tmp32, oamLoBuildLo, oamLoBuildHi, oamHiBuild
+;    reads:     tmp32, playerCamX, playerCamY, hudYOffset  , oamHiBuild, oamSrcData ...
 ; --------------------------------------------------------
 
 ;  OLD HEADER COMMENT:
@@ -19948,7 +19959,7 @@ DivBy3TypeTbl:
 ;      screenY = oamSrcY($0B49) + $0340 - camScrollY($46)
 ;    Offscreen sprites are parked at Y high byte $E0
 ;    (LDA #$E000). The packed result goes to
-;    oamBuildLo($0571,512B) + oamBuildHi($0771,32B), then
+;    oamLoBuildLo($0571,512B) + oamHiBuild($0771,32B), then
 ;    DMA ch1 (src $0571,size $200) and ch4 (src $0771,
 ;    size $20) are PROGRAMMED here (source/size/params);
 ;    note the B-bus dest reg ($4313/$4343) and MDMAEN
@@ -19993,17 +20004,17 @@ BuildSpriteOam:
                 BCC .skip                                       ;80E0F3|80E11B
                 AND.W #$00FF                                    ;80E0F5|
                 ORA.B tmp32                                     ;80E0F8|000032
-                STA.W oamBuildLo,X                              ;80E0FA|800571
-                LDA.W oamSrcPriority,X                          ;80E0FD|800793
-                STA.W ram_0573,X                                ;80E100|800573
+                STA.W oamLoBuildLo,X                            ;80E0FA|800571
+                LDA.W oamSrcData,X                              ;80E0FD|800793
+                STA.W oamLoBuildHi,X                            ;80E100|800573
                 TYA                                             ;80E103|
                 LSR A                                           ;80E104|
                 LSR A                                           ;80E105|
                 TAX                                             ;80E106|
                 LDA.W data_80E9B0,Y                             ;80E107|80E9B0
                 AND.W #$00FF                                    ;80E10A|
-                ORA.W oamBuildHi,X                              ;80E10D|800771
-                STA.W oamBuildHi,X                              ;80E110|800771
+                ORA.W oamHiBuild,X                              ;80E10D|800771
+                STA.W oamHiBuild,X                              ;80E110|800771
                 INY                                             ;80E113|
                 CPY.W #$0080                                    ;80E114|
                 BCC .loop                                       ;80E117|80E0BA
@@ -20015,9 +20026,9 @@ BuildSpriteOam:
                 ASL A                                           ;80E11D|
                 TAX                                             ;80E11E|
                 LDA.W #$E000                                    ;80E11F|   ; offscreen sprite parked: Y high byte = $E0 (LDA #$E000)
-                STA.W oamBuildLo,X                              ;80E122|800571
-                LDA.W oamSrcPriority,X                          ;80E125|800793
-                STA.W ram_0573,X                                ;80E128|800573
+                STA.W oamLoBuildLo,X                            ;80E122|800571
+                LDA.W oamSrcData,X                              ;80E125|800793
+                STA.W oamLoBuildHi,X                            ;80E128|800573
                 INY                                             ;80E12B|
                 CPY.W #$0080                                    ;80E12C|
                 BCC .loop                                       ;80E12F|80E0BA
@@ -20025,9 +20036,9 @@ BuildSpriteOam:
 
 
         .skip2: ORA.B tmp32                                     ;80E133|000032
-                STA.W oamBuildLo,X                              ;80E135|800571
-                LDA.W oamSrcPriority,X                          ;80E138|800793
-                STA.W ram_0573,X                                ;80E13B|800573
+                STA.W oamLoBuildLo,X                            ;80E135|800571
+                LDA.W oamSrcData,X                              ;80E138|800793
+                STA.W oamLoBuildHi,X                            ;80E13B|800573
                 TYA                                             ;80E13E|
                 LSR A                                           ;80E13F|
                 LSR A                                           ;80E140|
@@ -20035,8 +20046,8 @@ BuildSpriteOam:
                 LDA.W data_80E9B0,Y                             ;80E142|80E9B0
                 EOR.W #$00FF                                    ;80E145|
                 ORA.W #$FF00                                    ;80E148|
-                AND.W oamBuildHi,X                              ;80E14B|800771
-                STA.W oamBuildHi,X                              ;80E14E|800771
+                AND.W oamHiBuild,X                              ;80E14B|800771
+                STA.W oamHiBuild,X                              ;80E14E|800771
                 INY                                             ;80E151|
                 CPY.W #$0080                                    ;80E152|
                 BEQ SetupOamGpDmaCh1Ch4                         ;80E155|80E15A
@@ -20046,7 +20057,7 @@ BuildSpriteOam:
 SetupOamGpDmaCh1Ch4:
                 SEP #$20                                        ;80E15A|
                 LDX.W #$0571                                    ;80E15C|
-                STX.W A1TL1                                     ;80E15F|804312   ; program DMA ch1 source=oamBuildLo($0571) size $200 (B-bus dest/$420B set elsewhere)
+                STX.W A1TL1                                     ;80E15F|804312   ; program DMA ch1 source=oamLoBuildLo($0571) size $200 (B-bus dest/$420B set elsewhere)
                 LDX.W #$0200                                    ;80E162|
                 STX.W DASL1                                     ;80E165|804315
                 STZ.W DMAP1                                     ;80E168|804310
@@ -20054,7 +20065,7 @@ SetupOamGpDmaCh1Ch4:
                 STA.W BBAD1                                     ;80E16D|804311
                 STZ.W A1B1                                      ;80E170|804314
                 LDX.W #$0771                                    ;80E173|
-                STX.W A1TL4                                     ;80E176|804342   ; program DMA ch4 source=oamBuildHi($0771) size $20
+                STX.W A1TL4                                     ;80E176|804342   ; program DMA ch4 source=oamHiBuild($0771) size $20
                 LDX.W #$0020                                    ;80E179|
                 STX.W DASL4                                     ;80E17C|804345
                 STZ.W DMAP4                                     ;80E17F|804340
@@ -20071,7 +20082,31 @@ SetupOamGpDmaCh1Ch4:
 ;    writes HW: MDMAEN, OAMADDL
 ; --------------------------------------------------------
 OamDmaUpload:
-                SEP #$20                                        ;80E18D|   ; OAM DMA: ch1 low table ($2102=0), ch4 high table ($2102=$100)
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ .orignal
+                AND.W #$0028
+                CMP.W #$0020
+                BNE .done
+                SEP #$20
+                LDX.W #$0000
+                STX.W OAMADDL
+                LDX.W #oamLoBuildLo
+                STX.W A1TL1
+                STZ.W A1B1
+                STZ.W DMAP1
+                LDA.B #$04
+                STA.W BBAD1
+                LDX.W #$0220
+                STX.W DASL1
+                LDA.B #$02
+                STA.W MDMAEN
+                REP #$20
+                LDA.W #$0008
+                TSB.W modFlags
+        .done:  RTS
+
+      .orignal: SEP #$20                                        ;80E18D|   ; OAM DMA: ch1 low table ($2102=0), ch4 high table ($2102=$100)
                 LDX.W #$0000                                    ;80E18F|
                 STX.W OAMADDL                                   ;80E192|802102
                 LDA.B #$02                                      ;80E195|
@@ -20081,17 +20116,132 @@ OamDmaUpload:
                 LDA.B #$10                                      ;80E1A0|
                 STA.W MDMAEN                                    ;80E1A2|80420B   ; trigger GP-DMA (MDMAEN)
                 REP #$20                                        ;80E1A5|
-                RTS                                             ;80E1A7|
+             +: RTS                                             ;80E1A7|
 
 
+; P2 OAM FUNCTIONS:
+
+BuildSpriteOamP2:
+                LDY.W #$000C
+
+    .loop:
+                LDA.W oamSrcAttr,Y
+                EOR.W #$0080
+                AND.W #$00E0
+                BNE .skip
+                TYA
+                ASL A
+                TAX
+                LDA.W oamSrcY,X
+                SBC.L player2CamY
+                CMP.W #$00E0
+                BCC +
+                CMP.W #$FFE0
+                BCC .skip
+                AND.W #$00FF
+
+             +: CLC
+                ADC.W #$0070
+                XBA
+                STA.B tmp32
+                TXA
+                ASL A
+                PHA
+                LDA.W oamSrcX,X
+                PLX
+                SEC
+                SBC.L player2CamX
+                CMP.W #$0100
+                BCC .skip2
+                CMP.W #$FFC0
+                BCC .skip
+                AND.W #$00FF
+                ORA.B tmp32
+                STA.L p2oamLoBuildLo,X
+                LDA.W oamSrcData,X
+                STA.L p2oamLoBuildHi,X
+                TYA
+                LSR A
+                LSR A
+                TAX
+                LDA.W data_80E9B0,Y
+                AND.W #$00FF
+                ORA.L p2oamHiBuild,X
+                STA.L p2oamHiBuild,X
+                INY
+                CPY.W #$0080
+                BCC .loop
+                BRA .exit
+
+
+         .skip: TYA
+                ASL A
+                ASL A
+                TAX
+                LDA.W #$E000
+                STA.L p2oamLoBuildLo,X
+                LDA.W oamSrcData,X
+                STA.L p2oamLoBuildHi,X
+                INY
+                CPY.W #$0080
+                BCS +
+                JMP.W .loop
+             +: BRA .exit
+
+
+        .skip2: ORA.B tmp32
+                STA.L p2oamLoBuildLo,X
+                LDA.W oamSrcData,X
+                STA.L p2oamLoBuildHi,X
+                TYA
+                LSR A
+                LSR A
+                TAX
+                LDA.W data_80E9B0,Y
+                EOR.W #$00FF
+                ORA.W #$FF00
+                AND.L p2oamHiBuild,X
+                STA.L p2oamHiBuild,X
+                INY
+                CPY.W #$0080
+                BEQ .exit
+                JMP.W .loop
+
+         .exit: LDA.W #$0020
+                TSB.W modFlags
+                RTS
+
+
+p2OamDmaUpload:
+        REP #$30
+        LDA.W modFlags
+        AND.W #$0021
+        CMP.W #$0021
+        BNE .skip
+        SEP #$20
+        LDX.W #$0000
+        STX.W OAMADDL
+        LDX.W #p2oamLoBuildLo&$FFFF
+        STX.W A1TL7
+        LDA.B #$7E
+        STA.W A1B7
+        STZ.W DMAP7
+        LDA.B #$04
+        STA.W BBAD7
+        LDX.W #$0220
+        STX.W DASL7
+        LDA.B #$80
+        STA.W MDMAEN
+        REP #$20
+.skip:  RTS
 ; --------------------------------------------------------
 ;  SetOamHiBit   [23 ins, returns RTS]
 ;    callers: AnimVM_Run, InitSpawnOamMirrorBits
-;    writes:    tmp32, oamBuildHi
-;    reads:     tmp32, oamBuildHi
+;    writes:    tmp32, oamHiBuild
+;    reads:     tmp32, oamHiBuild
 ;    operands: A = 0 clear / nonzero set, Y = sprite index
 ;    Sets or clears one bit (selected by Y&3 via the data_80E9A8/AC masks) of this sprite's entry in
-;    the OAM high table (oamBuildHi) -- used for the size bit and both flip bits.
+;    the OAM high table (oamHiBuild) -- used for the size bit and both flip bits.
 ; --------------------------------------------------------
 SetOamHiBit:
                 PHY                                             ;80E1A8|
@@ -20107,15 +20257,15 @@ SetOamHiBit:
                 TAY                                             ;80E1B5|
                 LDA.B tmp32                                     ;80E1B6|000032
                 BNE +                                           ;80E1B8|80E1C2
-                LDA.W oamBuildHi,Y                              ;80E1BA|800771
+                LDA.W oamHiBuild,Y                              ;80E1BA|800771
                 AND.W data_80E9A8,X                             ;80E1BD|80E9A8
                 BRA .cont                                       ;80E1C0|80E1C8
 
 
-             +: LDA.W oamBuildHi,Y                              ;80E1C2|800771
+             +: LDA.W oamHiBuild,Y                              ;80E1C2|800771
                 ORA.W data_80E9AC,X                             ;80E1C5|80E9AC
 
-         .cont: STA.W oamBuildHi,Y                              ;80E1C8|800771
+         .cont: STA.W oamHiBuild,Y                              ;80E1C8|800771
                 REP #$30                                        ;80E1CB|
                 PLX                                             ;80E1CD|
                 PLY                                             ;80E1CE|
@@ -20125,7 +20275,7 @@ SetOamHiBit:
 ; --------------------------------------------------------
 ;  GetOamHiBit   [20 ins, returns RTS]
 ;    callers: MirrorObjectX, MirrorSpritesX, MirrorObjectY, MirrorSpritesY
-;    reads:     oamBuildHi
+;    reads:     oamHiBuild
 ;    calls:     AnimVM_TickObject, IntegrateVelocityClamped
 ;    operands: X = sprite index
 ;    Reads back one bit of the OAM high table for a sprite, masked the same way as SetOamHiBit.
@@ -20140,7 +20290,7 @@ GetOamHiBit:
                 LSR A                                           ;80E1D8|
                 LSR A                                           ;80E1D9|
                 TAX                                             ;80E1DA|
-                LDA.W oamBuildHi,X                              ;80E1DB|800771
+                LDA.W oamHiBuild,X                              ;80E1DB|800771
                 AND.W data_80E9AC,Y                             ;80E1DE|80E9AC
                 AND.W #$00FF                                    ;80E1E1|
                 PLX                                             ;80E1E4|
@@ -20244,10 +20394,10 @@ AnimOp_AddTileDelta:
          .loop: LDA.W spriteGroupFlags,Y                        ;80E259|8009F9
                 AND.W animSpriteMask                            ;80E25C|80038E
                 BEQ .skip                                       ;80E25F|80E26A
-                LDA.W oamSrcPriority,X                          ;80E261|800793
+                LDA.W oamSrcData,X                          ;80E261|800793
                 CLC                                             ;80E264|
                 ADC.B tmp34                                     ;80E265|000034
-                STA.W oamSrcPriority,X                          ;80E267|800793
+                STA.W oamSrcData,X                          ;80E267|800793
 
          .skip: INX                                             ;80E26A|
                 INX                                             ;80E26B|
@@ -20259,10 +20409,10 @@ AnimOp_AddTileDelta:
                 RTS                                             ;80E273|
 
 
-        .loop2: LDA.W oamSrcPriority,X                          ;80E274|800793
+        .loop2: LDA.W oamSrcData,X                          ;80E274|800793
                 CLC                                             ;80E277|
                 ADC.B tmp34                                     ;80E278|000034
-                STA.W oamSrcPriority,X                          ;80E27A|800793
+                STA.W oamSrcData,X                          ;80E27A|800793
                 INX                                             ;80E27D|
                 INX                                             ;80E27E|
                 INX                                             ;80E27F|
@@ -20296,7 +20446,7 @@ AnimOp_SetTiles:
                 CLC                                             ;80E2A4|
                 ADC.B tmp3A                                     ;80E2A5|00003A
                 SEP #$20                                        ;80E2A7|
-                STA.W oamSrcPriority,X                          ;80E2A9|800793
+                STA.W oamSrcData,X                          ;80E2A9|800793
                 XBA                                             ;80E2AC|
                 AND.B #$01                                      ;80E2AD|
                 STA.B tmp32                                     ;80E2AF|000032
@@ -20322,7 +20472,7 @@ AnimOp_SetTiles:
                 CLC                                             ;80E2CE|
                 ADC.B tmp3A                                     ;80E2CF|00003A
                 SEP #$20                                        ;80E2D1|
-                STA.W oamSrcPriority,X                          ;80E2D3|800793
+                STA.W oamSrcData,X                          ;80E2D3|800793
                 XBA                                             ;80E2D6|
                 AND.B #$01                                      ;80E2D7|
                 STA.B tmp32                                     ;80E2D9|000032
@@ -25110,128 +25260,6 @@ scanBoxPrepVerticalMod:
 
                 JSL.L Far_ScanAllPlacementsInBox
                 RTS
-
-
-; BuildSpriteOamP2:
-;                 LDY.W #$000C
-
-;     .loop:
-;                 LDA.W oamSrcAttr,Y
-;                 EOR.W #$0080
-;                 AND.W #$00E0
-;                 BNE .skip
-;                 TYA
-;                 ASL A
-;                 TAX
-;                 LDA.W oamSrcY,X
-;                 SBC.B player2CamY
-;                 CMP.W #$00E0
-;                 BCC +
-;                 CMP.W #$FFE0
-;                 BCC .skip
-;                 AND.W #$00FF
-
-;              +: XBA
-;                 STA.B tmp32
-;                 TXA
-;                 ASL A
-;                 PHA
-;                 LDA.W oamSrcX,X
-;                 PLX
-;                 SEC
-;                 SBC.B player2CamX
-;                 CMP.W #$0100
-;                 BCC .skip2
-;                 CMP.W #$FFC0
-;                 BCC .skip
-;                 AND.W #$00FF
-;                 ORA.B tmp32
-;                 STA.W p2oamBuildLo,X
-;                 LDA.W oamSrcPriority,X
-;                 STA.W p2ram_0573,X
-;                 TYA
-;                 LSR A
-;                 LSR A
-;                 TAX
-;                 LDA.W data_80E9B0,Y
-;                 AND.W #$00FF
-;                 ORA.W p2oamBuildHi,X
-;                 STA.W p2oamBuildHi,X
-;                 INY
-;                 CPY.W #$0080
-;                 BCC .loop
-;                 BRA SetupOamGpDmaCh1Ch4
-
-
-;          .skip: TYA
-;                 ASL A
-;                 ASL A
-;                 TAX
-;                 LDA.W #$E000
-;                 STA.W p2oamBuildLo,X
-;                 LDA.W oamSrcPriority,X
-;                 STA.W p2ram_0573,X
-;                 INY
-;                 CPY.W #$0080
-;                 BCC .loop
-;                 BRA SetupOamGpDmaCh1Ch4
-
-
-;         .skip2: ORA.B tmp32
-;                 STA.W p2oamBuildLo,X
-;                 LDA.W oamSrcPriority,X
-;                 STA.W p2ram_0573,X
-;                 TYA
-;                 LSR A
-;                 LSR A
-;                 TAX
-;                 LDA.W data_80E9B0,Y
-;                 EOR.W #$00FF
-;                 ORA.W #$FF00
-;                 AND.W p2oamBuildHi,X
-;                 STA.W p2oamBuildHi,X
-;                 INY
-;                 CPY.W #$0080
-;                 BEQ SetupOamGpDmaCh1Ch4
-;                 JMP.W .loop
-
-
-; SetupOamGpDmaCh1Ch4:
-;                 SEP #$20
-;                 LDX.W #$0571
-;                 STX.W A1TL1
-;                 LDX.W #$0200
-;                 STX.W DASL1
-;                 STZ.W DMAP1
-;                 LDA.B #$04
-;                 STA.W BBAD1
-;                 STZ.W A1B1
-;                 LDX.W #$0771
-;                 STX.W A1TL4
-;                 LDX.W #$0020
-;                 STX.W DASL4
-;                 STZ.W DMAP4
-;                 LDA.B #$04
-;                 STA.W BBAD4
-;                 STZ.W A1B4
-;                 REP #$20
-;                 RTS
-
-
-; p2OamDmaUpload:
-;                 SEP #$20
-;                 LDX.W #$0000
-;                 STX.W OAMADDL
-;                 LDA.B #$02
-;                 STA.W MDMAEN
-;                 LDX.W #$0100
-;                 STX.W OAMADDL
-;                 LDA.B #$10
-;                 STA.W MDMAEN
-;                 REP #$20
-;                 RTS
-
-
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

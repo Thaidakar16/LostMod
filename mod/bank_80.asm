@@ -20258,6 +20258,14 @@ BuildSpriteOamP2:
                                                                 ;INSERT|
 
 p2OamDmaUpload:
+                ;Save ch7 dma 
+                SEP #$20
+                LDX.W A1TL7     : PHX
+                LDX.W DASL7     : PHX
+                LDA.W A1B7      : PHA
+                LDA.W DMAP7     : PHA
+                LDA.W BBAD7     : PHA
+
                 REP #$30                                        ;INSERT|
                 LDA.W modFlags                                  ;INSERT|
                 AND.W #$0021                                    ;INSERT|
@@ -20277,6 +20285,14 @@ p2OamDmaUpload:
                 STX.W DASL7                                     ;INSERT|
                 LDA.B #$80                                      ;INSERT|
                 STA.W MDMAEN                                    ;INSERT|
+                
+                ;Restore ch7 dma
+                SEP #$20
+                PLA     : STA.W BBAD7
+                PLA     : STA.W DMAP7
+                PLA     : STA.W A1B7
+                PLX     : STX.W DASL7
+                PLX     : STX.W A1TL7
                 REP #$20                                        ;INSERT|
         .skip:  RTS
 ; --------------------------------------------------------
@@ -22420,10 +22436,14 @@ SpawnPlacementsInInitialView:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
                 JSR.W ComputeInitialViewBoxMod                  ;INSERT|
-                BRA +                                           ;INSERT|
+                JSR.W ScanAllPlacementsInBox 
+                JSR.W SwapP1P2vars
+                JSR.W ComputeInitialViewBoxMod
+                JSR.W SwapP1P2vars
+                JMP.W ScanAllPlacementsInBox
 
      .original: JSR.W ComputeInitialViewBox                     ;80EE7A|80EE80
-             +: JMP.W ScanAllPlacementsInBox                    ;80EE7D|80EF03
+                JMP.W ScanAllPlacementsInBox                    ;80EE7D|80EF03
 
 
 ; --------------------------------------------------------

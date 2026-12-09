@@ -10638,10 +10638,13 @@ data_slopeHeightTable:
 ;    calls:     input_80B965, sub_80BA02, sub_80B949, sub_80B435, SetupVramGpDmaCh6
 ; --------------------------------------------------------
 UpdateHud:
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE +
                 LDA.W gameModeFlags                             ;80B285|8019E3
                 BIT.W #$0001                                    ;80B288|
                 BEQ .exit                                       ;80B28B|80B29C
-                JSR.W input_80B965                              ;80B28D|80B965
+             +: JSR.W input_80B965                              ;80B28D|80B965
                 JSR.W sub_80BA02                                ;80B290|80BA02
                 JSR.W sub_80B949                                ;80B293|80B949
                 JSR.W sub_80B435                                ;80B296|80B435
@@ -11047,10 +11050,14 @@ sub_80B435:
 ;    calls:     selectMenuHandler
 ; --------------------------------------------------------
 checkSelectPause:
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE +
+
                 LDA.W gameModeFlags                             ;80B529|8019E3
                 BIT.W #$0001                                    ;80B52C|
                 BEQ .exit                                       ;80B52F|80B54D
-                LDA.W joy1Pressed                               ;80B531|8003C8
+             +: LDA.W joy1Pressed                               ;80B531|8003C8
                 BIT.W #$2000                                    ;80B534|
                 BEQ +                                           ;80B537|80B53F
                 LDX.W #$0000                                    ;80B539|
@@ -19834,8 +19841,33 @@ sub_80DFFC:
                 STZ.W oamHiBuild                                ;80E021|800771
                 STZ.W ram_0772                                  ;80E024|800772
                 STZ.W ram_0773                                  ;80E027|800773
-                REP #$30                                        ;80E02A|
-                RTS                                             ;80E02C|
+
+                LDA.W modFlags
+                BIT.B #$01
+                BEQ .exit
+
+                LDX.B #$03
+                LDA.B #$00
+      .p2loop2: STA.L p2oamHiBuild,X
+                INX
+                CPX.B #$20
+                BCC .p2loop2
+                LDX.B #$00
+                LDA.B #$E0
+
+      .p2loop3: STA.L p2oamLoBuildLo+1,X
+                INX
+                INX
+                INX
+                INX
+                CPX.B #$40
+                BCC .p2loop3
+                STZ.W p2oamHiBuild
+                STZ.W p2oamHiBuild+1
+                STZ.W p2oamHiBuild+2
+
+         .exit: REP #$30
+                RTS
 
 
 ; --------------------------------------------------------
@@ -20219,27 +20251,27 @@ BuildSpriteOamP2:
 
 
 p2OamDmaUpload:
-        REP #$30
-        LDA.W modFlags
-        AND.W #$0021
-        CMP.W #$0021
-        BNE .skip
-        SEP #$20
-        LDX.W #$0000
-        STX.W OAMADDL
-        LDX.W #p2oamLoBuildLo&$FFFF
-        STX.W A1TL7
-        LDA.B #$7E
-        STA.W A1B7
-        STZ.W DMAP7
-        LDA.B #$04
-        STA.W BBAD7
-        LDX.W #$0220
-        STX.W DASL7
-        LDA.B #$80
-        STA.W MDMAEN
-        REP #$20
-.skip:  RTS
+                REP #$30
+                LDA.W modFlags
+                AND.W #$0021
+                CMP.W #$0021
+                BNE .skip
+                SEP #$20
+                LDX.W #$0000
+                STX.W OAMADDL
+                LDX.W #p2oamLoBuildLo&$FFFF
+                STX.W A1TL7
+                LDA.B #$7E
+                STA.W A1B7
+                STZ.W DMAP7
+                LDA.B #$04
+                STA.W BBAD7
+                LDX.W #$0220
+                STX.W DASL7
+                LDA.B #$80
+                STA.W MDMAEN
+                REP #$20
+        .skip:  RTS
 ; --------------------------------------------------------
 ;  SetOamHiBit   [23 ins, returns RTS]
 ;    callers: AnimVM_Run, InitSpawnOamMirrorBits

@@ -22437,9 +22437,7 @@ SpawnPlacementsInInitialView:
                 BEQ .original                                   ;INSERT|
                 JSR.W ComputeInitialViewBoxMod                  ;INSERT|
                 JSR.W ScanAllPlacementsInBox 
-                JSR.W SwapP1P2vars
-                JSR.W ComputeInitialViewBoxMod
-                JSR.W SwapP1P2vars
+                JSR.W ComputeInitialViewBoxP2
                 JMP.W ScanAllPlacementsInBox
 
      .original: JSR.W ComputeInitialViewBox                     ;80EE7A|80EE80
@@ -22492,7 +22490,25 @@ ComputeInitialViewBoxMod:                                       ;INSERT|
                 SBC.W hudYOffset                                ;INSERT|
                 STA.B tmp3A                                     ;INSERT|
                 RTS
-                                                                ;INSERT|
+
+ComputeInitialViewBoxP2:
+                LDA.L player2CamX
+                SEC
+                SBC.W #$0010
+                STA.B tmp34
+                CLC
+                ADC.W #$0120
+                STA.B tmp36
+                LDA.L player2CamY
+                SEC
+                SBC.W #$0010
+                STA.B tmp38
+                CLC
+                ADC.W #$0090
+                SEC
+                SBC.W hudYOffset
+                STA.B tmp3A
+                RTS
 
 
 scanBoxPrepHorizontal:
@@ -23016,8 +23032,9 @@ DestroyObject:
                 LDA.W objFlags,Y                                ;80F0F2|800FC1
                 AND.W #$0100                                    ;80F0F5|
                 BEQ .exit                                       ;80F0F8|80F11E
+
+                ;Spawn object (probably for the gravestones?)
                 PHY                                             ;80F0FA|
-                JSR.W ComputeInitialViewBox                     ;80F0FB|80EE80
                 LDX.W objPlacementIdx,Y                         ;80F0FE|801101
                 LDA.W #$000E                                    ;80F101|
                 STA.B mulMultiplicand                           ;80F104|0000AC
@@ -23029,8 +23046,21 @@ DestroyObject:
                 PHA                                             ;80F111|
                 LDA.W #$FFFF                                    ;80F112|
                 STA.B curObjIdx                                 ;80F115|000042
+
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ .orignalBox
+
+                JSR.W ComputeInitialViewBoxMod
+                JSR.W TrySpawnPlacementIfInBox
+                JSR.W ComputeInitialViewBoxP2
+                JSR.W TrySpawnPlacementIfInBox
+                BRA .done
+
+   .orignalBox: JSR.W ComputeInitialViewBox                     ;MOVED FROM ORIGNAL SPOT
                 JSR.W TrySpawnPlacementIfInBox                  ;80F117|80EF35
-                PLA                                             ;80F11A|
+
+         .done: PLA                                             ;80F11A|
                 STA.B curObjIdx                                 ;80F11B|000042
                 PLY                                             ;80F11D|
 

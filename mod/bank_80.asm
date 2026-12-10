@@ -939,10 +939,15 @@ p2bg2ScrollYLo          = $7E385C
 p2bg2ScrollYHi          = $7E385D
 
 
-;The p2 oam tables start here and end a bit before the col staging.
-p2oamLoBuildLo          = $7E3C00
-p2oamLoBuildHi          = $7E3C02
-p2oamHiBuild            = $7E3E00
+;Now using a double buffer system. This will allow us to sync our scroll with our OAM.
+; buffer A = $7E39D0, buffer B = $7E3C00 (stride $230)
+; per buffer start: +$000 low table, +$200 high table, +$228 scroll block (4 words)
+p2oamLoBuildLo  = $7E39D0
+p2oamLoBuildHi  = $7E39D2
+p2oamHiBuild    = $7E3BD0
+p2oamScroll     = $7E3BF8
+p2oamPubOfs     = $7E385E     ; published buffer's offset: $0000 or $0230
+p2oamLatchOfs   = $7E3860     ; the offset the IRQ latched, or $FFFF
 
 ;i could probably use 0x38E0 to 0x39FF for the columns.
 ;but, we could also use the original queuing space! either work and ill make it easy to switch
@@ -3367,30 +3372,32 @@ SEAM_END_LINE   = 115     ; E
 
 
 modIrqSetup:
-                LDA.W p2ScrollDirty                             ;INSERT|
-                BEQ .exit                                       ;INSERT|
-                STZ.W p2ScrollDirty                             ;INSERT|
-                REP #$20                                        ;INSERT|
-                LDA.L bg1Cam2X                                  ;INSERT|
+                REP #$30                                        ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                AND.W #$0021                                    ;INSERT|
+                CMP.W #$0021                                    ;INSERT|
+                BEQ .go                                         ;INSERT|
+                LDA.W #$FFFF                                    ;INSERT|
+                STA.L p2oamLatchOfs                             ;INSERT|
+                SEP #$30                                        ;INSERT|
+                RTS
+           .go: LDA.L p2oamPubOfs                               ;INSERT|
+                STA.L p2oamLatchOfs                             ;INSERT|
+                TAX
+                LDA.L p2oamScroll,X                             ;INSERT|
                 CLC
                 ADC.W shakeOffsetX                              ;INSERT|
                 STA.L p2bg1ScrollXLo                            ;INSERT|
-
-                LDA.L bg1Cam2Y                                  ;INSERT|
+                LDA.L p2oamScroll+2,X                           ;INSERT|
                 CLC
                 ADC.W shakeOffsetY                              ;INSERT|
                 STA.L p2bg1ScrollYLo                            ;INSERT|
-
-                LDA.L bg2Cam2X                                  ;INSERT|
+                LDA.L p2oamScroll+4,X                           ;INSERT|
                 STA.L p2bg2ScrollXLo                            ;INSERT|
-
-                LDA.L bg2Cam2Y                                  ;INSERT|
+                LDA.L p2oamScroll+6,X                           ;INSERT|
                 STA.L p2bg2ScrollYLo                            ;INSERT|
-
-                SEP #$20                                        ;INSERT|
-         .exit: RTS
-                                                                ;INSERT|
-
+                SEP #$30                                        ;INSERT|
+                RTS                                             ;INSERT|
 modIrqBlankApply:
                 JSR.W WaitForHBlank                             ;INSERT|
                 LDA.B #$8F                                      ;INSERT|
@@ -3422,8 +3429,7 @@ modIrqBlankApply:
 
                 JSR.W p2OamDmaUpload                            ;INSERT|
 
-                RTS
-                                                                ;INSERT|
+                RTS                                             ;INSERT|
 
 modIrqUnblank:
                 JSR.W WaitForHBlank                             ;INSERT|
@@ -6543,9 +6549,9 @@ SwapP1P2vars:
                 EOR.W #$0002                                    ;INSERT|
                 STA.W modFlags                                  ;INSERT|
 
-                PLB
+                PLB                                             ;INSERT|
                 PLX                                             ;INSERT|
-                PLA
+                PLA                                             ;INSERT|
                 RTS                                             ;INSERT|
 ; --------------------------------------------------------
 ;  sub_809CA6   [32 ins, returns RTS]
@@ -10638,9 +10644,9 @@ data_slopeHeightTable:
 ;    calls:     input_80B965, sub_80BA02, sub_80B949, UpdateHudHealth, SetupHudGfxDma
 ; --------------------------------------------------------
 UpdateHud:
-                LDA.W modFlags                                  ;INSERT|
-                BIT.W #$0001                                    ;INSERT|
-                BNE +                                           ;INSERT|
+                ; LDA.W modFlags                                ;INSERT|
+                ; BIT.W #$0001                                  ;INSERT|
+                ; BNE +                                         ;INSERT|
                 LDA.W gameModeFlags                             ;80B285|8019E3
                 BIT.W #$0001                                    ;80B288|
                 BEQ .exit                                       ;80B28B|80B29C
@@ -10694,9 +10700,9 @@ InitHud:
                 STZ.W hudGfxDmaPending                          ;80B2CE|800453
                 LDA.W #$0002                                    ;80B2D1|
                 STA.W dialogMinTileRow                          ;80B2D4|800342
-                LDA.W modFlags                                  ;INSERT|
-                BIT.W #$0001                                    ;INSERT|
-                BNE +                                           ;INSERT|
+                ; LDA.W modFlags                                ;INSERT|
+                ; BIT.W #$0001                                  ;INSERT|
+                ; BNE +                                         ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
@@ -11057,9 +11063,9 @@ UpdateHudHealth:
 ;    calls:     selectMenuHandler
 ; --------------------------------------------------------
 checkSelectPause:
-                LDA.W modFlags                                  ;INSERT|
-                BIT.W #$0001                                    ;INSERT|
-                BNE +                                           ;INSERT|
+                ; LDA.W modFlags                                ;INSERT|
+                ; BIT.W #$0001                                  ;INSERT|
+                ; BNE +                                         ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B529|8019E3
                 BIT.W #$0001                                    ;80B52C|
@@ -19853,29 +19859,33 @@ sub_80DFFC:
                 BIT.B #$01                                      ;INSERT|
                 BEQ .exit                                       ;INSERT|
 
-                LDX.B #$03                                      ;INSERT|
-                LDA.B #$00                                      ;INSERT|
-      .p2loop2: STA.L p2oamHiBuild,X                            ;INSERT|
-                INX
-                CPX.B #$20                                      ;INSERT|
-                BCC .p2loop2                                    ;INSERT|
-                LDX.B #$00                                      ;INSERT|
+                REP #$10                        ; 16-bit X (A stays 8-bit)
                 LDA.B #$E0                                      ;INSERT|
+                LDX.W #$0000                    ; buffer A, sprites 0-15 Y = $E0
+      .p2a:     STA.L p2oamLoBuildLo+1,X                        ;INSERT|
+                INX
+                INX                                             ;INSERT|
+                INX
+                INX                                             ;INSERT|
+                CPX.W #$0040                                    ;INSERT|
+                BCC .p2a                                        ;INSERT|
 
-      .p2loop3: STA.L p2oamLoBuildLo+1,X                        ;INSERT|
+                LDX.W #$0230                    ; buffer B
+      .p2b:     STA.L p2oamLoBuildLo+1,X                        ;INSERT|
                 INX
                 INX                                             ;INSERT|
                 INX
                 INX                                             ;INSERT|
-                CPX.B #$40                                      ;INSERT|
-                BCC .p2loop3                                    ;INSERT|
-                STZ.W p2oamHiBuild                              ;INSERT|
-                STZ.W p2oamHiBuild+1                            ;INSERT|
-                STZ.W p2oamHiBuild+2                            ;INSERT|
+                CPX.W #$0270                                    ;INSERT|
+                BCC .p2b                                        ;INSERT|
+
+                REP #$20                        ; no P2 latch yet
+                LDA.W #$FFFF                                    ;INSERT|
+                STA.L p2oamLatchOfs                             ;INSERT|
+                SEP #$20                                        ;INSERT|
 
          .exit: REP #$30                                        ;INSERT|
-                RTS
-                                                                ;INSERT|
+                RTS                                             ;INSERT|
 
 ; --------------------------------------------------------
 ;  UpdateOAMPosition   [13 ins, returns RTS]
@@ -20161,33 +20171,38 @@ OamDmaUpload:
 ; P2 OAM FUNCTIONS:
 
 BuildSpriteOamP2:
-                LDX.W #$001E                                    ;INSERT|
-       .copyHi: LDA.W oamHiBuild,X                              ;INSERT|
+                LDA.L p2oamPubOfs                               ;INSERT|
+                EOR.W #$0230                                    ;INSERT|
+                STA.W modTmp0       ;Change buffer offset
+
+                LDY.W #$001E                                    ;INSERT|
+       .copyHi: TYA                                             ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.W modTmp0                                   ;INSERT|
+                TAX                                             ;INSERT|
+                LDA.W oamHiBuild,Y                              ;INSERT|
                 STA.L p2oamHiBuild,X                            ;INSERT|
-                DEX
-                DEX                                             ;INSERT|
+                DEY : DEY                                       ;INSERT|
                 BPL .copyHi                                     ;INSERT|
-        
+
                 LDY.W #$000C                                    ;INSERT|
     .loop:
                 LDA.W oamSrcAttr,Y                              ;INSERT|
                 EOR.W #$0080                                    ;INSERT|
                 AND.W #$00E0                                    ;INSERT|
-                BNE .skip                                       ;INSERT|
-                TYA
+                BEQ +                                           ;INSERT|
+                JMP.W .skip                                     ;INSERT|
+             +: TYA
                 ASL A                                           ;INSERT|
                 TAX
                 LDA.W oamSrcY,X                                 ;INSERT|
-                SBC.L player2CamY                               ;INSERT|
+                SBC.L player2CamY           ; carry is 0 from the ASL
+                CLC
+                ADC.W #$0070                                    ;INSERT|
                 CMP.W #$00E0                                    ;INSERT|
                 BCC +                                           ;INSERT|
-                CMP.W #$FFE0                                    ;INSERT|
-                BCC .skip                                       ;INSERT|
-                AND.W #$00FF                                    ;INSERT|
-
-             +: CLC
-                ADC.W #$0070                                    ;INSERT|
-                XBA
+                JMP.W .skip                                     ;INSERT|
+             +: XBA
                 STA.B tmp32                                     ;INSERT|
                 TXA
                 ASL A                                           ;INSERT|
@@ -20199,15 +20214,26 @@ BuildSpriteOamP2:
                 CMP.W #$0100                                    ;INSERT|
                 BCC .skip2                                      ;INSERT|
                 CMP.W #$FFC0                                    ;INSERT|
-                BCC .skip                                       ;INSERT|
-                AND.W #$00FF                                    ;INSERT|
+                BCS +                                           ;INSERT|
+                JMP.W .skip                                     ;INSERT|
+             +: AND.W #$00FF                                    ;INSERT|
                 ORA.B tmp32                                     ;INSERT|
-                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 LDA.W oamSrcData,X                              ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                TXA
+                CLC                                             ;INSERT|
+                ADC.W modTmp0                                   ;INSERT|
+                TAX
+                LDA.B tmp34                                     ;INSERT|
+                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                LDA.B tmp36                                     ;INSERT|
                 STA.L p2oamLoBuildHi,X                          ;INSERT|
                 TYA
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
+                CLC
+                ADC.W modTmp0                                   ;INSERT|
                 TAX
                 LDA.W data_80E9B0,Y                             ;INSERT|
                 AND.W #$00FF                                    ;INSERT|
@@ -20215,32 +20241,45 @@ BuildSpriteOamP2:
                 STA.L p2oamHiBuild,X                            ;INSERT|
                 INY
                 CPY.W #$0080                                    ;INSERT|
-                BCC .loop                                       ;INSERT|
-                BRA .exit                                       ;INSERT|
-
+                BCS .exit                                       ;INSERT|
+                JMP.W .loop                                     ;INSERT|
 
          .skip: TYA
                 ASL A                                           ;INSERT|
                 ASL A                                           ;INSERT|
                 TAX
+                LDA.W oamSrcData,X                              ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                TXA
+                CLC                                             ;INSERT|
+                ADC.W modTmp0                                   ;INSERT|
+                TAX
                 LDA.W #$E000                                    ;INSERT|
                 STA.L p2oamLoBuildLo,X                          ;INSERT|
-                LDA.W oamSrcData,X                              ;INSERT|
+                LDA.B tmp36                                     ;INSERT|
                 STA.L p2oamLoBuildHi,X                          ;INSERT|
                 INY
                 CPY.W #$0080                                    ;INSERT|
-                BCS +                                           ;INSERT|
+                BCS .exit                                       ;INSERT|
                 JMP.W .loop                                     ;INSERT|
-             +: BRA .exit                                       ;INSERT|
-
 
         .skip2: ORA.B tmp32                                     ;INSERT|
-                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 LDA.W oamSrcData,X                              ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                TXA
+                CLC                                             ;INSERT|
+                ADC.W modTmp0                                   ;INSERT|
+                TAX
+                LDA.B tmp34                                     ;INSERT|
+                STA.L p2oamLoBuildLo,X                          ;INSERT|
+                LDA.B tmp36                                     ;INSERT|
                 STA.L p2oamLoBuildHi,X                          ;INSERT|
                 TYA
                 LSR A                                           ;INSERT|
                 LSR A                                           ;INSERT|
+                CLC
+                ADC.W modTmp0                                   ;INSERT|
                 TAX
                 LDA.W data_80E9B0,Y                             ;INSERT|
                 EOR.W #$00FF                                    ;INSERT|
@@ -20252,30 +20291,47 @@ BuildSpriteOamP2:
                 BEQ .exit                                       ;INSERT|
                 JMP.W .loop                                     ;INSERT|
 
-         .exit: LDA.W #$0020                                    ;INSERT|
+         .exit: LDX.W modTmp0               ; scroll snapshot from the same cameras (to always align the scroll with the OAM)
+                LDA.L player2CamX                               ;INSERT|
+                STA.L p2oamScroll,X                             ;INSERT|
+                LDA.L player2CamY                               ;INSERT|
+                SEC
+                SBC.W #$0070                                    ;INSERT|
+                STA.L p2oamScroll+2,X                           ;INSERT|
+                LDA.L parallax2CamX                             ;INSERT|
+                STA.L p2oamScroll+4,X                           ;INSERT|
+                LDA.L parallax2CamY                             ;INSERT|
+                SEC
+                SBC.W #$0070                                    ;INSERT|
+                STA.L p2oamScroll+6,X                           ;INSERT|
+                LDA.W modTmp0               ; publish: the IRQ will only see the
+                STA.L p2oamPubOfs           ; most recently compelted buffer
+                LDA.W #$0020                                    ;INSERT|
                 TSB.W modFlags                                  ;INSERT|
-                RTS
-                                                                ;INSERT|
+                RTS                                             ;INSERT|
 
 p2OamDmaUpload:
-                ;Save ch7 dma 
-                SEP #$20
-                LDX.W A1TL7     : PHX
-                LDX.W DASL7     : PHX
-                LDA.W A1B7      : PHA
-                LDA.W DMAP7     : PHA
-                LDA.W BBAD7     : PHA
 
                 REP #$30                                        ;INSERT|
-                LDA.W modFlags                                  ;INSERT|
-                AND.W #$0021                                    ;INSERT|
-                CMP.W #$0021                                    ;INSERT|
-                BNE .skip                                       ;INSERT|
+                LDA.L p2oamLatchOfs                             ;INSERT|
+                CMP.W #$FFFF                                    ;INSERT|
+                BEQ .skip                                       ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.W #p2oamLoBuildLo&$FFFF                     ;INSERT|
+                TAY                                             ;INSERT|
                 SEP #$20                                        ;INSERT|
+
+                ;Save ch7 dma 
+                LDX.W A1TL7     : PHX                           ;INSERT|
+                LDX.W DASL7     : PHX                           ;INSERT|
+                LDA.W A1B7      : PHA                           ;INSERT|
+                LDA.W DMAP7     : PHA                           ;INSERT|
+                LDA.W BBAD7     : PHA                           ;INSERT|
+
+
                 LDX.W #$0000                                    ;INSERT|
                 STX.W OAMADDL                                   ;INSERT|
-                LDX.W #p2oamLoBuildLo&$FFFF                     ;INSERT|
-                STX.W A1TL7                                     ;INSERT|
+                STY.W A1TL7                                     ;INSERT|
                 LDA.B #$7E                                      ;INSERT|
                 STA.W A1B7                                      ;INSERT|
                 STZ.W DMAP7                                     ;INSERT|
@@ -20287,12 +20343,12 @@ p2OamDmaUpload:
                 STA.W MDMAEN                                    ;INSERT|
                 
                 ;Restore ch7 dma
-                SEP #$20
-                PLA     : STA.W BBAD7
-                PLA     : STA.W DMAP7
-                PLA     : STA.W A1B7
-                PLX     : STX.W DASL7
-                PLX     : STX.W A1TL7
+                SEP #$20                                        ;INSERT|
+                PLA     : STA.W BBAD7                           ;INSERT|
+                PLA     : STA.W DMAP7                           ;INSERT|
+                PLA     : STA.W A1B7                            ;INSERT|
+                PLX     : STX.W DASL7                           ;INSERT|
+                PLX     : STX.W A1TL7                           ;INSERT|
                 REP #$20                                        ;INSERT|
         .skip:  RTS
 ; --------------------------------------------------------
@@ -22436,9 +22492,9 @@ SpawnPlacementsInInitialView:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
                 JSR.W ComputeInitialViewBoxMod                  ;INSERT|
-                JSR.W ScanAllPlacementsInBox 
-                JSR.W ComputeInitialViewBoxP2
-                JMP.W ScanAllPlacementsInBox
+                JSR.W ScanAllPlacementsInBox                    ;INSERT|
+                JSR.W ComputeInitialViewBoxP2                   ;INSERT|
+                JMP.W ScanAllPlacementsInBox                    ;INSERT|
 
      .original: JSR.W ComputeInitialViewBox                     ;80EE7A|80EE80
                 JMP.W ScanAllPlacementsInBox                    ;80EE7D|80EF03
@@ -22489,27 +22545,27 @@ ComputeInitialViewBoxMod:                                       ;INSERT|
                 SEC
                 SBC.W hudYOffset                                ;INSERT|
                 STA.B tmp3A                                     ;INSERT|
-                RTS
+                RTS                                             ;INSERT|
 
 ComputeInitialViewBoxP2:
-                LDA.L player2CamX
+                LDA.L player2CamX                               ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp34
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp34                                     ;INSERT|
                 CLC
-                ADC.W #$0120
-                STA.B tmp36
-                LDA.L player2CamY
+                ADC.W #$0120                                    ;INSERT|
+                STA.B tmp36                                     ;INSERT|
+                LDA.L player2CamY                               ;INSERT|
                 SEC
-                SBC.W #$0010
-                STA.B tmp38
+                SBC.W #$0010                                    ;INSERT|
+                STA.B tmp38                                     ;INSERT|
                 CLC
-                ADC.W #$0090
+                ADC.W #$0090                                    ;INSERT|
                 SEC
-                SBC.W hudYOffset
-                STA.B tmp3A
+                SBC.W hudYOffset                                ;INSERT|
+                STA.B tmp3A                                     ;INSERT|
                 RTS
-
+                                                 ;INSERT|
 
 scanBoxPrepHorizontal:
 ; --------------------------------------------------------
@@ -23047,15 +23103,15 @@ DestroyObject:
                 LDA.W #$FFFF                                    ;80F112|
                 STA.B curObjIdx                                 ;80F115|000042
 
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ .orignalBox
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BEQ .orignalBox                                 ;INSERT|
 
-                JSR.W ComputeInitialViewBoxMod
-                JSR.W TrySpawnPlacementIfInBox
-                JSR.W ComputeInitialViewBoxP2
-                JSR.W TrySpawnPlacementIfInBox
-                BRA .done
+                JSR.W ComputeInitialViewBoxMod                  ;INSERT|
+                JSR.W TrySpawnPlacementIfInBox                  ;INSERT|
+                JSR.W ComputeInitialViewBoxP2                   ;INSERT|
+                JSR.W TrySpawnPlacementIfInBox                  ;INSERT|
+                BRA .done                                       ;INSERT|
 
    .orignalBox: JSR.W ComputeInitialViewBox                     ;MOVED FROM ORIGNAL SPOT
                 JSR.W TrySpawnPlacementIfInBox                  ;80F117|80EF35

@@ -40,7 +40,7 @@
                 we will come back here later.
             fixed it!
 
-### I need to set up the secondary camera
+### I need to set up the secondary camera (DONE!)
 I have NO idea how I will do this.
 But I finished the scrolling and this is the next big step!
 
@@ -69,5 +69,19 @@ The things that the second camera needs are:
 
 
 ### I need to add the hud sidebar
+Hud time!
+To start, I will go through the hud update and the hud init functions. From there, I will need to allow some things to run and others not.
+
+Well, I forgot about **THE GIANT BLACK LINE** through the screen... That will go through the hud. 
+
+On top of that, there is like, barely enough time during nmi to do everything, as in i removed code that was redundant that took 2-3 scanlines and that fixed a visible glitch.
+
+In order to do the hud and not make the black bar look bad, I have redesigned it so that between the profile and inventory of each viking is a black bar. To do this black bar, I could use a black sprite, but that would require vram space. I could use BG3 (it has priority over everything), but I worry that the text box color math would mess it up. So, I will use a window. 
+The game has windowing code that uses window 1 and DMA channel 3. I need to be able to run both the window effect that the game does and my hud window. That means I have to use window 2. I'll also need another DMA channel. I just fought for one for the OAM, so this is a problem. However, the original window wipe window only ever runs during transitions, and transitions stop the backgrounds from scrolling. So, I tried running the window wipe HDMA on the same channel as the tilemap updating channel, and without any tweaks, it works! This means I can use the original channel that window 1 used for my new window 2 logic!
+
+
+### I need to fix smaller systems.
+
+### I need to optimize.
 
 ### I need to add conveniences.

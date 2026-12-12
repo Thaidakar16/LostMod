@@ -765,7 +765,7 @@ UpdateAllAutoVikingSwaps    = $81822C
 UpdateScreenShake           = $81815B
 farsub_81812B               = $81812B
 UNREACH_8185AD              = $8185AD
-UNREACH_8185AE              = $8185AE
+CircleHdmaTables            = $8185AE
 UNREACH_8185EA              = $8185EA
 
 sub_850000                  = $850000
@@ -938,6 +938,7 @@ p2bg2ScrollXHi          = $7E385B
 p2bg2ScrollYLo          = $7E385C
 p2bg2ScrollYHi          = $7E385D
 
+hudWindowRight          = $7E3860
 
 ;Now using a double buffer system. This will allow us to sync our scroll with our OAM.
 ; buffer A = $7E39D0, buffer B = $7E3C00 (stride $230)
@@ -1122,7 +1123,7 @@ Boot_ClearWram:
         .loop4: STA.W $3800,Y                                   ;INSERT|
                 INY
                 INY                                             ;INSERT|
-                CPY.W #$0060                                    ;INSERT|
+                CPY.W #$0062                                    ;INSERT|
                 BCC .loop4                                      ;INSERT|
 
                 PLB
@@ -1169,9 +1170,9 @@ MainLoop:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowActiveViking                  ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step1                   ;8080A6|80E02D      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080A9|80E0B7      ;Might be relevant
@@ -1191,9 +1192,9 @@ MainLoop:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowStep2                         ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step2                   ;8080C2|80E032      ;Might be relevant
                 JSR.W BuildSpriteOam                            ;8080C5|80E0B7      ;Might be relevant
@@ -1212,9 +1213,9 @@ MainLoop:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowStep3                         ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W FlagOffscreenObjects                      ;8080DB|80F018      ;Adjust flagging system
                 JSR.W RefillTilemapsOnScroll                    ;8080DE|80C080      ;Rerun
@@ -3768,9 +3769,9 @@ WindowWipeThenHdmaOff:
                 LDY.W #$0000                                    ;808E51|
                 LDX.W #$0000                                    ;808E54|
 
-         .loop: LDA.L UNREACH_8185AE,X                          ;808E57|8185AE
+         .loop: LDA.L CircleHdmaTables,X                        ;808E57|8185AE
                 JSR.W StartWindowWipeHdma                       ;808E5B|808EE0
-                LDA.L UNREACH_8185AE,X                          ;808E5E|8185AE
+                LDA.L CircleHdmaTables,X                        ;808E5E|8185AE
                 JSR.W StartWindowWipeHdma                       ;808E62|808EE0
                 INX                                             ;808E65|
                 INX                                             ;808E66|
@@ -3780,11 +3781,19 @@ WindowWipeThenHdmaOff:
                 JSR.W WaitForVBlankStart                        ;808E6D|808DD5
                 JSR.W WaitForVBlankEnd                          ;808E70|808DED
                 JSR.W WaitForVBlankStart                        ;808E73|808DD5
+                LDA.W modFlags                                  ;INSERT|
+                BIT.B #$01                                      ;INSERT|
+                BNE +                                           ;INSERT|
+
                 LDA.B #$00                                      ;808E76|
                 STA.W HDMAEN                                    ;808E78|80420C   ; enable HDMA channels (HDMAEN)   ; HDMAEN=$00: this write DISABLES HDMA (final state after the 808EE0 wipe loop). Existing annotation 'enable HDMA' is wrong.
                 REP #$20                                        ;808E7B|
                 RTS                                             ;808E7D|
 
+             +: LDA.B #$08                                      ;INSERT|
+                STA.W HDMAEN                                    ;INSERT|
+                REP #$20                                        ;INSERT|
+                RTS                                             ;INSERT|
 
 ; --------------------------------------------------------
 ;  hdma_808E7E   [37 ins, returns RTS]
@@ -3811,9 +3820,9 @@ hdma_808E7E:
                 LDY.W #$0002                                    ;808E9C|
                 LDX.W #$0000                                    ;808E9F|
 
-         .loop: LDA.L UNREACH_8185AE,X                          ;808EA2|8185AE
+         .loop: LDA.L CircleHdmaTables,X                        ;808EA2|8185AE
                 JSR.W StartWindowWipeHdma                       ;808EA6|808EE0
-                LDA.L UNREACH_8185AE,X                          ;808EA9|8185AE
+                LDA.L CircleHdmaTables,X                        ;808EA9|8185AE
                 JSR.W StartWindowWipeHdma                       ;808EAD|808EE0
                 INX                                             ;808EB0|
                 INX                                             ;808EB1|
@@ -3828,9 +3837,9 @@ hdma_808E7E:
                 LDA.B #$8F                                      ;808EC6|
                 STA.W INIDISP                                   ;808EC8|802100
                 STZ.W inidispShadow                             ;808ECB|800330
-                LDA.W data_808F34                               ;808ECE|808F34
+                LDA.W window12Tbl                               ;808ECE|808F34
                 STA.W W12SEL                                    ;808ED1|802123
-                LDA.W data_808F35                               ;808ED4|808F35
+                LDA.W window34Tbl                               ;808ED4|808F35
                 STA.W W34SEL                                    ;808ED7|802124
                 STA.W WOBJSEL                                   ;808EDA|802125
                 REP #$20                                        ;808EDD|
@@ -3850,12 +3859,17 @@ StartWindowWipeHdma:
                 SEP #$30                                        ;808EE2|
                 JSR.W WaitForVBlankEnd                          ;808EE4|808DED
                 JSR.W WaitForVBlankStart                        ;808EE7|808DD5
+
+                LDA.W modFlags                                  ;INSERT|
+                BIT.B #$01                                      ;INSERT|
+                BNE .mod                                        ;INSERT|
+
                 LDA.B #$00                                      ;808EEA|
                 STA.W HDMAEN                                    ;808EEC|80420C   ; enable HDMA channels (HDMAEN)
                 STA.W MDMAEN                                    ;808EEF|80420B   ; trigger GP-DMA (MDMAEN)
-                LDA.W data_808F34,Y                             ;808EF2|808F34
+                LDA.W window12Tbl,Y                             ;808EF2|808F34
                 STA.W W12SEL                                    ;808EF5|802123
-                LDA.W data_808F35,Y                             ;808EF8|808F35
+                LDA.W window34Tbl,Y                             ;808EF8|808F35
                 STA.W W34SEL                                    ;808EFB|802124
                 STA.W WOBJSEL                                   ;808EFE|802125
                 STZ.W WBGLOG                                    ;808F01|80212A
@@ -3863,16 +3877,16 @@ StartWindowWipeHdma:
                 LDA.B #$17                                      ;808F07|
                 STA.W TMW                                       ;808F09|80212E
                 LDA.B #$09                                      ;808F0C|
-                STA.W DMAP3                                     ;808F0E|804330   ; Window-wipe HDMA: DMAP3=$09, BBAD3=$26 ($2126 WH0 write-twice), then HDMAEN=$08 (ch3).
+                STA.W DMAP0                                     ;808F0E|804330   ; Window-wipe HDMA: DMAP3=$09, BBAD3=$26 ($2126 WH0 write-twice), then HDMAEN=$08 (ch3).
                 LDA.B #$26                                      ;808F11|
-                STA.W BBAD3                                     ;808F13|804331
+                STA.W BBAD0                                     ;808F13|804331
                 REP #$30                                        ;808F16|
                 PLA                                             ;808F18|
-                STA.W A1TL3                                     ;808F19|804332
+                STA.W A1TL0                                     ;808F19|804332
                 SEP #$30                                        ;808F1C|
                 LDA.B #$01                                      ;808F1E|
-                STA.W A1B3                                      ;808F20|804334
-                LDA.B #$08                                      ;808F23|
+                STA.W A1B0                                      ;808F20|804334
+                LDA.B #$01                                      ;808F23|
                 STA.W HDMAEN                                    ;808F25|80420C   ; enable HDMA channels (HDMAEN)
                 LDA.B #$0F                                      ;808F28|
                 STA.W INIDISP                                   ;808F2A|802100
@@ -3881,13 +3895,54 @@ StartWindowWipeHdma:
                 PLX                                             ;808F32|
                 RTS                                             ;808F33|
 
+    .mod:
+                LDA.B #$08                                      ;INSERT|
+                STA.W HDMAEN                                    ;INSERT|
+                STZ.W MDMAEN                                    ;INSERT|
+                LDA.W modWindow12Tbl,Y                          ;INSERT|
+                STA.W W12SEL                                    ;INSERT|
+                LDA.W modWindow34Tbl,Y                             ;INSERT|
+                STA.W W34SEL                                    ;INSERT|
+                STA.W WOBJSEL                                   ;INSERT|
+                STZ.W WBGLOG                                    ;INSERT|
+                STZ.W WOBJLOG                                   ;INSERT|
+                LDA.B #$17                                      ;INSERT|
+                STA.W TMW                                       ;INSERT|
+                LDA.B #$09                                      ;INSERT|
+                STA.W DMAP0                                     ;INSERT|
+                LDA.B #$26                                      ;INSERT|
+                STA.W BBAD0                                     ;INSERT|
+                REP #$30                                        ;INSERT|
+                PLA                                             ;INSERT|
+                STA.W A1TL0                                     ;INSERT|
+                SEP #$30                                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W A1B0                                      ;INSERT|
+                LDA.B #$09                                      ;INSERT|
+                STA.W HDMAEN                                    ;INSERT|
+                LDA.B #$0F                                      ;INSERT|
+                STA.W INIDISP                                   ;INSERT|
+                STA.W inidispShadow                             ;INSERT|
+                REP #$30                                        ;INSERT|
+                PLX                                             ;INSERT|
+                RTS                                             ;INSERT|
 
-data_808F34:
+window12Tbl:
                        db $33                                   ;808F34|
-data_808F35:
+window34Tbl:
                        db $03                                   ;808F35|
-                       db $22                                   ;808F36|
+
+;other values of the above (33 and 03 or 22 and 02)
+                       db $22                                   ;808F36| 
                        db $02                                   ;808F37|
+
+modWindow12Tbl:
+                       db $BB                                   ;INSERT|
+modWindow34Tbl:
+                       db $0B                                   ;INSERT|
+
+                       db $AA                                   ;INSERT|
+                       db $0A                                   ;INSERT|
 
 ; --------------------------------------------------------
 ;  ppucfg_808F38   [13 ins, returns RTS]
@@ -5954,8 +6009,8 @@ ScreenReinitHdmaOff:
                 STA.W prevLevelIndex                            ;809B21|8019BF
                 LDA.W targetLevelIndex                          ;809B24|8019DD
                 STA.W levelIndex                                ;809B27|8019C1
-                JSR.W modFlagSet                                ;INSERT|
-             +: JSR.W sub_809B89                                ;809B2A|809B89
+                JSL.L modVarsSet                                ;INSERT|
+                JSR.W sub_809B89                                ;809B2A|809B89
                 JSR.W oam_809BC3                                ;809B2D|809BC3
                 LDX.W #$0000                                    ;809B30|
                 JSR.W sub_809C5C                                ;809B33|809C5C
@@ -5977,9 +6032,9 @@ ScreenReinitHdmaOff:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W ComputeCameras                            ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W LatchBgScroll                             ;809B63|80BFE0
                 JSR.W ppucfg_809EE2                             ;809B66|809EE2
@@ -5990,39 +6045,6 @@ ScreenReinitHdmaOff:
                 JSR.W RunGameplayFrame_NoBlank                  ;809B75|80A0A3
                 JMP.W ClearInputState                           ;809B78|809243
 
-
-;There is most definitely a better place to put this subroutine, referring both to the place in the file, and where it is executed in reint
-;But I can't be bothered.
-modFlagSet:
-                ;some of these pushes are probably not necessary, but again, I don't care.
-                PHA
-                PHX                                             ;INSERT|
-                PHY
-                                                                ;INSERT|
-                STZ.W modFlags                                  ;INSERT|
-
-                LDA.W numPlayers                                ;INSERT|
-                CMP.W #$0001                                    ;INSERT|
-                BEQ .exit       ;do not enable in single player mode
-
-                LDA.W levelIndex                                ;INSERT|
-                CMP.W #$0025                                    ;INSERT|
-                BCS .exit       ;do not enable if in level index is 0x25 or higher
-
-                LDA.W #$0001                                    ;INSERT|
-                STA.W modFlags                                  ;INSERT|
-
-                ;IDK if this is the best place for this, but it works...
-                LDA.W #SEAM_SETUP_LINE                          ;INSERT|
-                STA.W VTIMEL                                    ;INSERT|
-                LDA.W #$0000                                    ;INSERT|
-                STA.L modIrqPhase                               ;INSERT|
-
-
-         .exit: PLY
-                PLX                                             ;INSERT|
-                PLA
-                RTS                                             ;INSERT|
 
 ; --------------------------------------------------------
 ;  sub_809B7B   [7 ins, returns RTS]
@@ -6374,185 +6396,6 @@ ShiftObjPlacementBoxes:
                 PLA
                 RTS                                             ;INSERT|
 
-SwapP1P2vars:
-                PHA
-                PHX                                             ;INSERT|
-
-                PHB
-                SEP #$30                                        ;INSERT|
-                LDA #$7E                                        ;INSERT|
-                PHA
-                PLB                                             ;INSERT|
-                REP #$30                                        ;INSERT|
-
-                LDA.B playerCamY                                ;INSERT|
-                LDX.W player2CamY                               ;INSERT|
-                STX.B playerCamY                                ;INSERT|
-                STA.W player2CamY                               ;INSERT|
-
-                LDA.W playerLastCamY                            ;INSERT|
-                LDX.W player2LastCamY                           ;INSERT|
-                STX.W playerLastCamY                            ;INSERT|
-                STA.W player2LastCamY                           ;INSERT|
-
-                LDA.B playerCamX                                ;INSERT|
-                LDX.W player2CamX                               ;INSERT|
-                STX.B playerCamX                                ;INSERT|
-                STA.W player2CamX                               ;INSERT|
-
-                LDA.W playerLastCamX                            ;INSERT|
-                LDX.W player2LastCamX                           ;INSERT|
-                STX.W playerLastCamX                            ;INSERT|
-                STA.W player2LastCamX                           ;INSERT|
-
-                LDA.W refillColTileX                            ;INSERT|
-                LDX.W refillP2ColTileX                          ;INSERT|
-                STX.W refillColTileX                            ;INSERT|
-                STA.W refillP2ColTileX                          ;INSERT|
-
-                LDA.W refillRowTileY                            ;INSERT|
-                LDX.W refillP2RowTileY                          ;INSERT|
-                STX.W refillRowTileY                            ;INSERT|
-                STA.W refillP2RowTileY                          ;INSERT|
-
-                LDA.W tilemapUploadMask                         ;INSERT|
-                LDX.W p2tilemapUploadMask                       ;INSERT|
-                STX.W tilemapUploadMask                         ;INSERT|
-                STA.W p2tilemapUploadMask                       ;INSERT|
-
-                LDA.W activePlayerSlot                          ;INSERT|
-                EOR.W #$0002                                    ;INSERT|
-                STA.W activePlayerSlot                          ;INSERT|
-
-                LDA.W ram_0356                                  ;INSERT|
-                LDX.W p2ram_0356                                ;INSERT|
-                STX.W ram_0356                                  ;INSERT|
-                STA.W p2ram_0356                                ;INSERT|
-
-                LDA.W ram_0358                                  ;INSERT|
-                LDX.W p2ram_0358                                ;INSERT|
-                STX.W ram_0358                                  ;INSERT|
-                STA.W p2ram_0358                                ;INSERT|
-
-                LDA.W camFollowDistLeft                         ;INSERT|
-                LDX.W cam2FollowDistLeft                        ;INSERT|
-                STX.W camFollowDistLeft                         ;INSERT|
-                STA.W cam2FollowDistLeft                        ;INSERT|
-
-                LDA.W camFollowDistRight                        ;INSERT|
-                LDX.W cam2FollowDistRight                       ;INSERT|
-                STX.W camFollowDistRight                        ;INSERT|
-                STA.W cam2FollowDistRight                       ;INSERT|
-
-                LDA.W camFollowDistUp                           ;INSERT|
-                LDX.W cam2FollowDistUp                          ;INSERT|
-                STX.W camFollowDistUp                           ;INSERT|
-                STA.W cam2FollowDistUp                          ;INSERT|
-
-                LDA.W camFollowDistDown                         ;INSERT|
-                LDX.W cam2FollowDistDown                        ;INSERT|
-                STX.W camFollowDistDown                         ;INSERT|
-                STA.W cam2FollowDistDown                        ;INSERT|
-
-                LDA.W parallaxCamY                              ;INSERT|
-                LDX.W parallax2CamY                             ;INSERT|
-                STX.W parallaxCamY                              ;INSERT|
-                STA.W parallax2CamY                             ;INSERT|
-
-                LDA.W parallaxCamX                              ;INSERT|
-                LDX.W parallax2CamX                             ;INSERT|
-                STX.W parallaxCamX                              ;INSERT|
-                STA.W parallax2CamX                             ;INSERT|
-
-                LDA.W parallaxLastCamY                          ;INSERT|
-                LDX.W parallax2LastCamY                         ;INSERT|
-                STX.W parallaxLastCamY                          ;INSERT|
-                STA.W parallax2LastCamY                         ;INSERT|
-
-                LDA.W parallaxLastCamX                          ;INSERT|
-                LDX.W parallax2LastCamX                         ;INSERT|
-                STX.W parallaxLastCamX                          ;INSERT|
-                STA.W parallax2LastCamX                         ;INSERT|
-
-                LDA.W refillBg2ColTileX                         ;INSERT|
-                LDX.W refillBg2P2ColTileX                       ;INSERT|
-                STX.W refillBg2ColTileX                         ;INSERT|
-                STA.W refillBg2P2ColTileX                       ;INSERT|
-
-                LDA.W refillBg2RowTileY                         ;INSERT|
-                LDX.W refillBg2P2RowTileY                       ;INSERT|
-                STX.W refillBg2RowTileY                         ;INSERT|
-                STA.W refillBg2P2RowTileY                       ;INSERT|
-
-
-                LDA.W P1colDmaDest0                             ;INSERT|
-                LDX.W P2colDmaDest0                             ;INSERT|
-                STX.W P1colDmaDest0                             ;INSERT|
-                STA.W P2colDmaDest0                             ;INSERT|
-
-                LDA.W P1colDmaLen0                              ;INSERT|
-                LDX.W P2colDmaLen0                              ;INSERT|
-                STX.W P1colDmaLen0                              ;INSERT|
-                STA.W P2colDmaLen0                              ;INSERT|
-
-                LDA.W P1colDmaDest1                             ;INSERT|
-                LDX.W P2colDmaDest1                             ;INSERT|
-                STX.W P1colDmaDest1                             ;INSERT|
-                STA.W P2colDmaDest1                             ;INSERT|
-
-                LDA.W P1colDmaLen1                              ;INSERT|
-                LDX.W P2colDmaLen1                              ;INSERT|
-                STX.W P1colDmaLen1                              ;INSERT|
-                STA.W P2colDmaLen1                              ;INSERT|
-
-                LDA.W P1rowDmaDest0                             ;INSERT|
-                LDX.W P2rowDmaDest0                             ;INSERT|
-                STX.W P1rowDmaDest0                             ;INSERT|
-                STA.W P2rowDmaDest0                             ;INSERT|
-
-                LDA.W P1Bg2colDmaDest0                          ;INSERT|
-                LDX.W P2Bg2colDmaDest0                          ;INSERT|
-                STX.W P1Bg2colDmaDest0                          ;INSERT|
-                STA.W P2Bg2colDmaDest0                          ;INSERT|
-
-                LDA.W P1Bg2colDmaLen0                           ;INSERT|
-                LDX.W P2Bg2colDmaLen0                           ;INSERT|
-                STX.W P1Bg2colDmaLen0                           ;INSERT|
-                STA.W P2Bg2colDmaLen0                           ;INSERT|
-
-                LDA.W P1Bg2colDmaDest1                          ;INSERT|
-                LDX.W P2Bg2colDmaDest1                          ;INSERT|
-                STX.W P1Bg2colDmaDest1                          ;INSERT|
-                STA.W P2Bg2colDmaDest1                          ;INSERT|
-
-                LDA.W P1Bg2colDmaLen1                           ;INSERT|
-                LDX.W P2Bg2colDmaLen1                           ;INSERT|
-                STX.W P1Bg2colDmaLen1                           ;INSERT|
-                STA.W P2Bg2colDmaLen1                           ;INSERT|
-
-                LDA.W P1Bg2rowDmaDest0                          ;INSERT|
-                LDX.W P2Bg2rowDmaDest0                          ;INSERT|
-                STX.W P1Bg2rowDmaDest0                          ;INSERT|
-                STA.W P2Bg2rowDmaDest0                          ;INSERT|
-
-                LDA.W tilemapBaseLeft                           ;INSERT|
-                LDX.W tilemapBaseRight                          ;INSERT|
-                STX.W tilemapBaseLeft                           ;INSERT|
-                STA.W tilemapBaseRight                          ;INSERT|
-
-                LDA.W tilemapBaseBg2Left                        ;INSERT|
-                LDX.W tilemapBaseBg2Right                       ;INSERT|
-                STX.W tilemapBaseBg2Left                        ;INSERT|
-                STA.W tilemapBaseBg2Right                       ;INSERT|
-
-                LDA.W modFlags                                  ;INSERT|
-                EOR.W #$0002                                    ;INSERT|
-                STA.W modFlags                                  ;INSERT|
-
-                PLB                                             ;INSERT|
-                PLX                                             ;INSERT|
-                PLA                                             ;INSERT|
-                RTS                                             ;INSERT|
 ; --------------------------------------------------------
 ;  sub_809CA6   [32 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
@@ -6989,9 +6832,9 @@ ppucfg_809EE2:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original                                   ;INSERT|
                 JSL.L FillTilemapFullMod                        ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSL.L FillTilemapFullMod                        ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 BRA +                                           ;INSERT|
 
      .original: JSR.W FillTilemapFull                           ;809EE8|80C086
@@ -7002,9 +6845,9 @@ ppucfg_809EE2:
                 BIT.W #$0001                                    ;INSERT|
                 BEQ .original2                                  ;INSERT|
                 JSL.L FillTilemapFullBg2Mod                     ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSL.L FillTilemapFullBg2Mod                     ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 BRA +                                           ;INSERT|
 
     .original2: JSR.W FillTilemapFullBg2                        ;809EF0|80C655
@@ -7258,9 +7101,9 @@ RunGameplayFrame_NoBlank:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowActiveViking                  ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step1                   ;80A0B8|80E02D
                 JSR.W BuildSpriteOam                            ;80A0BB|80E0B7
@@ -7279,9 +7122,9 @@ RunGameplayFrame_NoBlank:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowStep2                         ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W UpdateOAMPosition_Step2                   ;80A0D6|80E032
                 JSR.W BuildSpriteOam                            ;80A0D9|80E0B7
@@ -7299,9 +7142,9 @@ RunGameplayFrame_NoBlank:
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
                 BEQ +                                           ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSR.W CameraFollowStep3                         ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
 
              +: JSR.W FlagOffscreenObjects                      ;80A0F1|80F018
                 JSR.W RefillTilemapsOnScroll                    ;80A0F4|80C080
@@ -10641,18 +10484,18 @@ data_slopeHeightTable:
 ;  UpdateHud   [9 ins, returns RTS]
 ;    callers: MainLoop, RunGameplayFrame_NoBlank, selectMenuHandler
 ;    reads:     gameModeFlags
-;    calls:     input_80B965, sub_80BA02, sub_80B949, UpdateHudHealth, SetupHudGfxDma
+;    calls:     UpdateHudPortraits, UpdateHudInventory, UpdateHudCursors, UpdateHudHealth, SetupHudGfxDma
 ; --------------------------------------------------------
 UpdateHud:
-                ; LDA.W modFlags                                ;INSERT|
-                ; BIT.W #$0001                                  ;INSERT|
-                ; BNE +                                         ;INSERT|
+                LDA.W modFlags                                ;INSERT|
+                BIT.W #$0001                                  ;INSERT|
+                BNE +                                         ;INSERT|
                 LDA.W gameModeFlags                             ;80B285|8019E3
                 BIT.W #$0001                                    ;80B288|
                 BEQ .exit                                       ;80B28B|80B29C
-             +: JSR.W input_80B965                              ;80B28D|80B965
-                JSR.W sub_80BA02                                ;80B290|80BA02
-                JSR.W sub_80B949                                ;80B293|80B949
+             +: JSR.W UpdateHudPortraits                        ;80B28D|80B965
+                JSR.W UpdateHudInventory                        ;80B290|80BA02
+                JSR.W UpdateHudCursors                          ;80B293|80B949
                 JSR.W UpdateHudHealth                           ;80B296|80B435
                 JSR.W SetupHudGfxDma                            ;80B299|80B29D
 
@@ -10700,18 +10543,16 @@ InitHud:
                 STZ.W hudGfxDmaPending                          ;80B2CE|800453
                 LDA.W #$0002                                    ;80B2D1|
                 STA.W dialogMinTileRow                          ;80B2D4|800342
-                ; LDA.W modFlags                                ;INSERT|
-                ; BIT.W #$0001                                  ;INSERT|
-                ; BNE +                                         ;INSERT|
+
+                LDA.W modFlags                                ;INSERT|
+                BIT.W #$0001                                  ;INSERT|
+                BNE +                                         ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
                 BEQ .exit                                       ;80B2DD|80B31B
                 LDA.W #$0030                                    ;80B2DF|
                 STA.W hudYOffset                                ;80B2E2|800340   ; hudYOffset  =$30 (48px) because hud layout (gameModeFlags bit0) active
-                
-                ; I HAVE NO IDEA WHAT THIS IS. I will try it both ways
-                ; It works better if i skip the store.
                 LDA.W #$0007                                    ;80B2E5|
                 STA.W dialogMinTileRow                          ;80B2E8|800342
              +: LDX.W hudGfxVramAddr                            ;80B2EB|8019E6
@@ -10761,7 +10602,7 @@ HudGfxDmaTrigger:
 
 ; --------------------------------------------------------
 ;  StageHudPortrait   [29 ins, returns RTS]
-;    callers: InitHudPortraits, input_80B965
+;    callers: InitHudPortraits, UpdateHudPortraits
 ;    writes:    tmp32
 ;    reads:     tmp32, hudDirtyFlag
 ;    calls:     GetGfxEntryPtr, CopyGfxRectToWram
@@ -10803,7 +10644,7 @@ hudPortraitDestTbl:
 
 ; --------------------------------------------------------
 ;  StageHudInvIcon   [46 ins, returns RTS]
-;    callers: input_80B5B3, input_80B63B, sub_80B885, InitHudInventory, sub_80BA02
+;    callers: input_80B5B3, input_80B63B, sub_80B885, InitHudInventory, UpdateHudInventory
 ;    writes:    zp_2A, zp_2C
 ;    reads:     zp_2A, zp_2C, hudDirtyFlag
 ;    calls:     GetGfxEntryPtr, CopyGfxRectToWram
@@ -11063,9 +10904,9 @@ UpdateHudHealth:
 ;    calls:     selectMenuHandler
 ; --------------------------------------------------------
 checkSelectPause:
-                ; LDA.W modFlags                                ;INSERT|
-                ; BIT.W #$0001                                  ;INSERT|
-                ; BNE +                                         ;INSERT|
+                LDA.W modFlags                                ;INSERT|
+                BIT.W #$0001                                  ;INSERT|
+                BNE +                                         ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B529|8019E3
                 BIT.W #$0001                                    ;80B52C|
@@ -11097,8 +10938,8 @@ selectMenuHandler:
                 LDA.W p1vikingIdx,X                             ;80B54E|8003D8
                 BMI .exit                                       ;80B551|80B5B2
 
-         .loop: LDA.W vblankCmd                                 ;80B553|800333   ; poll vblankCmd (wait for NMI to consume)
-                BNE .loop                                       ;80B556|80B553
+             -: LDA.W vblankCmd                                 ;80B553|800333   ; poll vblankCmd (wait for NMI to consume)
+                BNE -                                           ;80B556|80B553
                 STX.B curObjIdx                                 ;80B558|000042
                 JSR.W sub_80891D                                ;80B55A|80891D
                 LDA.W backdropColorR                            ;80B55D|800344
@@ -11120,7 +10961,7 @@ selectMenuHandler:
                 STA.W ram_0469                                  ;80B586|800469
                 JSR.W input_80B834                              ;80B589|80B834
 
-        .loop2: JSR.W ComputeButtonEdges                        ;80B58C|80925C
+         .loop: JSR.W ComputeButtonEdges                        ;80B58C|80925C
                 JSL.L ComputeInactivity                         ;80B58F|818368
                 JSR.W input_80B63B                              ;80B593|80B63B
                 PHP                                             ;80B596|
@@ -11130,7 +10971,7 @@ selectMenuHandler:
                 LDA.W #$0008                                    ;80B5A0|
                 JSR.W WaitVBlankCmd                             ;80B5A3|808145
                 PLP                                             ;80B5A6|
-                BCC .loop2                                      ;80B5A7|80B58C
+                BCC .loop                                       ;80B5A7|80B58C
                 JSR.W DeclineDialog_StopCues                    ;80B5A9|808956
                 PLA                                             ;80B5AC|
                 BNE .exit                                       ;80B5AD|80B5B2
@@ -11663,12 +11504,12 @@ InitHudHealth:
 
 
 ; --------------------------------------------------------
-;  sub_80B949   [11 ins, returns RTS]
+;  UpdateHudCursors   [11 ins, returns RTS]
 ;    callers: UpdateHud
 ;    reads:     vikingInvSel0, vikingInvSel1, vikingInvSel2, hudShownInvSel0, hudShownInvSel1, hudShownInvSel2
 ;    calls:     PlaceInvCursorSprites
 ; --------------------------------------------------------
-sub_80B949:
+UpdateHudCursors:
                 LDA.W vikingInvSel0                             ;80B949|800432
                 CMP.W hudShownInvSel0                           ;80B94C|800438
                 BNE .skip                                       ;80B94F|80B962
@@ -11685,13 +11526,13 @@ sub_80B949:
 
 
 ; --------------------------------------------------------
-;  input_80B965   [59 ins, returns RTS]
+;  UpdateHudPortraits   [59 ins, returns RTS]
 ;    callers: UpdateHud
 ;    writes:    vikingPortraitState0, vikingPortraitState1, vikingPortraitState2, hudShownPortraitState0, hudShownPortraitState1, hudShownPortraitState2
 ;    reads:     p1vikingIdx, p2vikingIdx, vikingPortraitState0, vikingPortraitState1, vikingPortraitState2, hudShownPortraitState0 ...
 ;    calls:     StageHudPortrait
 ; --------------------------------------------------------
-input_80B965:
+UpdateHudPortraits:
                 LDA.W vikingPortraitState0                      ;80B965|800457
                 STA.W hudShownPortraitState0                    ;80B968|80045D
                 LDA.W objTypeId                                 ;80B96B|801129
@@ -11772,13 +11613,13 @@ input_80B965:
 
 
 ; --------------------------------------------------------
-;  sub_80BA02   [11 ins, returns RTS]
+;  UpdateHudInventory   [11 ins, returns RTS]
 ;    callers: UpdateHud
 ;    writes:    hudShownInv
 ;    reads:     vikingInv, hudShownInv
 ;    calls:     StageHudInvIcon
 ; --------------------------------------------------------
-sub_80BA02:
+UpdateHudInventory:
                 LDY.W #$0000                                    ;80BA02|
 
          .loop: LDA.W vikingInv,Y                               ;80BA05|800402
@@ -11832,7 +11673,7 @@ InitHudCursors:
 
 ; --------------------------------------------------------
 ;  PlaceInvCursorSprites   [53 ins, returns RTS]
-;    callers: input_80B6EF, sub_80B949, InitHudCursors
+;    callers: input_80B6EF, UpdateHudCursors, InitHudCursors
 ;    writes:    hudShownInvSel0, hudShownInvSel1, hudShownInvSel2, hudOamDirty, oamLoBuildLo, ram_0572 ...
 ;    reads:     vikingInvSel0, vikingInvSel1, vikingInvSel2
 ; --------------------------------------------------------
@@ -11900,7 +11741,13 @@ PlaceInvCursorSprites:
 ;    reads:     hudOamDirty, oamLoBuildLo, oamHiBuild, ram_0772, ram_0773
 ; --------------------------------------------------------
 UploadHudOamTables:
-                LDA.W hudOamDirty                               ;80BAED|80043E   ; if hudOamDirty set: program OAM tables via OAMADDL/OAMDATA
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                CLC
+                RTS
+
+             +: LDA.W hudOamDirty                               ;80BAED|80043E   ; if hudOamDirty set: program OAM tables via OAMADDL/OAMDATA
                 AND.W #$00FF                                    ;80BAF0|
                 BNE +                                           ;80BAF3|80BAF7
                 CLC                                             ;80BAF5|
@@ -11932,7 +11779,7 @@ UploadHudOamTables:
                 SEC                                             ;80BB2F|
                 RTS                                             ;80BB30|
 
-
+                ; db "Right Here!"
 invCursorXTbl_V0:
                 dw $4030,$4030                                  ;80BB31|
 
@@ -13060,10 +12907,10 @@ RefillTilemapsOnScroll:
 
                 JSL.L RefillTilemapOnScrollBg1Mod               ;INSERT|
                 JSL.L RefillTilemapOnScrollBg2Mod               ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 JSL.L RefillTilemapOnScrollBg1Mod               ;INSERT|
                 JSL.L RefillTilemapOnScrollBg2Mod               ;INSERT|
-                JSR.W SwapP1P2vars                              ;INSERT|
+                JSL.L SwapP1P2vars                              ;INSERT|
                 RTS
                                                                 ;INSERT|
 
@@ -22564,8 +22411,7 @@ ComputeInitialViewBoxP2:
                 SEC
                 SBC.W hudYOffset                                ;INSERT|
                 STA.B tmp3A                                     ;INSERT|
-                RTS
-                                                 ;INSERT|
+                RTS                                             ;INSERT|
 
 scanBoxPrepHorizontal:
 ; --------------------------------------------------------
@@ -23460,7 +23306,7 @@ InitObjectFromSpawnRec:
                 INY                                             ;80F2CC|
                 LDA.B [zp_2A],Y                                 ;80F2CD|00002A
                 STA.W objMaxVelY,X                              ;80F2CF|8011F1
-                LDA.B zp_6C                                     ;INSERT|
+                LDA.B zp_6C                                     ;|
        .store:  STA.W objX,X                                    ;80F2D4|801179
                 STA.W objPrevX,X                                ;80F2D7|800DE1
                 LDA.B zp_6E                                     ;80F2DA|00006E
@@ -25409,6 +25255,247 @@ scanBoxPrepVerticalMod:
 
                 JSL.L Far_ScanAllPlacementsInBox                ;INSERT|
                 RTS
+
+SwapP1P2vars:
+                PHA
+                PHX                                             ;INSERT|
+
+                PHB
+                SEP #$30                                        ;INSERT|
+                LDA #$7E                                        ;INSERT|
+                PHA
+                PLB                                             ;INSERT|
+                REP #$30                                        ;INSERT|
+
+                LDA.B playerCamY                                ;INSERT|
+                LDX.W player2CamY                               ;INSERT|
+                STX.B playerCamY                                ;INSERT|
+                STA.W player2CamY                               ;INSERT|
+
+                LDA.W playerLastCamY                            ;INSERT|
+                LDX.W player2LastCamY                           ;INSERT|
+                STX.W playerLastCamY                            ;INSERT|
+                STA.W player2LastCamY                           ;INSERT|
+
+                LDA.B playerCamX                                ;INSERT|
+                LDX.W player2CamX                               ;INSERT|
+                STX.B playerCamX                                ;INSERT|
+                STA.W player2CamX                               ;INSERT|
+
+                LDA.W playerLastCamX                            ;INSERT|
+                LDX.W player2LastCamX                           ;INSERT|
+                STX.W playerLastCamX                            ;INSERT|
+                STA.W player2LastCamX                           ;INSERT|
+
+                LDA.W refillColTileX                            ;INSERT|
+                LDX.W refillP2ColTileX                          ;INSERT|
+                STX.W refillColTileX                            ;INSERT|
+                STA.W refillP2ColTileX                          ;INSERT|
+
+                LDA.W refillRowTileY                            ;INSERT|
+                LDX.W refillP2RowTileY                          ;INSERT|
+                STX.W refillRowTileY                            ;INSERT|
+                STA.W refillP2RowTileY                          ;INSERT|
+
+                LDA.W tilemapUploadMask                         ;INSERT|
+                LDX.W p2tilemapUploadMask                       ;INSERT|
+                STX.W tilemapUploadMask                         ;INSERT|
+                STA.W p2tilemapUploadMask                       ;INSERT|
+
+                LDA.W activePlayerSlot                          ;INSERT|
+                EOR.W #$0002                                    ;INSERT|
+                STA.W activePlayerSlot                          ;INSERT|
+
+                LDA.W ram_0356                                  ;INSERT|
+                LDX.W p2ram_0356                                ;INSERT|
+                STX.W ram_0356                                  ;INSERT|
+                STA.W p2ram_0356                                ;INSERT|
+
+                LDA.W ram_0358                                  ;INSERT|
+                LDX.W p2ram_0358                                ;INSERT|
+                STX.W ram_0358                                  ;INSERT|
+                STA.W p2ram_0358                                ;INSERT|
+
+                LDA.W camFollowDistLeft                         ;INSERT|
+                LDX.W cam2FollowDistLeft                        ;INSERT|
+                STX.W camFollowDistLeft                         ;INSERT|
+                STA.W cam2FollowDistLeft                        ;INSERT|
+
+                LDA.W camFollowDistRight                        ;INSERT|
+                LDX.W cam2FollowDistRight                       ;INSERT|
+                STX.W camFollowDistRight                        ;INSERT|
+                STA.W cam2FollowDistRight                       ;INSERT|
+
+                LDA.W camFollowDistUp                           ;INSERT|
+                LDX.W cam2FollowDistUp                          ;INSERT|
+                STX.W camFollowDistUp                           ;INSERT|
+                STA.W cam2FollowDistUp                          ;INSERT|
+
+                LDA.W camFollowDistDown                         ;INSERT|
+                LDX.W cam2FollowDistDown                        ;INSERT|
+                STX.W camFollowDistDown                         ;INSERT|
+                STA.W cam2FollowDistDown                        ;INSERT|
+
+                LDA.W parallaxCamY                              ;INSERT|
+                LDX.W parallax2CamY                             ;INSERT|
+                STX.W parallaxCamY                              ;INSERT|
+                STA.W parallax2CamY                             ;INSERT|
+
+                LDA.W parallaxCamX                              ;INSERT|
+                LDX.W parallax2CamX                             ;INSERT|
+                STX.W parallaxCamX                              ;INSERT|
+                STA.W parallax2CamX                             ;INSERT|
+
+                LDA.W parallaxLastCamY                          ;INSERT|
+                LDX.W parallax2LastCamY                         ;INSERT|
+                STX.W parallaxLastCamY                          ;INSERT|
+                STA.W parallax2LastCamY                         ;INSERT|
+
+                LDA.W parallaxLastCamX                          ;INSERT|
+                LDX.W parallax2LastCamX                         ;INSERT|
+                STX.W parallaxLastCamX                          ;INSERT|
+                STA.W parallax2LastCamX                         ;INSERT|
+
+                LDA.W refillBg2ColTileX                         ;INSERT|
+                LDX.W refillBg2P2ColTileX                       ;INSERT|
+                STX.W refillBg2ColTileX                         ;INSERT|
+                STA.W refillBg2P2ColTileX                       ;INSERT|
+
+                LDA.W refillBg2RowTileY                         ;INSERT|
+                LDX.W refillBg2P2RowTileY                       ;INSERT|
+                STX.W refillBg2RowTileY                         ;INSERT|
+                STA.W refillBg2P2RowTileY                       ;INSERT|
+
+
+                LDA.W P1colDmaDest0                             ;INSERT|
+                LDX.W P2colDmaDest0                             ;INSERT|
+                STX.W P1colDmaDest0                             ;INSERT|
+                STA.W P2colDmaDest0                             ;INSERT|
+
+                LDA.W P1colDmaLen0                              ;INSERT|
+                LDX.W P2colDmaLen0                              ;INSERT|
+                STX.W P1colDmaLen0                              ;INSERT|
+                STA.W P2colDmaLen0                              ;INSERT|
+
+                LDA.W P1colDmaDest1                             ;INSERT|
+                LDX.W P2colDmaDest1                             ;INSERT|
+                STX.W P1colDmaDest1                             ;INSERT|
+                STA.W P2colDmaDest1                             ;INSERT|
+
+                LDA.W P1colDmaLen1                              ;INSERT|
+                LDX.W P2colDmaLen1                              ;INSERT|
+                STX.W P1colDmaLen1                              ;INSERT|
+                STA.W P2colDmaLen1                              ;INSERT|
+
+                LDA.W P1rowDmaDest0                             ;INSERT|
+                LDX.W P2rowDmaDest0                             ;INSERT|
+                STX.W P1rowDmaDest0                             ;INSERT|
+                STA.W P2rowDmaDest0                             ;INSERT|
+
+                LDA.W P1Bg2colDmaDest0                          ;INSERT|
+                LDX.W P2Bg2colDmaDest0                          ;INSERT|
+                STX.W P1Bg2colDmaDest0                          ;INSERT|
+                STA.W P2Bg2colDmaDest0                          ;INSERT|
+
+                LDA.W P1Bg2colDmaLen0                           ;INSERT|
+                LDX.W P2Bg2colDmaLen0                           ;INSERT|
+                STX.W P1Bg2colDmaLen0                           ;INSERT|
+                STA.W P2Bg2colDmaLen0                           ;INSERT|
+
+                LDA.W P1Bg2colDmaDest1                          ;INSERT|
+                LDX.W P2Bg2colDmaDest1                          ;INSERT|
+                STX.W P1Bg2colDmaDest1                          ;INSERT|
+                STA.W P2Bg2colDmaDest1                          ;INSERT|
+
+                LDA.W P1Bg2colDmaLen1                           ;INSERT|
+                LDX.W P2Bg2colDmaLen1                           ;INSERT|
+                STX.W P1Bg2colDmaLen1                           ;INSERT|
+                STA.W P2Bg2colDmaLen1                           ;INSERT|
+
+                LDA.W P1Bg2rowDmaDest0                          ;INSERT|
+                LDX.W P2Bg2rowDmaDest0                          ;INSERT|
+                STX.W P1Bg2rowDmaDest0                          ;INSERT|
+                STA.W P2Bg2rowDmaDest0                          ;INSERT|
+
+                LDA.W tilemapBaseLeft                           ;INSERT|
+                LDX.W tilemapBaseRight                          ;INSERT|
+                STX.W tilemapBaseLeft                           ;INSERT|
+                STA.W tilemapBaseRight                          ;INSERT|
+
+                LDA.W tilemapBaseBg2Left                        ;INSERT|
+                LDX.W tilemapBaseBg2Right                       ;INSERT|
+                STX.W tilemapBaseBg2Left                        ;INSERT|
+                STA.W tilemapBaseBg2Right                       ;INSERT|
+
+                LDA.W modFlags                                  ;INSERT|
+                EOR.W #$0002                                    ;INSERT|
+                STA.W modFlags                                  ;INSERT|
+
+                PLB                                             ;INSERT|
+                PLX                                             ;INSERT|
+                PLA                                             ;INSERT|
+                RTL                                             ;INSERT|
+
+modVarsSet:
+                ;some of these pushes are probably not necessary, but again, I don't care.
+                PHA
+                PHX                                             ;INSERT|
+                PHY
                                                                 ;INSERT|
+                STZ.W modFlags                                  ;INSERT|
+
+                LDA.W numPlayers                                ;INSERT|
+                CMP.W #$0001                                    ;INSERT|
+                BEQ .exit       ;do not enable in single player mode
+
+                LDA.W levelIndex                                ;INSERT|
+                CMP.W #$0025                                    ;INSERT|
+                BCS .exit       ;do not enable if in level index is 0x25 or higher
+
+                LDA.W #$0001                                    ;INSERT|
+                STA.W modFlags                                  ;INSERT|
+
+                ;Set up IRQ stuff
+                LDA.W #SEAM_SETUP_LINE                          ;INSERT|
+                STA.W VTIMEL                                    ;INSERT|
+                LDA.W #$0000                                    ;INSERT|
+                STA.L modIrqPhase                               ;INSERT|
+
+                ;Set up HDMA stuff
+                LDA.W #hudHdmaTable
+                STA.W A1TL3
+                SEP #$30
+                LDA.B #$01
+                STA.W A1B3
+                LDA.B #$08
+                STA.W DMAP3
+                LDA.B #$28
+                STA.W BBAD3
+                
+                ;Will add in custom size option later
+                LDA.B #$22
+                STA.L hudWindowRight
+                LDA.L hudWindowRight
+                STA.W WH3
+                REP #$30
+
+         .exit: PLY
+                PLX                                             ;INSERT|
+                PLA
+                RTL                                             ;INSERT|
+
+hudHdmaTable:
+                db $20, $20
+                db $0A, $00
+                db $40, $20
+                db $0B, $00
+                db $40, $20
+                db $0A, $00
+                db $20, $20
+                db $00
+                
+HUD_HDMA_BANK = $01
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000
+
+

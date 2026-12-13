@@ -477,37 +477,26 @@ ram_0572                = $0572  ; refs=4 (r0/w4) [STA:4], 3 site(s); indexed (,
 oamLoBuildHi            = $0573  ; refs=4 (r0/w4) [STA:4], 2 site(s); indexed (,X/,Y) -> array/table
 ram_0575                = $0575  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0576                = $0576  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_0577                = $0577  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0579                = $0579  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_057A                = $057A  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_057B                = $057B  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_057D                = $057D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_057E                = $057E  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_057F                = $057F  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0581                = $0581  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0582                = $0582  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0583                = $0583  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0585                = $0585  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0586                = $0586  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0587                = $0587  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0589                = $0589  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_058A                = $058A  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_058B                = $058B  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_058D                = $058D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_058E                = $058E  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_058F                = $058F  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0591                = $0591  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0592                = $0592  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0593                = $0593  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0595                = $0595  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0596                = $0596  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0597                = $0597  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_0599                = $0599  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059A                = $059A  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_059B                = $059B  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059D                = $059D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_059E                = $059E  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_059F                = $059F  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 oamHiBuild              = $0771  ; refs=12 (r6/w6) [LDA:4,STZ:3,STA:3,ORA:1], 6 site(s); indexed (,X/,Y) -> array/table
 ram_0772                = $0772  ; refs=2 (r1/w1) [LDA:1,STZ:1], 2 site(s)
 ram_0773                = $0773  ; refs=3 (r1/w2) [STZ:2,LDA:1], 3 site(s)
@@ -4054,6 +4043,7 @@ vramwr_808F7B:
                 RTS                                             ;808FC9|
 
 
+;!!! S+3/S+2 corresponds to the gap between the layers of the object! 
 ; --------------------------------------------------------
 ;  CopyGfxRectToWram   [42 ins, returns RTS]
 ;    callers: StageHudPortrait, StageHudInvIcon, StageHudHealthTile
@@ -10546,26 +10536,30 @@ InitHud:
 
                 LDA.W modFlags                                ;INSERT|
                 BIT.W #$0001                                  ;INSERT|
-                BNE +                                         ;INSERT|
+                BEQ +                                         ;INSERT|
+                ; JSL.L InitHudMod
+                ; RTS
+                BRK
+                BRA ++
 
-                LDA.W gameModeFlags                             ;80B2D7|8019E3
+             +: LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
                 BEQ .exit                                       ;80B2DD|80B31B
                 LDA.W #$0030                                    ;80B2DF|
                 STA.W hudYOffset                                ;80B2E2|800340   ; hudYOffset  =$30 (48px) because hud layout (gameModeFlags bit0) active
                 LDA.W #$0007                                    ;80B2E5|
                 STA.W dialogMinTileRow                          ;80B2E8|800342
-             +: LDX.W hudGfxVramAddr                            ;80B2EB|8019E6
+                LDX.W hudGfxVramAddr                            ;80B2EB|8019E6
                 LDA.W #$0003                                    ;80B2EE|
-                JSR.W DecompressGfxEntryToVram                  ;80B2F1|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;80B2F1|80BD06  ; hud tiles
                 LDA.W #$0000                                    ;80B2F4|
                 LDX.W tilemapVramAddr                           ;80B2F7|8019EE
-                JSR.W DecompressGfxEntryToVram                  ;80B2FA|80BD06
+                JSR.W DecompressGfxEntryToVram                  ;80B2FA|80BD06  ; hud tilemap
                 LDA.W #$0003                                    ;80B2FD|
                 LDX.W #$6000                                    ;80B300|
                 LDY.W #$007E                                    ;80B303|
-                JSR.W DecompressGfxEntryToWram                  ;80B306|80BCCD
-                JSR.W InitHudPortraits                          ;80B309|80B8DC
+                JSR.W DecompressGfxEntryToWram                  ;80B306|80BCCD  ; idk
+            ++: JSR.W InitHudPortraits                          ;80B309|80B8DC
                 JSR.W InitHudInventory                          ;80B30C|80B91D
                 JSR.W InitHudHealth                             ;80B30F|80B931
                 JSR.W InitHudCursors                            ;80B312|80BA1B
@@ -10608,26 +10602,30 @@ HudGfxDmaTrigger:
 ;    calls:     GetGfxEntryPtr, CopyGfxRectToWram
 ; --------------------------------------------------------
 StageHudPortrait:
-                STA.B tmp32                                     ;80B337|000032
-                ASL A                                           ;80B339|
-                ADC.B tmp32                                     ;80B33A|000032
-                STA.B tmp32                                     ;80B33C|000032
-                TYA                                             ;80B33E|
-                ADC.B tmp32                                     ;80B33F|000032
-                ADC.W #$0004                                    ;80B341|
+                STA.B tmp32                                     ;80B337|000032  ;(inactive, active, dead) (0,1,2) 
+                ASL A                                           ;80B339|        ;(0,2,4)
+                ADC.B tmp32                                     ;80B33A|000032  ;(0,3,6)
+                STA.B tmp32                                     ;80B33C|000032  ;(0,3,6)
+                TYA                                             ;80B33E|        ;Viking: (0,1,2)
+                ADC.B tmp32                                     ;80B33F|000032  ;possible: (0-8)
+                ADC.W #$0004                                    ;80B341|        ;possible: (4-12)
                 JSR.W GetGfxEntryPtr                            ;80B344|80BC34
-                PHA                                             ;80B347|
-                PHX                                             ;80B348|
+                PHA                                             ;80B347|        ;S+E/S+F
+                PHX                                             ;80B348|        ;S+C/S+D
                 TYA                                             ;80B349|
                 ASL A                                           ;80B34A|
                 TAY                                             ;80B34B|
-                PEA.W $007E                                     ;80B34C|
+                PEA.W $007E                                     ;80B34C|        ;S+A/S+B
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE .mod
+
                 LDA.W hudPortraitDestTbl,Y                      ;80B34F|80B36A
-                PHA                                             ;80B352|
-                PEA.W $0004                                     ;80B353|
-                PEA.W $0003                                     ;80B356|
-                PEA.W $0400                                     ;80B359|
-                JSR.W CopyGfxRectToWram                         ;80B35C|808FCA
+                PHA                                             ;80B352|        ;S+8/S+9
+                PEA.W $0004                                     ;80B353|        ;S+6/S+7
+                PEA.W $0003                                     ;80B356|        ;S+4/S+5
+                PEA.W $0400                                     ;80B359|        ;S+2/S+3 
+                JSR.W CopyGfxRectToWram                         ;80B35C|808FCA  ;S/S+1
                 PLA                                             ;80B35F|
                 PLA                                             ;80B360|
                 PLA                                             ;80B361|
@@ -10638,9 +10636,27 @@ StageHudPortrait:
                 INC.W hudDirtyFlag                              ;80B366|800455
                 RTS                                             ;80B369|
 
+          .mod: LDA.W modHudPortraitDestTbl,Y
+                PHA                         ;S+8/S+9
+                PEA.W $0004                 ;S+6/S+7
+                PEA.W $0003                 ;S+4/S+5
+                PEA.W $0200                 ;S+2/S+3
+                JSR.W CopyGfxRectToWram     ;S/S+1
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                INC.W hudDirtyFlag
+                RTS
 
 hudPortraitDestTbl:
                 dw $6040,$6160,$6280                            ;80B36A|
+
+modHudPortraitDestTbl:
+                dw $6000,$6100,$6800
 
 ; --------------------------------------------------------
 ;  StageHudInvIcon   [46 ins, returns RTS]
@@ -10681,6 +10697,10 @@ StageHudInvIcon:
                 PHX                                             ;80B39E|
                 PHA                                             ;80B39F|
                 PEA.W $007E                                     ;80B3A0|
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE .mod
+
                 LDA.W hudInvIconDestTbl,Y                       ;80B3A3|80B3C0
                 PHA                                             ;80B3A6|
                 PEA.W $0002                                     ;80B3A7|
@@ -10699,12 +10719,37 @@ StageHudInvIcon:
                 PLX                                             ;80B3BE|
                 RTS                                             ;80B3BF|
 
+          .mod: LDA.W modHudInvIconDestTbl,Y
+                PHA
+                PEA.W $0002
+                PEA.W $0002
+                PEA.W $0200
+                JSR.W CopyGfxRectToWram
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                INC.W hudDirtyFlag
+                PLY
+                PLX
+                RTS
+
 
 hudInvIconDestTbl:
                 dw $60C0,$6100,$68C0,$6900                      ;80B3C0|
                 dw $61E0,$6220,$69E0,$6A20                      ;80B3C8|
                 dw $6300,$6340,$6B00,$6B40                      ;80B3D0|
                 dw $6380                                        ;80B3D8|
+
+modHudInvIconDestTbl:
+                dw $6080,$60C0,$6480,$64C0
+                dw $6180,$61C0,$6580,$65C0
+                dw $6880,$68C0,$6C80,$6CC0 
+                dw $6900
+
 
 ; --------------------------------------------------------
 ;  StageHudHealthTile   [41 ins, returns RTS]
@@ -10739,6 +10784,10 @@ StageHudHealthTile:
                 ASL A                                           ;80B3FB|
                 TAY                                             ;80B3FC|
                 PEA.W $007E                                     ;80B3FD|
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE .mod
+
                 LDA.W hudHealthTileDestTbl,Y                    ;80B400|80B41D
                 PHA                                             ;80B403|
                 PEA.W $0001                                     ;80B404|
@@ -10757,11 +10806,34 @@ StageHudHealthTile:
                 PLA                                             ;80B41B|
                 RTS                                             ;80B41C|
 
+          .mod: LDA.W modHudHealthTileDestTbl,Y
+                PHA
+                PEA.W $0001
+                PEA.W $0001
+                PEA.W $0200
+                JSR.W CopyGfxRectToWram
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                INC.W hudDirtyFlag
+                PLY
+                PLA
+                RTS
+
 
 hudHealthTileDestTbl:
                 dw $6C40,$6C60,$6C80,$6CA0                      ;80B41D|
                 dw $6D60,$6D80,$6DA0,$6DC0                      ;80B425|
                 dw $6E80,$6EA0,$6EC0,$6EE0                      ;80B42D|
+
+modHudHealthTileDestTbl:
+                dw $6600,$6620,$6640,$6660
+                dw $6700,$6720,$6740,$6760
+                dw $6E00,$6E20,$6E40,$6E60
 
 ; --------------------------------------------------------
 ;  UpdateHudHealth   [106 ins, returns RTS]
@@ -11559,7 +11631,7 @@ UpdateHudPortraits:
 
              +: LDA.W vikingPortraitState1                      ;80B995|800459
                 STA.W hudShownPortraitState1                    ;80B998|80045F
-                LDA.W ram_112B                                  ;80B99B|80112B
+                LDA.W objTypeId+$2                              ;80B99B|80112B
                 BPL +                                           ;80B99E|80B9A5
                 LDA.W #$0002                                    ;80B9A0|
                 BRA .cont2                                      ;80B9A3|80B9BD
@@ -11585,7 +11657,7 @@ UpdateHudPortraits:
 
              +: LDA.W vikingPortraitState2                      ;80B9CB|80045B
                 STA.W hudShownPortraitState2                    ;80B9CE|800461
-                LDA.W ram_112D                                  ;80B9D1|80112D
+                LDA.W objTypeId+$4                              ;80B9D1|80112D
                 BPL +                                           ;80B9D4|80B9DB
                 LDA.W #$0002                                    ;80B9D6|
                 BRA .cont3                                      ;80B9D9|80B9F3
@@ -11638,12 +11710,18 @@ UpdateHudInventory:
 ; --------------------------------------------------------
 ;  InitHudCursors   [26 ins, returns ?]
 ;    callers: InitHud
-;    writes:    oamLoBuildHi, ram_0577, ram_057B, ram_057F, ram_0583, ram_0587 ...
+;    writes:    oamLoBuildHi
 ;    reads:     vramDmaVmaddAB
 ;    calls:     DecompressGfxEntryToVram, PlaceInvCursorSprites, UploadHudOamTables
 ; --------------------------------------------------------
 InitHudCursors:
-                LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
+                ; LDA.W modFlags
+                ; BIT.W #$0001
+                ; BEQ +
+                ; JSL.L InitHudSpritesMod
+                ; RTS
+
+             +: LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
                 CLC                                             ;80BA1E|
                 ADC.W #$1FF0                                    ;80BA1F|
                 TAX                                             ;80BA22|
@@ -11651,22 +11729,22 @@ InitHudCursors:
                 JSR.W DecompressGfxEntryToVram                  ;80BA26|80BD06
                 LDA.W #$3FFF                                    ;80BA29|
                 STA.W oamLoBuildHi                              ;80BA2C|800573
-                STA.W ram_0583                                  ;80BA2F|800583
-                STA.W ram_0593                                  ;80BA32|800593
+                STA.W oamLoBuildHi+$10                          ;80BA2F|800583
+                STA.W oamLoBuildHi+$20                          ;80BA32|800593
                 LDA.W #$7FFF                                    ;80BA35|
-                STA.W ram_0577                                  ;80BA38|800577
-                STA.W ram_0587                                  ;80BA3B|800587
-                STA.W ram_0597                                  ;80BA3E|800597
+                STA.W oamLoBuildHi+$04                          ;80BA38|800577
+                STA.W oamLoBuildHi+$14                          ;80BA3B|800587
+                STA.W oamLoBuildHi+$24                          ;80BA3E|800597
                 LDA.W #$BFFF                                    ;80BA41|
-                STA.W ram_057B                                  ;80BA44|80057B
-                STA.W ram_058B                                  ;80BA47|80058B
-                STA.W ram_059B                                  ;80BA4A|80059B
+                STA.W oamLoBuildHi+$08                          ;80BA44|80057B
+                STA.W oamLoBuildHi+$18                          ;80BA47|80058B
+                STA.W oamLoBuildHi+$28                          ;80BA4A|80059B
                 LDA.W #$FFFF                                    ;80BA4D|
-                STA.W ram_057F                                  ;80BA50|80057F
-                STA.W ram_058F                                  ;80BA53|80058F
-                STA.W ram_059F                                  ;80BA56|80059F
+                STA.W oamLoBuildHi+$0C                          ;80BA50|80057F
+                STA.W oamLoBuildHi+$1C                          ;80BA53|80058F
+                STA.W oamLoBuildHi+$2C                          ;80BA56|80059F
                 STZ.W oamHiBuild                                ;80BA59|800771
-                STZ.W ram_0773                                  ;80BA5C|800773
+                STZ.W oamHiBuild+$2                             ;80BA5C|800773
                 JSR.W PlaceInvCursorSprites                     ;80BA5F|80BA65
                 JMP.W UploadHudOamTables                        ;80BA62|80BAED
 
@@ -23511,6 +23589,9 @@ Far_ScanAllPlacementsInBox:
                 JSR.W ScanAllPlacementsInBox                    ;INSERT|
                 RTL
                                                                 ;INSERT|
+Far_DecompressGfxEntryToVram:
+                JSR.W DecompressGfxEntryToVram
+                RTL
 
                 assert pc() <= $80FFBE
 org $80FFBE
@@ -25471,7 +25552,7 @@ modVarsSet:
                 STA.W DMAP3
                 LDA.B #$28
                 STA.W BBAD3
-                
+
                 ;Will add in custom size option later
                 LDA.B #$22
                 STA.L hudWindowRight
@@ -25494,7 +25575,39 @@ hudHdmaTable:
                 db $20, $20
                 db $00
                 
-HUD_HDMA_BANK = $01
+InitHudMod:
+RTL
+InitHudSpritesMod:
+                LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
+                CLC                                             ;80BA1E|
+                ADC.W #$1FF0                                    ;80BA1F|
+                TAX                                             ;80BA22|
+                LDA.W #$000F                                    ;80BA23|
+                JSR.W Far_DecompressGfxEntryToVram                  ;80BA26|80BD06
+                LDA.W #$3FFF                                    ;80BA29|
+                STA.W oamLoBuildHi                              ;80BA2C|800573
+                STA.W oamLoBuildHi+$10                          ;80BA2F|800583
+                STA.W p2oamLoBuildHi                          ;80BA32|800593
+                LDA.W #$7FFF                                    ;80BA35|
+                STA.W oamLoBuildHi+$04                          ;80BA38|800577
+                STA.W oamLoBuildHi+$14                          ;80BA3B|800587
+                STA.W p2oamLoBuildHi+$04                          ;80BA3E|800597
+                LDA.W #$BFFF                                    ;80BA41|
+                STA.W oamLoBuildHi+$08                          ;80BA44|80057B
+                STA.W oamLoBuildHi+$18                          ;80BA47|80058B
+                STA.W p2oamLoBuildHi+$08                          ;80BA4A|80059B
+                LDA.W #$FFFF                                    ;80BA4D|
+                STA.W oamLoBuildHi+$0C                          ;80BA50|80057F
+                STA.W oamLoBuildHi+$1C                          ;80BA53|80058F
+                STA.W p2oamLoBuildHi+$0C                          ;80BA56|80059F
+                
+
+                STZ.W oamHiBuild                                ;80BA59|800771
+                STZ.W oamHiBuild+$2                             ;80BA5C|800773
+                JSR.W PlaceInvCursorSprites                     ;80BA5F|80BA65
+                JMP.W UploadHudOamTables                        ;80BA62|80BAED
+
+
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000
 

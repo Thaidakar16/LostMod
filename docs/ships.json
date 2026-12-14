@@ -184,5 +184,18 @@
         "caption": "Fixed player 2 sprites!"
       }
     ]
+  },
+  {
+    "id": "week8-2",
+    "week": "Week 8",
+    "version": 2,
+    "notes": "Hud",
+    "details": "details/week8-2.txt",
+    "media": [
+      {
+        "mod": "media/week8-2.mp4",
+        "caption": "Hud"
+      }
+    ]
   }
 ]

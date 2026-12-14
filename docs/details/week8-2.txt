@@ -1,0 +1,5 @@
+This is the second ship of the week. It shows my current progress, but there is a cleaner looking version; see 8-1.
+
+I started on the HUD system. I started by discovering my proposed HUD layout will not work. So, I came up with a new one!
+This new one uses black spacers. This can be accomplished with a Window. After a little while figuring out how the original game uses the windows, I was able to get the window to work exactly as I wanted.
+Next was the sprites. I started by redoing how the game loads the HUD to be compatible with sprites, instead of the Background layout. After that, I hit a wall. Actually, I hit two. This ship is what I came up with before hitting these walls. Because of that, this might all change next week when I figure out how to fix these problems.

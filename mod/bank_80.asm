@@ -473,30 +473,7 @@ ram_04F3                = $04F3  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,
 ram_04F5                = $04F5  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 ram_04F7                = $04F7  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 oamLoBuildLo            = $0571  ; refs=5 (r1/w4) [STA:4,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
-ram_0572                = $0572  ; refs=4 (r0/w4) [STA:4], 3 site(s); indexed (,X/,Y) -> array/table
 oamLoBuildHi            = $0573  ; refs=4 (r0/w4) [STA:4], 2 site(s); indexed (,X/,Y) -> array/table
-ram_0575                = $0575  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0576                = $0576  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_0579                = $0579  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_057A                = $057A  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_057D                = $057D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_057E                = $057E  ; refs=3 (r0/w3) [STA:3], 2 site(s); indexed (,X/,Y) -> array/table
-ram_0581                = $0581  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0582                = $0582  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0585                = $0585  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0586                = $0586  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0589                = $0589  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_058A                = $058A  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_058D                = $058D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_058E                = $058E  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0591                = $0591  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0592                = $0592  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0595                = $0595  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0596                = $0596  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_0599                = $0599  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_059A                = $059A  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_059D                = $059D  ; refs=1 (r0/w1) [STA:1], 1 site(s)
-ram_059E                = $059E  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 oamHiBuild              = $0771  ; refs=12 (r6/w6) [LDA:4,STZ:3,STA:3,ORA:1], 6 site(s); indexed (,X/,Y) -> array/table
 ram_0772                = $0772  ; refs=2 (r1/w1) [LDA:1,STZ:1], 2 site(s)
 ram_0773                = $0773  ; refs=3 (r1/w2) [STZ:2,LDA:1], 3 site(s)
@@ -3890,7 +3867,7 @@ StartWindowWipeHdma:
                 STZ.W MDMAEN                                    ;INSERT|
                 LDA.W modWindow12Tbl,Y                          ;INSERT|
                 STA.W W12SEL                                    ;INSERT|
-                LDA.W modWindow34Tbl,Y                             ;INSERT|
+                LDA.W modWindow34Tbl,Y                          ;INSERT|
                 STA.W W34SEL                                    ;INSERT|
                 STA.W WOBJSEL                                   ;INSERT|
                 STZ.W WBGLOG                                    ;INSERT|
@@ -10528,6 +10505,7 @@ SetupHudGfxDma:
 ;    calls:     DecompressGfxEntryToVram, DecompressGfxEntryToWram, InitHudPortraits, InitHudInventory, InitHudHealth, InitHudCursors, +2 more
 ; --------------------------------------------------------
 InitHud:
+                BRK
                 STZ.W hudYOffset                                ;80B2C8|800340
                 STZ.W hudDirtyFlag                              ;80B2CB|800455
                 STZ.W hudGfxDmaPending                          ;80B2CE|800453
@@ -10536,13 +10514,9 @@ InitHud:
 
                 LDA.W modFlags                                ;INSERT|
                 BIT.W #$0001                                  ;INSERT|
-                BEQ +                                         ;INSERT|
-                ; JSL.L InitHudMod
-                ; RTS
-                BRK
-                BRA ++
+                BNE +                                         ;INSERT|
 
-             +: LDA.W gameModeFlags                             ;80B2D7|8019E3
+                LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
                 BEQ .exit                                       ;80B2DD|80B31B
                 LDA.W #$0030                                    ;80B2DF|
@@ -10559,7 +10533,7 @@ InitHud:
                 LDX.W #$6000                                    ;80B300|
                 LDY.W #$007E                                    ;80B303|
                 JSR.W DecompressGfxEntryToWram                  ;80B306|80BCCD  ; idk
-            ++: JSR.W InitHudPortraits                          ;80B309|80B8DC
+             +: JSR.W InitHudPortraits                          ;80B309|80B8DC
                 JSR.W InitHudInventory                          ;80B30C|80B91D
                 JSR.W InitHudHealth                             ;80B30F|80B931
                 JSR.W InitHudCursors                            ;80B312|80BA1B
@@ -11055,7 +11029,7 @@ selectMenuHandler:
 ; --------------------------------------------------------
 ;  input_80B5B3   [62 ins, returns RTS]
 ;    callers: selectMenuHandler
-;    writes:    ram_0572, ram_0576, ram_057A, ram_057E
+;    writes:    oamLoBuildLo+$01, oamLoBuildLo+$05, oamLoBuildLo+$09, oamLoBuildLo+$0D
 ;    reads:     curObjIdx, p1vikingIdx, vikingInvSel0, hudOamDirty, ram_0463, ram_0465 ...
 ;    calls:     StageHudInvIcon
 ; --------------------------------------------------------
@@ -11100,10 +11074,10 @@ input_80B5B3:
                 TAY                                             ;80B5FC|
                 SEP #$20                                        ;80B5FD|
                 LDA.B #$F0                                      ;80B5FF|
-                STA.W ram_0572,Y                                ;80B601|800572
-                STA.W ram_0576,Y                                ;80B604|800576
-                STA.W ram_057A,Y                                ;80B607|80057A
-                STA.W ram_057E,Y                                ;80B60A|80057E
+                STA.W oamLoBuildLo+$01,Y                        ;80B601|800572
+                STA.W oamLoBuildLo+$05,Y                        ;80B604|800576
+                STA.W oamLoBuildLo+$09,Y                        ;80B607|80057A
+                STA.W oamLoBuildLo+$0D,Y                        ;80B60A|80057E
                 INC.W hudOamDirty                               ;80B60D|80043E
                 REP #$20                                        ;80B610|
                 RTS                                             ;80B612|
@@ -11120,12 +11094,12 @@ input_80B5B3:
                 TAX                                             ;80B620|
                 LDA.W invCursorYTbl,X                           ;80B621|80BB3D
                 SEP #$20                                        ;80B624|
-                STA.W ram_0572,Y                                ;80B626|800572
-                STA.W ram_0576,Y                                ;80B629|800576
+                STA.W oamLoBuildLo+$01,Y                                ;80B626|800572
+                STA.W oamLoBuildLo+$05,Y                                ;80B629|800576
                 CLC                                             ;80B62C|
                 ADC.B #$08                                      ;80B62D|
-                STA.W ram_057A,Y                                ;80B62F|80057A
-                STA.W ram_057E,Y                                ;80B632|80057E
+                STA.W oamLoBuildLo+$09,Y                                ;80B62F|80057A
+                STA.W oamLoBuildLo+$0D,Y                                ;80B632|80057E
                 INC.W hudOamDirty                               ;80B635|80043E
                 REP #$20                                        ;80B638|
 
@@ -11715,11 +11689,11 @@ UpdateHudInventory:
 ;    calls:     DecompressGfxEntryToVram, PlaceInvCursorSprites, UploadHudOamTables
 ; --------------------------------------------------------
 InitHudCursors:
-                ; LDA.W modFlags
-                ; BIT.W #$0001
-                ; BEQ +
-                ; JSL.L InitHudSpritesMod
-                ; RTS
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSL.L InitHudSpritesMod
+                RTS
 
              +: LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
                 CLC                                             ;80BA1E|
@@ -11752,59 +11726,65 @@ InitHudCursors:
 ; --------------------------------------------------------
 ;  PlaceInvCursorSprites   [53 ins, returns RTS]
 ;    callers: input_80B6EF, UpdateHudCursors, InitHudCursors
-;    writes:    hudShownInvSel0, hudShownInvSel1, hudShownInvSel2, hudOamDirty, oamLoBuildLo, ram_0572 ...
+;    writes:    hudShownInvSel0, hudShownInvSel1, hudShownInvSel2, hudOamDirty, oamLoBuildLo, oamLoBuildLo+$01 ...
 ;    reads:     vikingInvSel0, vikingInvSel1, vikingInvSel2
 ; --------------------------------------------------------
 PlaceInvCursorSprites:
-                SEP #$20                                        ;80BA65|
+                LDA.W modFlags
+                BIT.W #$0001
+                BEQ +
+                JSL PlaceInvCursorSpritesMod
+                RTS
+
+             +: SEP #$20                                        ;80BA65|
                 LDY.W vikingInvSel0                             ;80BA67|800432
                 STY.W hudShownInvSel0                           ;80BA6A|800438
                 LDA.W invCursorXTbl_V0,Y                        ;80BA6D|80BB31
                 STA.W oamLoBuildLo                              ;80BA70|800571
-                STA.W ram_0579                                  ;80BA73|800579
+                STA.W oamLoBuildLo+$08                          ;80BA73|800579
                 CLC                                             ;80BA76|
                 ADC.B #$08                                      ;80BA77|
-                STA.W ram_0575                                  ;80BA79|800575
-                STA.W ram_057D                                  ;80BA7C|80057D
+                STA.W oamLoBuildLo+$04                          ;80BA79|800575
+                STA.W oamLoBuildLo+$0C                          ;80BA7C|80057D
                 LDA.W invCursorYTbl,Y                           ;80BA7F|80BB3D
-                STA.W ram_0572                                  ;80BA82|800572
-                STA.W ram_0576                                  ;80BA85|800576
+                STA.W oamLoBuildLo+$01                          ;80BA82|800572
+                STA.W oamLoBuildLo+$05                          ;80BA85|800576
                 CLC                                             ;80BA88|
                 ADC.B #$08                                      ;80BA89|
-                STA.W ram_057A                                  ;80BA8B|80057A
-                STA.W ram_057E                                  ;80BA8E|80057E
+                STA.W oamLoBuildLo+$09                          ;80BA8B|80057A
+                STA.W oamLoBuildLo+$0D                          ;80BA8E|80057E
                 LDY.W vikingInvSel1                             ;80BA91|800434
                 STY.W hudShownInvSel1                           ;80BA94|80043A
                 LDA.W invCursorXTbl_V1,Y                        ;80BA97|80BB35
-                STA.W ram_0581                                  ;80BA9A|800581
-                STA.W ram_0589                                  ;80BA9D|800589
+                STA.W oamLoBuildLo+$10                          ;80BA9A|800581
+                STA.W oamLoBuildLo+$18                          ;80BA9D|800589
                 CLC                                             ;80BAA0|
                 ADC.B #$08                                      ;80BAA1|
-                STA.W ram_0585                                  ;80BAA3|800585
-                STA.W ram_058D                                  ;80BAA6|80058D
+                STA.W oamLoBuildLo+$14                          ;80BAA3|800585
+                STA.W oamLoBuildLo+$1C                          ;80BAA6|80058D
                 LDA.W invCursorYTbl,Y                           ;80BAA9|80BB3D
-                STA.W ram_0582                                  ;80BAAC|800582
-                STA.W ram_0586                                  ;80BAAF|800586
+                STA.W oamLoBuildLo+$11                          ;80BAAC|800582
+                STA.W oamLoBuildLo+$15                          ;80BAAF|800586
                 CLC                                             ;80BAB2|
                 ADC.B #$08                                      ;80BAB3|
-                STA.W ram_058A                                  ;80BAB5|80058A
-                STA.W ram_058E                                  ;80BAB8|80058E
+                STA.W oamLoBuildLo+$19                          ;80BAB5|80058A
+                STA.W oamLoBuildLo+$1D                          ;80BAB8|80058E
                 LDY.W vikingInvSel2                             ;80BABB|800436
                 STY.W hudShownInvSel2                           ;80BABE|80043C
                 LDA.W invCursorXTbl_V2,Y                        ;80BAC1|80BB39
-                STA.W ram_0591                                  ;80BAC4|800591
-                STA.W ram_0599                                  ;80BAC7|800599
+                STA.W oamLoBuildLo+$20                          ;80BAC4|800591
+                STA.W oamLoBuildLo+$28                          ;80BAC7|800599
                 CLC                                             ;80BACA|
                 ADC.B #$08                                      ;80BACB|
-                STA.W ram_0595                                  ;80BACD|800595
-                STA.W ram_059D                                  ;80BAD0|80059D
+                STA.W oamLoBuildLo+$24                          ;80BACD|800595
+                STA.W oamLoBuildLo+$2C                          ;80BAD0|80059D
                 LDA.W invCursorYTbl,Y                           ;80BAD3|80BB3D
-                STA.W ram_0592                                  ;80BAD6|800592
-                STA.W ram_0596                                  ;80BAD9|800596
+                STA.W oamLoBuildLo+$21                          ;80BAD6|800592
+                STA.W oamLoBuildLo+$25                          ;80BAD9|800596
                 CLC                                             ;80BADC|
                 ADC.B #$08                                      ;80BADD|
-                STA.W ram_059A                                  ;80BADF|80059A
-                STA.W ram_059E                                  ;80BAE2|80059E
+                STA.W oamLoBuildLo+$29                          ;80BADF|80059A
+                STA.W oamLoBuildLo+$2D                          ;80BAE2|80059E
                 LDA.B #$01                                      ;80BAE5|
                 STA.W hudOamDirty                               ;80BAE7|80043E
                 REP #$20                                        ;80BAEA|
@@ -19750,7 +19730,7 @@ ClearSoundCueIfDespawning:
 ; --------------------------------------------------------
 ;  sub_80DFFC   [25 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
-;    writes:    ram_0572, oamHiBuild, ram_0772, ram_0773, oamSrcAttr
+;    writes:    oamLoBuildLo+$01, oamHiBuild, ram_0772, ram_0773, oamSrcAttr
 ; --------------------------------------------------------
 sub_80DFFC:
                 SEP #$30                                        ;80DFFC|
@@ -19769,7 +19749,7 @@ sub_80DFFC:
                 LDY.B #$00                                      ;80E012|
                 LDA.B #$E0                                      ;80E014|
 
-        .loop3: STA.W ram_0572,Y                                ;80E016|800572
+        .loop3: STA.W oamLoBuildLo+$01,Y                                ;80E016|800572
                 INY                                             ;80E019|
                 INY                                             ;80E01A|
                 INY                                             ;80E01B|
@@ -25574,39 +25554,148 @@ hudHdmaTable:
                 db $0A, $00
                 db $20, $20
                 db $00
-                
-InitHudMod:
-RTL
+
 InitHudSpritesMod:
-                LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
-                CLC                                             ;80BA1E|
-                ADC.W #$1FF0                                    ;80BA1F|
-                TAX                                             ;80BA22|
-                LDA.W #$000F                                    ;80BA23|
-                JSR.W Far_DecompressGfxEntryToVram                  ;80BA26|80BD06
-                LDA.W #$3FFF                                    ;80BA29|
-                STA.W oamLoBuildHi                              ;80BA2C|800573
-                STA.W oamLoBuildHi+$10                          ;80BA2F|800583
-                STA.W p2oamLoBuildHi                          ;80BA32|800593
-                LDA.W #$7FFF                                    ;80BA35|
-                STA.W oamLoBuildHi+$04                          ;80BA38|800577
-                STA.W oamLoBuildHi+$14                          ;80BA3B|800587
-                STA.W p2oamLoBuildHi+$04                          ;80BA3E|800597
-                LDA.W #$BFFF                                    ;80BA41|
-                STA.W oamLoBuildHi+$08                          ;80BA44|80057B
-                STA.W oamLoBuildHi+$18                          ;80BA47|80058B
-                STA.W p2oamLoBuildHi+$08                          ;80BA4A|80059B
-                LDA.W #$FFFF                                    ;80BA4D|
-                STA.W oamLoBuildHi+$0C                          ;80BA50|80057F
-                STA.W oamLoBuildHi+$1C                          ;80BA53|80058F
-                STA.W p2oamLoBuildHi+$0C                          ;80BA56|80059F
-                
+                LDA.W vramDmaVmaddAB
+                CLC
+                ADC.W #$1FF0
+                TAX
+                LDA.W #$000F
+                JSL.L Far_DecompressGfxEntryToVram
+                LDA.W #$3FFF
+                STA.W oamLoBuildHi
+                STA.W oamLoBuildHi+$10
+                STA.W p2oamLoBuildHi
+                LDA.W #$7FFF
+                STA.W oamLoBuildHi+$04
+                STA.W oamLoBuildHi+$14
+                STA.W p2oamLoBuildHi+$04
+                LDA.W #$BFFF
+                STA.W oamLoBuildHi+$08
+                STA.W oamLoBuildHi+$18
+                STA.W p2oamLoBuildHi+$08
+                LDA.W #$FFFF
+                STA.W oamLoBuildHi+$0C
+                STA.W oamLoBuildHi+$1C
+                STA.W p2oamLoBuildHi+$0C
 
-                STZ.W oamHiBuild                                ;80BA59|800771
-                STZ.W oamHiBuild+$2                             ;80BA5C|800773
-                JSR.W PlaceInvCursorSprites                     ;80BA5F|80BA65
-                JMP.W UploadHudOamTables                        ;80BA62|80BAED
+                LDA.W #$3000
+                STA.W oamLoBuildHi+$20
+                STA.W oamLoBuildHi+$24
+                STA.W oamLoBuildHi+$28
+                STA.W p2oamLoBuildHi+$10
+                STA.W p2oamLoBuildHi+$14
+                STA.W p2oamLoBuildHi+$18
 
+                STZ.W oamHiBuild
+                LDA.W #$002A
+                STA.W oamHiBuild+$2
+                LDA.W #$2A00
+                STA.W p2oamHiBuild
+                STZ.W p2oamHiBuild+$2
+                JSR.W PlaceInvCursorSpritesMod
+                JSR.W InitProfileAndInvSprites
+                ;JSR.W UploadHudOamTables
+                RTL
+
+PlaceInvCursorSpritesMod:
+                SEP #$20                                        ;INSERT|
+                LDY.W vikingInvSel0                             ;INSERT|
+                STY.W hudShownInvSel0                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W oamLoBuildLo                              ;INSERT|
+                STA.W oamLoBuildLo+$08                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$04                          ;INSERT|
+                STA.W oamLoBuildLo+$0C                          ;INSERT|
+                LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
+                STA.W oamLoBuildLo+$01                          ;INSERT|
+                STA.W oamLoBuildLo+$05                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$09                          ;INSERT|
+                STA.W oamLoBuildLo+$0D                          ;INSERT|
+
+                LDY.W vikingInvSel1                             ;INSERT|
+                STY.W hudShownInvSel1                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W oamLoBuildLo+$10                          ;INSERT|
+                STA.W oamLoBuildLo+$18                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$14                          ;INSERT|
+                STA.W oamLoBuildLo+$1C                          ;INSERT|
+                LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
+                STA.W oamLoBuildLo+$11                          ;INSERT|
+                STA.W oamLoBuildLo+$15                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$19                          ;INSERT|
+                STA.W oamLoBuildLo+$1D                          ;INSERT|
+
+                LDY.W vikingInvSel2                             ;INSERT|
+                STY.W hudShownInvSel2                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W p2oamLoBuildLo                            ;INSERT|
+                STA.W p2oamLoBuildLo+$08                        ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W p2oamLoBuildLo+$04                        ;INSERT|
+                STA.W p2oamLoBuildLo+$0C                        ;INSERT|
+                LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
+                STA.W p2oamLoBuildLo+$01                        ;INSERT|
+                STA.W p2oamLoBuildLo+$05                        ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W p2oamLoBuildLo+$09                        ;INSERT|
+                STA.W p2oamLoBuildLo+$0D                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W hudOamDirty                               ;INSERT|
+                REP #$20                                        ;INSERT|
+                RTS                                             ;INSERT|
+
+
+InitProfileAndInvSprites:
+                SEP #$20                                        ;INSERT|
+                STZ.W oamLoBuildLo+$2C                          ;INSERT|
+                STZ.W oamLoBuildLo+$30                          ;INSERT|
+                STZ.W oamLoBuildLo+$34                          ;INSERT|
+                STZ.W p2oamLoBuildLo+$10                        ;INSERT|
+                STZ.W p2oamLoBuildLo+$14                        ;INSERT|
+                STZ.W p2oamLoBuildLo+$18                        ;INSERT|
+
+                STZ.W oamLoBuildLo+$2D                          ;INSERT|
+                LDA.B #$2A
+                STA.W oamLoBuildLo+$31                          ;INSERT|
+                LDA.B #$4A
+                STA.W oamLoBuildLo+$35                          ;INSERT|
+
+                LDA.B #$55
+                STA.W p2oamLoBuildLo+$11                        ;INSERT|
+                LDA.B #$75
+                STA.W p2oamLoBuildLo+$15                        ;INSERT|
+                LDA.B #$7F
+                STA.W p2oamLoBuildLo+$19                        ;INSERT|
+
+                REP #$20                                        ;INSERT|
+                RTS                                             ;INSERT|
+
+
+
+
+    db "Mod Cursors:"
+modInvCursorXTbl:
+    dw $0000,$1010
+
+modInvCursorYTbl_V0:
+    dw $3A3A,$4A4A
+
+modInvCursorYTbl_V1:
+    dw $4A4A,$5F5F
+
+modInvCursorYTbl_V2:
+    dw $8F8F,$9F9F
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

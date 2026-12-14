@@ -1,0 +1,3 @@
+I fixed the p2 sprites!
+During the IRQ + FBlank, It uploads a player2 copy of the sprite table. It then resets it during the nmi.
+I also fixed a few loading and scrolling bugs! 

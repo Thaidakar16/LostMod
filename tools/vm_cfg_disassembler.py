@@ -9,9 +9,12 @@ worklist is exhausted instead of requiring an end address.
 Usage examples:
     python vm_cfg_disassembler.py game.sfc obj 0x80D000
     python vm_cfg_disassembler.py game.sfc anim 0x80E000
+    python vm_cfg_disassembler.py game.sfc obj 0x80D000 --experimental
 
 Optional:
     --asm bank_80.asm      Use the source to verify opcode names/table order.
+    --experimental         Use assembly-style formatting from
+                           vm_opcode_formatters.py (default output is unchanged).
     --anim-oam-count N     Supply OAM count for animation opcodes whose payload
                            length depends on the current animation frame.
     --max-instructions N   Safety limit (default 10000).
@@ -117,7 +120,7 @@ OBJ_INC = [
     # $20-$2F
     0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 0,
     # $30-$3F
-    0, 0, 2, 2, 0, 0, 0, 2, 2, 3, 0, 2, 2, 3, 0, 0,
+    0, 0, 1, 1, 0, 0, 0, 2, 2, 3, 0, 2, 2, 3, 0, 0,
     # $40-$4F
     2, 0, 0, 0, 0, 0, 2, 1, 1, 4, 4, 0, 3, 0, 0, 0,
     # $50-$5F
@@ -127,9 +130,9 @@ OBJ_INC = [
     # $70-$7F
     2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     # $80-$8F
-    2, 2, 1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2,
     # $90-$9F
-    0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 3, 2, 2,
+    0, 0, 0, 0, 0, 0, 0, 3, 0, 3, 0, 0, 2, 3, 2, 2,
     # $A0-$AF
     3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2,
     # $B0-$BF
@@ -175,7 +178,7 @@ ANIM_RETURN = {0x06}
 # before the 16-bit target.  The target itself is always two bytes and is read
 # without advancing scriptPC/Y when the branch/call is taken.
 OBJ_COND_JUMPS = set(range(0x68, 0x86)) | set(range(0xA8, 0xB2)) | {0x49, 0x4A}
-OBJ_COND_CALLS = set(range(0x86, 0x90)) | set(range(0xB2, 0xBC))
+OBJ_COND_CALLS = set(range(0x86, 0x90)) | set(range(0xB2, 0xBC)) | {0x32, 0x33}
 
 # Other conditional jumps/calls in the low/mid object opcode range.  The
 # handler source shows one-byte auxiliary argument before the branch target.
@@ -186,7 +189,7 @@ OBJ_COND_ONEBYTE = {
     0xCC, 0xCD, 0xCE, 0xCF, 0x82, 0x84, 0x73
 }
 
-OBJ_COND_ZERO_PREFIX = {0x1C, 0x32, 0x33, 0x37, 0x38, 0x3C, 0x4E, 0x4F}
+OBJ_COND_ZERO_PREFIX = {0x1C, 0x37, 0x38, 0x3C, 0x4E, 0x4F}
 OBJ_COND_TYPED = set()
 OBJ_COND_CALL_ONEBYTE = {0x1A, 0x1D}
 
@@ -244,6 +247,7 @@ class Instruction:
     raw: bytes
     text: str
     successors: List[Tuple[int, str]]
+    target: Optional[int] = None
 
 
 class ROM:
@@ -299,7 +303,11 @@ def operand_hex(rom: ROM, bank: int, addr: int, count: int) -> bytes:
 
 
 def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
-                     anim_oam_count: Optional[int], max_instructions: int = 10000):
+                     anim_oam_count: Optional[int], max_instructions: int = 10000,
+                     experimental: bool = False):
+    if experimental:
+        from vm_opcode_formatters import control_operand_length, format_instruction
+
     decoded: Dict[int, Instruction] = {}
     queue: List[int] = [start_addr & 0xFFFF]
     queued: Set[int] = set(queue)
@@ -381,6 +389,10 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
 
             elif op in cfg.cond_jumps or op in cfg.cond_calls:
                 prefix = cfg.increments[op]
+                if experimental:
+                    configured_prefix = control_operand_length(cfg.name, op)
+                    if configured_prefix is not None:
+                        prefix = configured_prefix
                 tgt_addr = (pc + 1 + prefix) & 0xFFFF
                 target = target_word(rom, bank, tgt_addr)
                 fall = (tgt_addr + 2) & 0xFFFF
@@ -504,7 +516,9 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 succ.append((fall, "fallthrough"))
 
             raw = data(pc, raw_len)
-            decoded[pc] = Instruction(pc, op, name, raw, text, succ)
+            if experimental:
+                text = format_instruction(cfg.name, op, name, raw[1:], target)
+            decoded[pc] = Instruction(pc, op, name, raw, text, succ, target)
 
         except (IndexError, ValueError) as exc:
             diagnostics.append(f"{fmt_snes(bank, pc)}: decode stopped: {exc}")
@@ -546,10 +560,34 @@ def skip_typed_operand(rom: ROM, bank: int, addr: int) -> Tuple[int, str]:
     return (addr + size) & 0xFFFF, f"typed[{fmt_bytes(raw)}]"
 
 
-def render(decoded: Dict[int, Instruction], bank: int) -> str:
+def render(decoded: Dict[int, Instruction], bank: int,
+           experimental: bool = False, vm: str = "obj") -> str:
+    if experimental:
+        from vm_opcode_formatters import format_instruction
+
     lines: List[str] = []
+    labels = {
+        target: f"sub_{index}"
+        for index, target in enumerate(
+            sorted({
+                ins.target for ins in decoded.values()
+                if ins.target is not None and ins.target in decoded
+            }),
+            start=1,
+        )
+    }
     for pc in sorted(decoded):
         ins = decoded[pc]
+        if experimental:
+            if pc in labels:
+                lines.append(f"{labels[pc]}:")
+            text = format_instruction(
+                vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
+                labels.get(ins.target),
+            )
+            lines.append(f"    {text} ; {fmt_snes(bank, pc)}")
+            continue
+
         edge_text = ""
         if ins.successors:
             edge_text = "  ; " + ", ".join(
@@ -569,6 +607,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--anim-oam-count", type=int, default=None,
                    help="runtime OAM entry count for dynamic animation frame-data ops")
     p.add_argument("--max-instructions", type=int, default=10000)
+    p.add_argument("--experimental", action="store_true",
+                   help="use experimental assembly-style opcode formatting")
     p.add_argument("--asm", type=Path, default=None,
                    help="optional bank_80.asm; currently used only as an input sanity check")
     p.add_argument("-o", "--output", type=Path, default=None,
@@ -588,17 +628,21 @@ def main() -> int:
             raise SystemExit("--anim-oam-count should be between 0 and 64")
 
     decoded, diagnostics = make_cfg_decoder(
-        rom, cfg, bank, addr, args.anim_oam_count, args.max_instructions
+        rom, cfg, bank, addr, args.anim_oam_count, args.max_instructions,
+        args.experimental,
     )
 
     header = [
-        f"; {cfg.name.upper()} VM CFG disassembly",
+        f"; {cfg.name.upper()} VM CFG disassembly"
+        + (" (experimental formatting)" if args.experimental else ""),
         f"; start = {fmt_snes(bank, addr)}",
         f"; reachable instructions = {len(decoded)}",
         "; decoding stops when the control-flow worklist is exhausted",
         ";",
     ]
-    out = "\n".join(header) + "\n" + render(decoded, bank)
+    out = "\n".join(header) + "\n" + render(
+        decoded, bank, args.experimental, cfg.name
+    )
     if diagnostics:
         out += "\n\n; Diagnostics:\n" + "\n".join(f"; {d}" for d in diagnostics) + "\n"
 

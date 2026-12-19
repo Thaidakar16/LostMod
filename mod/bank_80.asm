@@ -742,46 +742,46 @@ QueueOrRunAudioCommand      = $858002
 ;  PER-OBJECT FIELDS  (word arrays, stride $28, index = object slot*2)
 ;    field k is at $0F21 + $28*k;  script 'field' operand byte = 2*k
 ;==============================================================
-;  k=0  $0F21  objBoxTop        bounding box top Y (objY - height/2)
-;  k=1  $0F49  objBoxBottom     bounding box bottom Y (top + height - 1)
-;  k=2  $0F71  objBoxLeft       bounding box left X (objX - width/2)
-;  k=3  $0F99  objBoxRight      bounding box right X (left + width - 1)
-;  k=4  $0FC1  objFlags         flag word. $0040 facing left, $0080 flipped vertically, $0100 re-check placement on destroy, $0200 off-screen (set by FlagOffscreenObjects), $0800 skip off-screen check, $1000 objTimer active, $2000 ground-snap request, $4000/$8000 apply max-vel clamp to X/Y (IntegrateVelocityClamped), low bits = OAM attribute bits for the object's sprites
-;  k=5  $0FE9  objArgHp         spawn record 'argument' (DOS field 0x0a). For the three vikings (slots 0-2) this is their hit points
-;  k=6  $1011  objDamage        damage this object deals when it hits something (Op_DamageTarget)
-;  k=7  $1039  objTouchType     type tag other objects match against in Touch-type ops (Op_CallIfPlayerTouchType / Op_CallIfTouchType)
-;  k=8  $1061  objHitMask       hit-flag mask; ANDed with the operand of Op_CallIfTouchMask
-;  k=9  $1089  objVelX          X velocity, 8.8 fixed point (DOS x_velocity)
-;  k=10 $10B1  objVelY          Y velocity, 8.8 fixed point (DOS y_velocity)
-;  k=11 $10D9  objOamPool       which OAM slot pool the sprites were taken from (0 general $24-$7F, 1 $18-$23, 2 $0C-$17)
-;  k=12 $1101  objPlacementIdx  index in the level placement table (placeX..); $FFFF = spawned by a script
-;  k=13 $1129  objTypeId        object type id (spawn record number; DOS object_type). Bit 15 set = slot ignored by UpdateOneObject
-;  k=14 $1151  objTimer         frame countdown, decremented while objFlags & $1000
-;  k=15 $1179  objX             world X position (DOS x)
-;  k=16 $11A1  objY             world Y position (DOS y)
-;  k=17 $11C9  objMaxVelX       clamp for |objMoveX| (sub_80ECAE / IntegrateVelocityClamped)
-;  k=18 $11F1  objMaxVelY       clamp for |objMoveY|
-;  k=19 $1219  objSolidClass    collision class; looked up in the class lists at terrainCheckTable by every terrain/object probe
-;  k=20 $1241  objSpawnerIdx    slot that spawned this object ($FFFF none); unlinked on destroy
-;  k=21 $1269  objChildIdx      slot of the object this one spawned ($FFFF none)
-;  k=22 $1291  objGfxBase       VRAM tile base / staging slot for this object's sprite graphics (added to tile numbers by AnimOp_SetTiles)
-;  k=23 $12B9  objVar0          script scratch variable, zeroed at spawn, only used by scripts
-;  k=24 $12E1  objVar1          script scratch variable
-;  k=25 $1309  objVar2          script scratch variable
-;  k=26 $1331  objVar3          script scratch variable
-;  k=27 $1359  objGfxFrame      current graphics frame number (set by DmaWramStagingUpload)
-;  k=28 $1381  objMoveX         per-frame X movement: velocity request in 8.8 at frame start, integer pixel delta after sub_80ECAE (cleared each frame by ClearPerFrameMoveDeltas)
-;  k=29 $13A9  objMoveY         per-frame Y movement (same scheme as objMoveX)
-;  k=30 $13D1  objTarget        current target object slot (DOS target_obj); set by touch/scan ops and Op_SetTargetFromAcc
-;  k=31 $13F9  objFracX         X sub-pixel accumulator
-;  k=32 $1421  objFracY         Y sub-pixel accumulator
-;  k=33 $1449  objAnimPtr       animation script pointer ($FFFF = none)
-;  k=34 $1471  objAnimWait      animation wait counter (0 = ready)
-;  k=35 $1499  objAnimRet       animation VM return slot
-;  k=36 $14C1  objOamFirst      first OAM source entry owned by this object
-;  k=37 $14E9  objOamEnd        one past the last OAM source entry
-;  k=38 $1511  objOamCount      number of OAM sprites (0 = invisible object)
-;  k=39 $1539  objGfxSetIdx     index into the gfxSet* tables (set by AnimOp_SelectGfxSet)
+;  k=$00    $0F21  objBoxTop       bounding box top Y (objY - height/2)
+;  k=$01    $0F49  objBoxBottom     bounding box bottom Y (top + height - 1)
+;  k=$02    $0F71  objBoxLeft       bounding box left X (objX - width/2)
+;  k=$03    $0F99  objBoxRight      bounding box right X (left + width - 1)
+;  k=$04    $0FC1  objFlags         flag word. $0040 facing left, $0080 flipped vertically, $0100 re-check placement on destroy, $0200 off-screen (set by FlagOffscreenObjects), $0800 skip off-screen check, $1000 objTimer active, $2000 ground-snap request, $4000/$8000 apply max-vel clamp to X/Y (IntegrateVelocityClamped), low bits = OAM attribute bits for the object's sprites
+;  k=$05    $0FE9  objArgHp         spawn record 'argument' (DOS field 0x0a). For the three vikings (slots 0-2) this is their hit points
+;  k=$06    $1011  objDamage        damage this object deals when it hits something (Op_DamageTarget)
+;  k=$07    $1039  objTouchType     type tag other objects match against in Touch-type ops (Op_CallIfPlayerTouchType / Op_CallIfTouchType)
+;  k=$08    $1061  objHitMask       hit-flag mask; ANDed with the operand of Op_CallIfTouchMask
+;  k=$09    $1089  objVelX          X velocity, 8.8 fixed point (DOS x_velocity)
+;  k=$0A    $10B1  objVelY          Y velocity, 8.8 fixed point (DOS y_velocity)
+;  k=$0B    $10D9  objOamPool       which OAM slot pool the sprites were taken from (0 general $24-$7F, 1 $18-$23, 2 $0C-$17)
+;  k=$0C    $1101  objPlacementIdx  index in the level placement table (placeX..); $FFFF = spawned by a script
+;  k=$0D    $1129  objTypeId        object type id (spawn record number; DOS object_type). Bit 15 set = slot ignored by UpdateOneObject
+;  k=$0E    $1151  objTimer         frame countdown, decremented while objFlags & $1000
+;  k=$0F    $1179  objX             world X position (DOS x)
+;  k=$10    $11A1  objY             world Y position (DOS y)
+;  k=$11    $11C9  objMaxVelX       clamp for |objMoveX| (sub_80ECAE / IntegrateVelocityClamped)
+;  k=$12    $11F1  objMaxVelY       clamp for |objMoveY|
+;  k=$13    $1219  objSolidClass    collision class; looked up in the class lists at terrainCheckTable by every terrain/object probe
+;  k=$14    $1241  objSpawnerIdx    slot that spawned this object ($FFFF none); unlinked on destroy
+;  k=$15    $1269  objChildIdx      slot of the object this one spawned ($FFFF none)
+;  k=$16    $1291  objGfxBase       VRAM tile base / staging slot for this object's sprite graphics (added to tile numbers by AnimOp_SetTiles)
+;  k=$17    $12B9  objVar0          script scratch variable, zeroed at spawn, only used by scripts
+;  k=$18    $12E1  objVar1          script scratch variable
+;  k=$19    $1309  objVar2          script scratch variable
+;  k=$1A    $1331  objVar3          script scratch variable
+;  k=$1B    $1359  objGfxFrame      current graphics frame number (set by DmaWramStagingUpload)
+;  k=$1C    $1381  objMoveX         per-frame X movement: velocity request in 8.8 at frame start, integer pixel delta after sub_80ECAE (cleared each frame by ClearPerFrameMoveDeltas)
+;  k=$1D    $13A9  objMoveY         per-frame Y movement (same scheme as objMoveX)
+;  k=$1E    $13D1  objTarget        current target object slot (DOS target_obj); set by touch/scan ops and Op_SetTargetFromAcc
+;  k=$1F    $13F9  objFracX         X sub-pixel accumulator
+;  k=$20    $1421  objFracY         Y sub-pixel accumulator
+;  k=$21    $1449  objAnimPtr       animation script pointer ($FFFF = none)
+;  k=$22    $1471  objAnimWait      animation wait counter (0 = ready)
+;  k=$23    $1499  objAnimRet       animation VM return slot
+;  k=$24    $14C1  objOamFirst      first OAM source entry owned by this object
+;  k=$25    $14E9  objOamEnd        one past the last OAM source entry
+;  k=$26    $1511  objOamCount      number of OAM sprites (0 = invisible object)
+;  k=$27    $1539  objGfxSetIdx     index into the gfxSet* tables (set by AnimOp_SelectGfxSet)
 ;  other per-object arrays:
 ;       0DE1      objPrevX         X at the start of the frame (for movement direction / collision)
 ;       0E09      objPrevY         Y at the start of the frame
@@ -4020,7 +4020,14 @@ vramwr_808F7B:
                 RTS                                             ;808FC9|
 
 
-;!!! S+3/S+2 corresponds to the gap between the layers of the object! 
+; S+3/S+2 = Dest row stride
+; S+5/S+4 = Row count
+; S+7/S+6 = Row width
+; S+9/S+8 = Dest address
+; S+B/S+A = Dest Bank
+; S+D/S+C = Source address
+; S+F/S+E = Source Bank
+
 ; --------------------------------------------------------
 ;  CopyGfxRectToWram   [42 ins, returns RTS]
 ;    callers: StageHudPortrait, StageHudInvIcon, StageHudHealthTile
@@ -10454,13 +10461,13 @@ data_slopeHeightTable:
 ;    calls:     UpdateHudPortraits, UpdateHudInventory, UpdateHudCursors, UpdateHudHealth, SetupHudGfxDma
 ; --------------------------------------------------------
 UpdateHud:
-                LDA.W modFlags                                ;INSERT|
-                BIT.W #$0001                                  ;INSERT|
-                BNE +                                         ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE .mod                                        ;INSERT|
                 LDA.W gameModeFlags                             ;80B285|8019E3
                 BIT.W #$0001                                    ;80B288|
                 BEQ .exit                                       ;80B28B|80B29C
-             +: JSR.W UpdateHudPortraits                        ;80B28D|80B965
+                JSR.W UpdateHudPortraits                        ;80B28D|80B965
                 JSR.W UpdateHudInventory                        ;80B290|80BA02
                 JSR.W UpdateHudCursors                          ;80B293|80B949
                 JSR.W UpdateHudHealth                           ;80B296|80B435
@@ -10468,6 +10475,11 @@ UpdateHud:
 
          .exit: RTS                                             ;80B29C|
 
+          .mod: JSL.L UpdateHudPortraitsMod                     ;INSERT|
+                JSL.L UpdateHudInventoryMod                     ;INSERT|
+                JSL.L UpdateHudHealthMod                        ;INSERT|
+                JSL.L SetupHudGfxDmaMod                         ;INSERT|
+                RTS                                             ;INSERT|
 
 ; --------------------------------------------------------
 ;  SetupHudGfxDma   [17 ins, returns RTS]
@@ -10590,10 +10602,6 @@ StageHudPortrait:
                 ASL A                                           ;80B34A|
                 TAY                                             ;80B34B|
                 PEA.W $007E                                     ;80B34C|        ;S+A/S+B
-                LDA.W modFlags
-                BIT.W #$0001
-                BNE .mod
-
                 LDA.W hudPortraitDestTbl,Y                      ;80B34F|80B36A
                 PHA                                             ;80B352|        ;S+8/S+9
                 PEA.W $0004                                     ;80B353|        ;S+6/S+7
@@ -10610,27 +10618,8 @@ StageHudPortrait:
                 INC.W hudDirtyFlag                              ;80B366|800455
                 RTS                                             ;80B369|
 
-          .mod: LDA.W modHudPortraitDestTbl,Y
-                PHA                         ;S+8/S+9
-                PEA.W $0004                 ;S+6/S+7
-                PEA.W $0003                 ;S+4/S+5
-                PEA.W $0200                 ;S+2/S+3
-                JSR.W CopyGfxRectToWram     ;S/S+1
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                INC.W hudDirtyFlag
-                RTS
-
 hudPortraitDestTbl:
                 dw $6040,$6160,$6280                            ;80B36A|
-
-modHudPortraitDestTbl:
-                dw $6000,$6100,$6800
 
 ; --------------------------------------------------------
 ;  StageHudInvIcon   [46 ins, returns RTS]
@@ -10758,10 +10747,6 @@ StageHudHealthTile:
                 ASL A                                           ;80B3FB|
                 TAY                                             ;80B3FC|
                 PEA.W $007E                                     ;80B3FD|
-                LDA.W modFlags
-                BIT.W #$0001
-                BNE .mod
-
                 LDA.W hudHealthTileDestTbl,Y                    ;80B400|80B41D
                 PHA                                             ;80B403|
                 PEA.W $0001                                     ;80B404|
@@ -10780,34 +10765,11 @@ StageHudHealthTile:
                 PLA                                             ;80B41B|
                 RTS                                             ;80B41C|
 
-          .mod: LDA.W modHudHealthTileDestTbl,Y
-                PHA
-                PEA.W $0001
-                PEA.W $0001
-                PEA.W $0200
-                JSR.W CopyGfxRectToWram
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                PLA
-                INC.W hudDirtyFlag
-                PLY
-                PLA
-                RTS
-
 
 hudHealthTileDestTbl:
                 dw $6C40,$6C60,$6C80,$6CA0                      ;80B41D|
                 dw $6D60,$6D80,$6DA0,$6DC0                      ;80B425|
                 dw $6E80,$6EA0,$6EC0,$6EE0                      ;80B42D|
-
-modHudHealthTileDestTbl:
-                dw $6600,$6620,$6640,$6660
-                dw $6700,$6720,$6740,$6760
-                dw $6E00,$6E20,$6E40,$6E60
 
 ; --------------------------------------------------------
 ;  UpdateHudHealth   [106 ins, returns RTS]
@@ -23573,6 +23535,14 @@ Far_DecompressGfxEntryToVram:
                 JSR.W DecompressGfxEntryToVram
                 RTL
 
+Far1_CopyGfxRectToWram:
+                JSR.W CopyGfxRectToWram
+                JML.L UpdateHudPortraitsMod_restore
+
+Far2_CopyGfxRectToWram:
+                JSR.W CopyGfxRectToWram
+                RTL
+
                 assert pc() <= $80FFBE
 org $80FFBE
 
@@ -25555,147 +25525,470 @@ hudHdmaTable:
                 db $20, $20
                 db $00
 
-InitHudSpritesMod:
-                LDA.W vramDmaVmaddAB
+hudShownVikingP1 = hudShownPortraitState0
+hudShownVikingP2 = hudShownPortraitState1
+UpdateHudPortraitsMod:
+                LDA.W p1vikingIdx                               ;INSERT|
+                CMP.W hudShownVikingP1                          ;INSERT|
+                BEQ .p2                                         ;INSERT|
+
+                STA.W hudShownVikingP1                          ;INSERT|
+                PEA.W $0081
+                ASL : ASL : ASL : ASL : ASL : ASL
                 CLC
-                ADC.W #$1FF0
-                TAX
-                LDA.W #$000F
-                JSL.L Far_DecompressGfxEntryToVram
-                LDA.W #$3FFF
-                STA.W oamLoBuildHi
-                STA.W oamLoBuildHi+$10
-                STA.W p2oamLoBuildHi
-                LDA.W #$7FFF
-                STA.W oamLoBuildHi+$04
-                STA.W oamLoBuildHi+$14
-                STA.W p2oamLoBuildHi+$04
-                LDA.W #$BFFF
-                STA.W oamLoBuildHi+$08
-                STA.W oamLoBuildHi+$18
-                STA.W p2oamLoBuildHi+$08
-                LDA.W #$FFFF
-                STA.W oamLoBuildHi+$0C
-                STA.W oamLoBuildHi+$1C
-                STA.W p2oamLoBuildHi+$0C
+                ADC.W #miniProfile0
+                PHA
+                PEA.W $007E
+                PEA.W $5380
+                PEA.W $0002
+                PEA.W $0002
+                PEA.W $0200
 
-                LDA.W #$3000
-                STA.W oamLoBuildHi+$20
-                STA.W oamLoBuildHi+$24
-                STA.W oamLoBuildHi+$28
-                STA.W p2oamLoBuildHi+$10
-                STA.W p2oamLoBuildHi+$14
-                STA.W p2oamLoBuildHi+$18
+                JML.L Far1_CopyGfxRectToWram
+       .return: PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
 
-                STZ.W oamHiBuild
-                LDA.W #$002A
-                STA.W oamHiBuild+$2
-                LDA.W #$2A00
-                STA.W p2oamHiBuild
-                STZ.W p2oamHiBuild+$2
-                JSR.W PlaceInvCursorSpritesMod
-                JSR.W InitProfileAndInvSprites
-                ;JSR.W UploadHudOamTables
+           .p2: LDA.W p2vikingIdx                               ;INSERT|
+                CMP.W hudShownVikingP2                          ;INSERT|
+                BNE +                                           ;INSERT|
                 RTL
 
-PlaceInvCursorSpritesMod:
+             +: STA.W hudShownVikingP2                          ;INSERT|
+                PEA.W $0081
+                ASL : ASL : ASL : ASL : ASL 
+                ADC.W #miniProfile0
+                PHA
+                PEA.W $007E
+                PEA.W $53C0
+                PEA.W $0002
+                PEA.W $0002
+                PEA.W $0200
+
+                JSR.W CopyGfxRectToWramRot180
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+                PLA
+
+                RTL
+
+UpdateHudInventoryMod:
+                LDY.W #$0000                                    ;INSERT|
+
+         .loop: LDA.W vikingInv,Y                               ;INSERT|
+                CMP.W hudShownInv,Y                             ;INSERT|
+                BEQ +                                           ;INSERT|
+                STA.W hudShownInv,Y                             ;INSERT|
+                JSR.W StageHudInvIcon                           ;INSERT|
+
+             +: INY                                             ;INSERT|
+                INY                                             ;INSERT|
+                CPY.W #$0018                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
+                RTS                                             ;INSERT|
+
+UpdateHudHealthMod:
+                LDA.W hudHpOffset0                              ;INSERT|
+                CMP.W hudShownHpOffset0                         ;INSERT|
+                BNE +                                           ;INSERT|
+                LDA.W objArgHp                                  ;INSERT|
+                CMP.W hudShownHp0                               ;INSERT|
+                BEQ .skip2                                      ;INSERT|
+
+             +: LDA.W hudHpOffset0                              ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                LDY.W #$0003                                    ;INSERT|
+                JSR.W StageHudHealthTile                        ;INSERT|
+                LDA.W objArgHp                                  ;INSERT|
+                SEC                                             ;INSERT|
+                SBC.W hudHpOffset0                              ;INSERT|
+                LDY.W #$0000                                    ;INSERT|
+
+         .loop: PHA                                             ;INSERT|
+                CMP.W #$0003                                    ;INSERT|
+                BCC .skip                                       ;INSERT|
+                BMI +                                           ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
+                BRA .skip                                       ;INSERT|
+
+
+             +: LDA.W #$0000                                    ;INSERT|
+
+         .skip: JSR.W StageHudHealthTile                        ;INSERT|
+                PLA                                             ;INSERT|
+                DEC A                                           ;INSERT|
+                DEC A                                           ;INSERT|
+                INY                                             ;INSERT|
+                CPY.W #$0003                                    ;INSERT|
+                BCC .loop                                       ;INSERT|
+                LDA.W hudHpOffset0                              ;INSERT|
+                STA.W hudShownHpOffset0                         ;INSERT|
+                LDA.W objArgHp                                  ;INSERT|
+                STA.W hudShownHp0                               ;INSERT|
+                INC.W hudDirtyFlag                              ;INSERT|
+
+        .skip2: LDA.W hudHpOffset1                              ;INSERT|
+                CMP.W hudShownHpOffset1                         ;INSERT|
+                BNE +                                           ;INSERT|
+                LDA.W ram_0FEB                                  ;INSERT|
+                CMP.W hudShownHp1                               ;INSERT|
+                BEQ .skip4                                      ;INSERT|
+
+             +: LDA.W hudHpOffset1                              ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                LDY.W #$0007                                    ;INSERT|
+                JSR.W StageHudHealthTile                        ;INSERT|
+                LDA.W ram_0FEB                                  ;INSERT|
+                SEC                                             ;INSERT|
+                SBC.W hudHpOffset1                              ;INSERT|
+                LDY.W #$0004                                    ;INSERT|
+
+        .loop2: PHA                                             ;INSERT|
+                CMP.W #$0003                                    ;INSERT|
+                BCC .skip3                                      ;INSERT|
+                BMI +                                           ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
+                BRA .skip3                                      ;INSERT|
+
+
+             +: LDA.W #$0000                                    ;INSERT|
+
+        .skip3: JSR.W StageHudHealthTile                        ;INSERT|
+                PLA                                             ;INSERT|
+                DEC A                                           ;INSERT|
+                DEC A                                           ;INSERT|
+                INY                                             ;INSERT|
+                CPY.W #$0007                                    ;INSERT|
+                BCC .loop2                                      ;INSERT|
+                LDA.W hudHpOffset1                              ;INSERT|
+                STA.W hudShownHpOffset1                         ;INSERT|
+                LDA.W ram_0FEB                                  ;INSERT|
+                STA.W hudShownHp1                               ;INSERT|
+                INC.W hudDirtyFlag                              ;INSERT|
+
+        .skip4: LDA.W hudHpOffset2                              ;INSERT|
+                CMP.W hudShownHpOffset2                         ;INSERT|
+                BNE +                                           ;INSERT|
+                LDA.W ram_0FED                                  ;INSERT|
+                CMP.W hudShownHp2                               ;INSERT|
+                BEQ .exit                                       ;INSERT|
+
+             +: LDA.W hudHpOffset2                              ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                INC A                                           ;INSERT|
+                LDY.W #$000B                                    ;INSERT|
+                JSR.W StageHudHealthTile                        ;INSERT|
+                LDA.W ram_0FED                                  ;INSERT|
+                SEC                                             ;INSERT|
+                SBC.W hudHpOffset2                              ;INSERT|
+                LDY.W #$0008                                    ;INSERT|
+
+        .loop3: PHA                                             ;INSERT|
+                CMP.W #$0003                                    ;INSERT|
+                BCC .skip5                                      ;INSERT|
+                BMI +                                           ;INSERT|
+                LDA.W #$0002                                    ;INSERT|
+                BRA .skip5                                      ;INSERT|
+
+
+             +: LDA.W #$0000                                    ;INSERT|
+
+        .skip5: JSR.W StageHudHealthTile                        ;INSERT|
+                PLA                                             ;INSERT|
+                DEC A                                           ;INSERT|
+                DEC A                                           ;INSERT|
+                INY                                             ;INSERT|
+                CPY.W #$000B                                    ;INSERT|
+                BCC .loop3                                      ;INSERT|
+                LDA.W hudHpOffset2                              ;INSERT|
+                STA.W hudShownHpOffset2                         ;INSERT|
+                LDA.W ram_0FED                                  ;INSERT|
+                STA.W hudShownHp2                               ;INSERT|
+                INC.W hudDirtyFlag                              ;INSERT|
+
+         .exit: RTS                                             ;INSERT|
+
+SetupHudGfxDmaMod:
+                LDA.W hudDirtyFlag                              ;INSERT|
+                BEQ .exit                                       ;INSERT|
+                STZ.W hudGfxDmaPending                          ;INSERT|
                 SEP #$20                                        ;INSERT|
-                LDY.W vikingInvSel0                             ;INSERT|
-                STY.W hudShownInvSel0                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W oamLoBuildLo                              ;INSERT|
-                STA.W oamLoBuildLo+$08                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$04                          ;INSERT|
-                STA.W oamLoBuildLo+$0C                          ;INSERT|
-                LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
-                STA.W oamLoBuildLo+$01                          ;INSERT|
-                STA.W oamLoBuildLo+$05                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$09                          ;INSERT|
-                STA.W oamLoBuildLo+$0D                          ;INSERT|
-
-                LDY.W vikingInvSel1                             ;INSERT|
-                STY.W hudShownInvSel1                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W oamLoBuildLo+$10                          ;INSERT|
-                STA.W oamLoBuildLo+$18                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$14                          ;INSERT|
-                STA.W oamLoBuildLo+$1C                          ;INSERT|
-                LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
-                STA.W oamLoBuildLo+$11                          ;INSERT|
-                STA.W oamLoBuildLo+$15                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$19                          ;INSERT|
-                STA.W oamLoBuildLo+$1D                          ;INSERT|
-
-                LDY.W vikingInvSel2                             ;INSERT|
-                STY.W hudShownInvSel2                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W p2oamLoBuildLo                            ;INSERT|
-                STA.W p2oamLoBuildLo+$08                        ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W p2oamLoBuildLo+$04                        ;INSERT|
-                STA.W p2oamLoBuildLo+$0C                        ;INSERT|
-                LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
-                STA.W p2oamLoBuildLo+$01                        ;INSERT|
-                STA.W p2oamLoBuildLo+$05                        ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W p2oamLoBuildLo+$09                        ;INSERT|
-                STA.W p2oamLoBuildLo+$0D                        ;INSERT|
                 LDA.B #$01                                      ;INSERT|
-                STA.W hudOamDirty                               ;INSERT|
+                STA.W DMAP6                                     ;INSERT|
+                LDA.B #$18                                      ;INSERT|
+                STA.W BBAD6                                     ;INSERT|
+                LDA.B #$7E                                      ;INSERT|
+                STA.W A1B6                                      ;INSERT|
                 REP #$20                                        ;INSERT|
-                RTS                                             ;INSERT|
+                LDA.W #$6000                                    ;INSERT|
+                STA.W A1TL6                                     ;INSERT|
+                LDA.W #$1000                                    ;INSERT|
+                STA.W DASL6                                     ;INSERT|
+                INC.W hudGfxDmaPending                          ;INSERT|
+
+         .exit: RTS                                             ;INSERT|
 
 
-InitProfileAndInvSprites:
-                SEP #$20                                        ;INSERT|
-                STZ.W oamLoBuildLo+$2C                          ;INSERT|
-                STZ.W oamLoBuildLo+$30                          ;INSERT|
-                STZ.W oamLoBuildLo+$34                          ;INSERT|
-                STZ.W p2oamLoBuildLo+$10                        ;INSERT|
-                STZ.W p2oamLoBuildLo+$14                        ;INSERT|
-                STZ.W p2oamLoBuildLo+$18                        ;INSERT|
+CopyGfxRectToWramRot180:
+                LDA.B $0D,S
+                STA.B zp_2A                 ; source address
+                LDA.B $0F,S
+                STA.B zp_2C                 ; source bank
+                LDA.B $09,S
+                STA.B zp_2E                 ; dest address
+                LDA.B $0B,S
+                STA.B zp_30                 ; dest bank
+                LDA.B $07,S
+                ASL A
+                ASL A
+                ASL A
+                ASL A
+                ASL A
+                STA.B tmp32                 ; bytes per row
+                LDA.B $05,S
+                TAX                         ; X = height
+                DEX
+                BEQ .oneRow
+ 
+                ; first source row goes into the LAST dest row:
+                ; zp_2E += (height-1) * stride
+        .down:  LDA.B $03,S
+                CLC
+                ADC.B zp_2E
+                STA.B zp_2E
+                DEX
+                BNE .down
+ 
+      .oneRow:  LDA.B $05,S
+                TAX                         ; X = rows left
+ 
+          .row: PHX
+                SEP #$30
+                LDA.B tmp32
+                SEC
+                SBC.B #$12                  ; Y = (width-1)*32 + 14
+                TAY                         ; = dest index of 1st pair
+ 
+         .pair: JSR.W .fetch
+                STA.B [zp_2E],Y             ; even byte (bp0 / bp2)
+                JSR.W .fetch
+                INY
+                STA.B [zp_2E],Y             ; odd byte  (bp1 / bp3)
+                DEY
+                DEY
+                DEY                         ; next pair goes 2 lower
+                TYA
+                AND.B #$0F
+                CMP.B #$0E
+                BNE .pair                   ; 8 pairs per half tile
+ 
+                TYA                         ; Y = half origin - 2
+                BIT.B #$10
+                BEQ .tileDone               ; bit4 clear: 2nd half finished
+                CLC
+                ADC.B #$20
+                TAY                         ; jump to 2nd half of same tile
+                BRA .pair
+ 
+     .tileDone: CPY.B #$0E
+                BEQ .rowDone                ; tile 0 of the dest row is done
+                TYA
+                SEC
+                SBC.B #$20
+                TAY                         ; previous tile in the dest row
+                BRA .pair
+ 
+      .rowDone: REP #$30
+                PLX
+                LDA.B zp_2E
+                SEC
+                SBC.B $03,S                 ; up one dest row
+                STA.B zp_2E
+                DEX
+                BNE .row
+                RTS
+ 
+                ; A = BitReverseTable[next source byte], source ptr advanced
+                ; (same LoROM bank-wrap handling as the original)
+        .fetch: LDA.B [zp_2A]
+                INC.B zp_2A
+                BNE +
+                INC.B zp_2B
+                BNE +
+                PHA
+                LDA.B #$80
+                STA.B zp_2B
+                INC.B zp_2C
+                PLA
+             +: TAX
+                LDA.L BitReverseTable,X
+                RTS
+ 
+ 
+; 256-byte lookup: reverses the bit order of a byte (H-flip of 8 pixels)
+BitReverseTable:
+                !i = 0
+                while !i < 256
+                    db ((!i&$01)<<7)|((!i&$02)<<5)|((!i&$04)<<3)|((!i&$08)<<1)|((!i&$10)>>1)|((!i&$20)>>3)|((!i&$40)>>5)|((!i&$80)>>7)
+                    !i #= !i+1
+                endwhile
+ 
 
-                STZ.W oamLoBuildLo+$2D                          ;INSERT|
-                LDA.B #$2A
-                STA.W oamLoBuildLo+$31                          ;INSERT|
-                LDA.B #$4A
-                STA.W oamLoBuildLo+$35                          ;INSERT|
 
-                LDA.B #$55
-                STA.W p2oamLoBuildLo+$11                        ;INSERT|
-                LDA.B #$75
-                STA.W p2oamLoBuildLo+$15                        ;INSERT|
-                LDA.B #$7F
-                STA.W p2oamLoBuildLo+$19                        ;INSERT|
+; InitHudSpritesMod:
+;                 LDA.W vramDmaVmaddAB
+;                 CLC
+;                 ADC.W #$1FF0
+;                 TAX
+;                 LDA.W #$000F
+;                 JSL.L Far_DecompressGfxEntryToVram
+;                 LDA.W #$3FFF
+;                 STA.W oamLoBuildHi
+;                 STA.W oamLoBuildHi+$10
+;                 STA.W p2oamLoBuildHi
+;                 LDA.W #$7FFF
+;                 STA.W oamLoBuildHi+$04
+;                 STA.W oamLoBuildHi+$14
+;                 STA.W p2oamLoBuildHi+$04
+;                 LDA.W #$BFFF
+;                 STA.W oamLoBuildHi+$08
+;                 STA.W oamLoBuildHi+$18
+;                 STA.W p2oamLoBuildHi+$08
+;                 LDA.W #$FFFF
+;                 STA.W oamLoBuildHi+$0C
+;                 STA.W oamLoBuildHi+$1C
+;                 STA.W p2oamLoBuildHi+$0C
 
-                REP #$20                                        ;INSERT|
-                RTS                                             ;INSERT|
+;                 LDA.W #$3000
+;                 STA.W oamLoBuildHi+$20
+;                 STA.W oamLoBuildHi+$24
+;                 STA.W oamLoBuildHi+$28
+;                 STA.W p2oamLoBuildHi+$10
+;                 STA.W p2oamLoBuildHi+$14
+;                 STA.W p2oamLoBuildHi+$18
+
+;                 STZ.W oamHiBuild
+;                 LDA.W #$002A
+;                 STA.W oamHiBuild+$2
+;                 LDA.W #$2A00
+;                 STA.W p2oamHiBuild
+;                 STZ.W p2oamHiBuild+$2
+;                 JSR.W PlaceInvCursorSpritesMod
+;                 JSR.W InitProfileAndInvSprites
+;                 ;JSR.W UploadHudOamTables
+;                 RTL
+
+; PlaceInvCursorSpritesMod:
+;                 SEP #$20                                        ;INSERT|
+;                 LDY.W vikingInvSel0                             ;INSERT|
+;                 STY.W hudShownInvSel0                           ;INSERT|
+;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
+;                 STA.W oamLoBuildLo                              ;INSERT|
+;                 STA.W oamLoBuildLo+$08                          ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W oamLoBuildLo+$04                          ;INSERT|
+;                 STA.W oamLoBuildLo+$0C                          ;INSERT|
+;                 LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
+;                 STA.W oamLoBuildLo+$01                          ;INSERT|
+;                 STA.W oamLoBuildLo+$05                          ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W oamLoBuildLo+$09                          ;INSERT|
+;                 STA.W oamLoBuildLo+$0D                          ;INSERT|
+
+;                 LDY.W vikingInvSel1                             ;INSERT|
+;                 STY.W hudShownInvSel1                           ;INSERT|
+;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
+;                 STA.W oamLoBuildLo+$10                          ;INSERT|
+;                 STA.W oamLoBuildLo+$18                          ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W oamLoBuildLo+$14                          ;INSERT|
+;                 STA.W oamLoBuildLo+$1C                          ;INSERT|
+;                 LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
+;                 STA.W oamLoBuildLo+$11                          ;INSERT|
+;                 STA.W oamLoBuildLo+$15                          ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W oamLoBuildLo+$19                          ;INSERT|
+;                 STA.W oamLoBuildLo+$1D                          ;INSERT|
+
+;                 LDY.W vikingInvSel2                             ;INSERT|
+;                 STY.W hudShownInvSel2                           ;INSERT|
+;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
+;                 STA.W p2oamLoBuildLo                            ;INSERT|
+;                 STA.W p2oamLoBuildLo+$08                        ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W p2oamLoBuildLo+$04                        ;INSERT|
+;                 STA.W p2oamLoBuildLo+$0C                        ;INSERT|
+;                 LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
+;                 STA.W p2oamLoBuildLo+$01                        ;INSERT|
+;                 STA.W p2oamLoBuildLo+$05                        ;INSERT|
+;                 CLC                                             ;INSERT|
+;                 ADC.B #$08                                      ;INSERT|
+;                 STA.W p2oamLoBuildLo+$09                        ;INSERT|
+;                 STA.W p2oamLoBuildLo+$0D                        ;INSERT|
+;                 LDA.B #$01                                      ;INSERT|
+;                 STA.W hudOamDirty                               ;INSERT|
+;                 REP #$20                                        ;INSERT|
+;                 RTS                                             ;INSERT|
+
+
+; InitProfileAndInvSprites:
+;                 SEP #$20                                        ;INSERT|
+;                 STZ.W oamLoBuildLo+$2C                          ;INSERT|
+;                 STZ.W oamLoBuildLo+$30                          ;INSERT|
+;                 STZ.W oamLoBuildLo+$34                          ;INSERT|
+;                 STZ.W p2oamLoBuildLo+$10                        ;INSERT|
+;                 STZ.W p2oamLoBuildLo+$14                        ;INSERT|
+;                 STZ.W p2oamLoBuildLo+$18                        ;INSERT|
+
+;                 STZ.W oamLoBuildLo+$2D                          ;INSERT|
+;                 LDA.B #$2A
+;                 STA.W oamLoBuildLo+$31                          ;INSERT|
+;                 LDA.B #$4A
+;                 STA.W oamLoBuildLo+$35                          ;INSERT|
+
+;                 LDA.B #$55
+;                 STA.W p2oamLoBuildLo+$11                        ;INSERT|
+;                 LDA.B #$75
+;                 STA.W p2oamLoBuildLo+$15                        ;INSERT|
+;                 LDA.B #$7F
+;                 STA.W p2oamLoBuildLo+$19                        ;INSERT|
+
+;                 REP #$20                                        ;INSERT|
+;                 RTS                                             ;INSERT|
 
 
 
 
-    db "Mod Cursors:"
-modInvCursorXTbl:
-    dw $0000,$1010
+;     db "Mod Cursors:"
+; modInvCursorXTbl:
+;     dw $0000,$1010
 
-modInvCursorYTbl_V0:
-    dw $3A3A,$4A4A
+; modInvCursorYTbl_V0:
+;     dw $3A3A,$4A4A
 
-modInvCursorYTbl_V1:
-    dw $4A4A,$5F5F
+; modInvCursorYTbl_V1:
+;     dw $4A4A,$5F5F
 
-modInvCursorYTbl_V2:
-    dw $8F8F,$9F9F
+; modInvCursorYTbl_V2:
+;     dw $8F8F,$9F9F
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

@@ -1,0 +1,39 @@
+{
+  "name": "lostmod-vmasm",
+  "displayName": "LostMod VM Assembly",
+  "description": "Syntax highlighting for LostMod VM disassembly listings.",
+  "publisher": "lostmod",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thaidakar16/LostMod.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "vmasm",
+        "aliases": [
+          "LostMod VM Assembly",
+          "vmasm"
+        ],
+        "extensions": [
+          ".vmasm"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "vmasm",
+        "scopeName": "source.vmasm",
+        "path": "./syntaxes/vmasm.tmLanguage.json"
+      }
+    ]
+  }
+}

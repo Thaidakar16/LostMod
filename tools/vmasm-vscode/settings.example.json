@@ -1,0 +1,97 @@
+{
+  "files.associations": {
+    "*.vmasm": "vmasm"
+  },
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "keyword.mnemonic.vmasm",
+        "settings": {
+          "foreground": "#E06C75",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "keyword.command.vmasm",
+        "settings": {
+          "foreground": "#C678DD",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "comment.line.semicolon.vmasm",
+        "settings": {
+          "foreground": "#7F848E",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "scope": "entity.name.function.definition.vmasm",
+        "settings": {
+          "foreground": "#56BEB4",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "scope": "entity.name.function.reference.vmasm",
+        "settings": {
+          "foreground": "#56BEB4"
+        }
+      },
+      {
+        "scope": "entity.name.function.call.vmasm",
+        "settings": {
+          "foreground": "#C576F2"
+        }
+      },
+      {
+        "scope": "constant.numeric.immediate.vmasm",
+        "settings": {
+          "foreground": "#E5C07B"
+        }
+      },
+      {
+        "scope": "constant.numeric.hex.vmasm",
+        "settings": {
+          "foreground": "#98C379"
+        }
+      },
+      {
+        "scope": "variable.object.field.current.vmasm",
+        "settings": {
+          "foreground": "#61AFEF"
+        }
+      },
+      {
+        "scope": "variable.object.field.target.vmasm",
+        "settings": {
+          "foreground": "#5068B8"
+        }
+      },
+      {
+        "scope": "variable.other.ram.vmasm",
+        "settings": {
+          "foreground": "#98C379"
+        }
+      },
+      {
+        "scope": "variable.parameter.vmasm",
+        "settings": {
+          "foreground": "#ABB2BF"
+        }
+      },
+      {
+        "scope": "variable.language.accumulator.vmasm",
+        "settings": {
+          "foreground": "#E5C07B"
+        }
+      },
+      {
+        "scope": "constant.language.random.vmasm",
+        "settings": {
+          "foreground": "#5ACD7D"
+        }
+      }
+    ]
+  }
+}

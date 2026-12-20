@@ -1,0 +1,118 @@
+{
+  "scopeName": "source.vmasm",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#label-definition"
+    },
+    {
+      "include": "#command"
+    },
+    {
+      "include": "#mnemonic"
+    },
+    {
+      "include": "#function-call"
+    },
+    {
+      "include": "#label-reference"
+    },
+    {
+      "include": "#target-field"
+    },
+    {
+      "include": "#current-field"
+    },
+    {
+      "include": "#argument-name"
+    },
+    {
+      "include": "#immediate"
+    },
+    {
+      "include": "#hex"
+    },
+    {
+      "include": "#accumulator"
+    },
+    {
+      "include": "#random"
+    },
+    {
+      "include": "#ram-symbol"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.semicolon.vmasm",
+          "match": ";.*$"
+        }
+      ]
+    },
+    "label-definition": {
+      "name": "entity.name.function.definition.vmasm",
+      "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)(?=:)",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.definition.vmasm"
+        }
+      }
+    },
+    "command": {
+      "name": "keyword.command.vmasm",
+      "match": "\\bEXE\\b"
+    },
+    "mnemonic": {
+      "match": "^[ \\t]*([A-Z][A-Z0-9_]*)(?=[ \\t]|$)",
+      "captures": {
+        "1": {
+          "name": "keyword.mnemonic.vmasm"
+        }
+      }
+    },
+    "function-call": {
+      "name": "entity.name.function.call.vmasm",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\()"
+    },
+    "label-reference": {
+      "name": "entity.name.function.reference.vmasm",
+      "match": "\\bsub_[0-9A-Fa-f]{6,8}\\b"
+    },
+    "target-field": {
+      "name": "variable.object.field.target.vmasm",
+      "match": "\\bobj[A-Za-z0-9_]*(?:\\[\\$[0-9A-Fa-f]+\\])?,T\\b"
+    },
+    "current-field": {
+      "name": "variable.object.field.current.vmasm",
+      "match": "\\bobj[A-Za-z0-9_]*(?:\\[\\$[0-9A-Fa-f]+\\])?,O\\b"
+    },
+    "argument-name": {
+      "name": "variable.parameter.vmasm",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*=)"
+    },
+    "immediate": {
+      "name": "constant.numeric.immediate.vmasm",
+      "match": "#\\$[0-9A-Fa-f]+"
+    },
+    "hex": {
+      "name": "constant.numeric.hex.vmasm",
+      "match": "\\$[0-9A-Fa-f]+"
+    },
+    "accumulator": {
+      "name": "variable.language.accumulator.vmasm",
+      "match": "\\bA\\b"
+    },
+    "random": {
+      "name": "constant.language.random.vmasm",
+      "match": "\\brandom\\b"
+    },
+    "ram-symbol": {
+      "name": "variable.other.ram.vmasm",
+      "match": "\\b(?!obj[A-Za-z0-9_]*\\b|sub_[0-9A-Fa-f]{6,8}\\b|random\\b|EXE\\b|A\\b)[A-Za-z_][A-Za-z0-9_]*\\b(?!\\s*=)(?!\\s*\\()"
+    }
+  }
+}

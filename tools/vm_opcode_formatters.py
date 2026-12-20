@@ -252,7 +252,10 @@ def decode_variable_operands(
         x, y = read_pair()
         pool, flags = read_pair()
         object_type = take_byte()
-        arguments = f"x={x}, y={y}, pool={pool}, flags={flags}, type=${object_type:02X}"
+        arguments = (
+            f"x={x}, y={y}, pool={pool}, flags={flags}, "
+            f"type=#${object_type:02X}"
+        )
     elif layout == "set_pair":
         first, second = read_pair(setting=True)
         arguments = f"dx={first}, dy={second}"
@@ -297,13 +300,13 @@ def decode_variable_operands(
     elif layout == "velocity_toward":
         x, y = read_pair()
         speed = take_byte()
-        arguments = f"x={x}, y={y}, speed=${speed:02X}"
+        arguments = f"x={x}, y={y}, speed=#${speed:02X}"
     elif layout == "class_branch":
         x, y = read_pair()
         class_set = take_byte()
         target = take_byte() | (take_byte() << 8)
         arguments = (
-            f"x={x}, y={y}, classSet=${class_set:02X}, "
+            f"x={x}, y={y}, classSet=#${class_set:02X}, "
             f"target={target_label or f'${target:04X}'}"
         )
     else:
@@ -531,7 +534,9 @@ def format_instruction(
             args.append(_ram_address(address, ram_symbols))
             index += 2
         else:
-            args.append(f"${inputs[index]:02X}")
+            # A scalar byte is an immediate unless its opcode metadata says
+            # it encodes a field offset or RAM address.
+            args.append(f"#${inputs[index]:02X}")
             index += 1
     if target_arg:
         args.append(target_arg)

@@ -9,13 +9,11 @@ worklist is exhausted instead of requiring an end address.
 Usage examples:
     python vm_cfg_disassembler.py game.sfc obj 0x80D000
     python vm_cfg_disassembler.py game.sfc anim 0x80E000
-    python vm_cfg_disassembler.py game.sfc obj 0x80D000 --experimental
+    python vm_cfg_disassembler.py game.sfc obj 0x80D000 -o Erik.vmasm
 
 Optional:
     --asm bank_80.asm      Verify opcode names and operand layouts against the
                            source (object VM only; see vm_layout_tracer.py).
-    --experimental         Use assembly-style formatting from
-                           vm_opcode_formatters.py (default output is unchanged).
     --anim-oam-count N     Supply OAM count for animation opcodes whose payload
                            length depends on the current animation frame.
     --max-instructions N   Safety limit (default 10000).
@@ -294,10 +292,6 @@ def fmt_snes(bank: int, addr: int) -> str:
     return f"{bank:02X}:{addr:04X}"
 
 
-def fmt_bytes(raw: bytes) -> str:
-    return " ".join(f"{b:02X}" for b in raw)
-
-
 def target_word(rom: ROM, bank: int, target_pc: int) -> int:
     """Read a VM's 16-bit scriptPC target at target_pc in the current bank."""
     off = snes_to_rom_offset(bank, target_pc & 0xFFFF)
@@ -310,12 +304,10 @@ def operand_hex(rom: ROM, bank: int, addr: int, count: int) -> bytes:
 
 
 def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
-                     anim_oam_count: Optional[int], max_instructions: int = 10000,
-                     experimental: bool = False):
-    from vm_opcode_formatters import decode_variable_operands, has_variable_operands
-
-    if experimental:
-        from vm_opcode_formatters import format_instruction
+                     anim_oam_count: Optional[int], max_instructions: int = 10000):
+    from vm_opcode_formatters import (
+        decode_variable_operands, format_instruction, has_variable_operands,
+    )
 
     decoded: Dict[int, Instruction] = {}
     queue: List[int] = [start_addr & 0xFFFF]
@@ -344,7 +336,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
 
             # ---------- object/animation control-flow overrides ----------
             succ: List[Tuple[int, str]] = []
-            text = name
             raw_len = 1
             target = None
             variable_operands = None
@@ -352,7 +343,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
             if op in cfg.goto or op in cfg.call:
                 target = target_word(rom, bank, (pc + 1) & 0xFFFF)
                 raw_len = 3
-                text += f" ${target:04X}"
                 add(target, "branch/call target")
                 if op in cfg.call:
                     fall = (pc + raw_len) & 0xFFFF
@@ -365,7 +355,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 # callee target cannot be statically recovered without tracking
                 # the call stack, so terminate this path.
                 raw_len = 1
-                text += " ; return (dynamic target)"
 
             elif has_variable_operands(cfg.name, op):
                 variable_operands = decode_variable_operands(
@@ -384,14 +373,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 if variable_operands.branch:
                     # The last two operand bytes are the branch target.
                     target = payload[-2] | (payload[-1] << 8)
-                    payload = payload[:-2]
-                if experimental:
-                    text = variable_operands.text
-                else:
-                    if payload:
-                        text += f" {fmt_bytes(payload)}"
-                    if target is not None:
-                        text += f" -> ${target:04X}"
                 add(fall, "fallthrough")
                 if target is not None:
                     add(target, "conditional target")
@@ -403,17 +384,13 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
             elif cfg is OBJ and op == 0x13:
                 # Obj CallFar calls native 65816 code, not another VM script.
                 raw_len = 1 + cfg.increments[op]
-                raw = data((pc + 1) & 0xFFFF, cfg.increments[op])
-                text += f" ; far-call data={fmt_bytes(raw)}"
 
             elif op in cfg.scan_loop:
                 # u8 type, u16 call target.  See OBJ_SCAN_LOOP for the edges.
                 raw_len = 1 + cfg.increments[op]
                 target = target_word(rom, bank, (pc + 2) & 0xFFFF)
-                scan_type = rom.read8(snes_to_rom_offset(bank, (pc + 1) & 0xFFFF))
                 resume = (pc + raw_len) & 0xFFFF        # Scan*Next opcode
                 exhausted = (resume + 1) & 0xFFFF       # skips that opcode
-                text += f" ${scan_type:02X}, -> ${target:04X}"
                 for edge, why in ((target, "scan hit call target"),
                                   (resume, "scan hit return (Scan*Next)"),
                                   (exhausted, "scan exhausted")):
@@ -426,8 +403,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 target = target_word(rom, bank, tgt_addr)
                 fall = (tgt_addr + 2) & 0xFFFF
                 raw_len = 1 + prefix + 2
-                prefix_raw = data((pc + 1) & 0xFFFF, prefix)
-                text += (f" {fmt_bytes(prefix_raw)}" if prefix else "") + f" -> ${target:04X}"
                 is_call = op in cfg.cond_calls
                 add(target, "conditional target")
                 succ.append((target, "call target" if is_call else "conditional target"))
@@ -446,42 +421,32 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                     fall = (pc + raw_len) & 0xFFFF
                     add(fall, "yield resume")
                     succ.append((fall, "yield resume"))
-                else:
-                    text += " ; terminates current object VM"
 
             elif cfg is ANIM and op == 0x1A:
                 raw_len = 1
-                text += " ; animation end"
 
             elif cfg is ANIM and op == 0x0F:
                 # Wait returns from this AnimVM_Run invocation but resumes at
                 # animPC on the next tick; it therefore has a normal CFG edge.
                 raw_len = 2
                 fall = (pc + raw_len) & 0xFFFF
-                wait = rom.read8(snes_to_rom_offset(bank, (pc + 1) & 0xFFFF))
-                text += f" ${wait:02X}"
                 add(fall, "resume after wait")
                 succ.append((fall, "resume after wait"))
 
             elif cfg is ANIM and op == 0x0E:
                 raw_len = 1
                 fall = (pc + 1) & 0xFFFF
-                text += " ; yield/resume"
                 add(fall, "yield resume")
                 succ.append((fall, "yield resume"))
 
             elif cfg is ANIM and op == 0x1B:
                 raw_len = 1
-                text += " ; UNUSED / suspicious table entry"
 
             elif cfg is ANIM and op == 0x1C:
                 raw_len = 1
-                text += " ; UNUSED / suspicious table entry"
 
             elif op in cfg.dynamic_oam and anim_oam_count is not None:
                 raw_len = 1 + anim_oam_count * cfg.dynamic_width[op]
-                payload = data((pc + 1) & 0xFFFF, raw_len - 1)
-                text += f" [{anim_oam_count} OAM entries: {fmt_bytes(payload)}]"
                 fall = (pc + raw_len) & 0xFFFF
                 add(fall, "fallthrough")
                 succ.append((fall, "fallthrough"))
@@ -491,7 +456,6 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 # safely advanced. Report and stop this path rather than
                 # guessing and corrupting the rest of the CFG.
                 raw_len = 1
-                text += " ; dynamic OAM payload -- supply --anim-oam-count"
                 diagnostics.append(
                     f"{fmt_snes(bank, pc)}: {name} has runtime-sized payload; "
                     "use --anim-oam-count to continue through it"
@@ -500,17 +464,16 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
             else:
                 n = cfg.increments[op]
                 raw_len = 1 + n
-                payload = data((pc + 1) & 0xFFFF, n)
-                if n:
-                    text += f" {fmt_bytes(payload)}"
                 fall = (pc + raw_len) & 0xFFFF
                 add(fall, "fallthrough")
                 succ.append((fall, "fallthrough"))
 
             raw = data(pc, raw_len)
-            if experimental:
-                if variable_operands is None:
-                    text = format_instruction(cfg.name, op, name, raw[1:], target)
+            text = (
+                variable_operands.text
+                if variable_operands is not None
+                else format_instruction(cfg.name, op, name, raw[1:], target)
+            )
             decoded[pc] = Instruction(pc, op, name, raw, text, succ, target)
 
         except (IndexError, ValueError) as exc:
@@ -523,13 +486,11 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
     return decoded, diagnostics
 
 
-def render(decoded: Dict[int, Instruction], bank: int,
-           experimental: bool = False, vm: str = "obj",
+def render(decoded: Dict[int, Instruction], bank: int, vm: str = "obj",
            ram_symbols: Optional[Dict[int, str]] = None) -> str:
-    if experimental:
-        from vm_opcode_formatters import (
-            decode_variable_operands, format_instruction, has_variable_operands,
-        )
+    from vm_opcode_formatters import (
+        decode_variable_operands, format_instruction, has_variable_operands,
+    )
 
     lines: List[str] = []
     labels = {
@@ -541,36 +502,25 @@ def render(decoded: Dict[int, Instruction], bank: int,
     }
     for pc in sorted(decoded):
         ins = decoded[pc]
-        if experimental:
-            if pc in labels:
-                lines.append(f"{labels[pc]}:")
-            if has_variable_operands(vm, ins.opcode):
-                text = decode_variable_operands(
-                    vm, ins.opcode, ins.name, lambda index: ins.raw[1 + index],
-                    labels.get(ins.target) if ins.target is not None else None,
-                    ram_symbols,
-                ).text
-            else:
-                text = format_instruction(
-                    vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
-                    labels.get(ins.target) if ins.target is not None else None,
-                    ram_symbols,
-                )
-            instruction_text = f"    {text}"
-            comment_column = 64
-            padding = max(1, comment_column - 1 - len(instruction_text))
-            lines.append(
-                f"{instruction_text}{' ' * padding}; {fmt_snes(bank, pc)}"
+        if pc in labels:
+            lines.append(f"{labels[pc]}:")
+        if has_variable_operands(vm, ins.opcode):
+            text = decode_variable_operands(
+                vm, ins.opcode, ins.name, lambda index: ins.raw[1 + index],
+                labels.get(ins.target) if ins.target is not None else None,
+                ram_symbols,
+            ).text
+        else:
+            text = format_instruction(
+                vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
+                labels.get(ins.target) if ins.target is not None else None,
+                ram_symbols,
             )
-            continue
-
-        edge_text = ""
-        if ins.successors:
-            edge_text = "  ; " + ", ".join(
-                f"{why}={fmt_snes(bank, dst)}" for dst, why in ins.successors
-            )
+        instruction_text = f"    {text}"
+        comment_column = 64
+        padding = max(1, comment_column - 1 - len(instruction_text))
         lines.append(
-            f"{fmt_snes(bank, pc)}  {fmt_bytes(ins.raw):<36}  {ins.text}{edge_text}"
+            f"{instruction_text}{' ' * padding}; {fmt_snes(bank, pc)}"
         )
     return "\n".join(lines)
 
@@ -583,13 +533,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--anim-oam-count", type=int, default=None,
                    help="runtime OAM entry count for dynamic animation frame-data ops")
     p.add_argument("--max-instructions", type=int, default=10000)
-    p.add_argument("--experimental", action="store_true",
-                   help="use experimental assembly-style opcode formatting")
     p.add_argument("--asm", type=Path, default=None,
                    help="optional bank_80.asm; the opcode tables are verified against it "
                         "(mismatches are reported as diagnostics)")
     p.add_argument("-o", "--output", type=Path, default=None,
-                   help="write disassembly to this file instead of stdout")
+                   help="write disassembly to a .vmasm file instead of stdout")
     return p.parse_args()
 
 
@@ -606,7 +554,6 @@ def main() -> int:
 
     decoded, diagnostics = make_cfg_decoder(
         rom, cfg, bank, addr, args.anim_oam_count, args.max_instructions,
-        args.experimental,
     )
 
     from vm_opcode_formatters import load_ram_symbols
@@ -620,16 +567,13 @@ def main() -> int:
         diagnostics.extend(f"table check: {problem}" for problem in check_tables(args.asm))
 
     header = [
-        f"; {cfg.name.upper()} VM CFG disassembly"
-        + (" (experimental formatting)" if args.experimental else ""),
+        f"; {cfg.name.upper()} VM CFG disassembly",
         f"; start = {fmt_snes(bank, addr)}",
         f"; reachable instructions = {len(decoded)}",
         "; decoding stops when the control-flow worklist is exhausted",
         ";",
     ]
-    out = "\n".join(header) + "\n" + render(
-        decoded, bank, args.experimental, cfg.name, ram_symbols
-    )
+    out = "\n".join(header) + "\n" + render(decoded, bank, cfg.name, ram_symbols)
     if diagnostics:
         out += "\n\n; Diagnostics:\n" + "\n".join(f"; {d}" for d in diagnostics) + "\n"
 

@@ -12,7 +12,8 @@ Usage examples:
     python vm_cfg_disassembler.py game.sfc obj 0x80D000 --experimental
 
 Optional:
-    --asm bank_80.asm      Use the source to verify opcode names/table order.
+    --asm bank_80.asm      Verify opcode names and operand layouts against the
+                           source (object VM only; see vm_layout_tracer.py).
     --experimental         Use assembly-style formatting from
                            vm_opcode_formatters.py (default output is unchanged).
     --anim-oam-count N     Supply OAM count for animation opcodes whose payload
@@ -24,10 +25,10 @@ Addressing:
     values in the same script bank as the starting point.
 
 Important implementation detail:
-    The operand-length tables below are the Y/animPC increment counts derived
-    from the VM handlers.  They are NOT blindly treated as total instruction
-    lengths for control-flow instructions, because Goto/Call and conditional
-    branch handlers read their 16-bit target without incrementing the VM PC.
+    The operand-length tables below are the number of script bytes each handler
+    consumes.  For control-flow instructions they count only the bytes in front
+    of the 16-bit target, because Goto/Call and the conditional handlers read
+    the target without incrementing the VM PC when the branch is taken.
 """
 
 from __future__ import annotations
@@ -101,46 +102,52 @@ OBJ_NAMES = [
     "StoreAccHi_Fld", "StoreAccHi_Ram", "StoreAccHi_TFld",
     "JmpIfPlayerAbove", "JmpIfPlayerBelow", "JmpIfPlayerBehind",
     "JmpIfPlayerAhead", "JmpIfNotPlayerAbove", "JmpIfNotPlayerBelow",
-    "JmpIfNotPlayerBehind", "JmpIfNotPlayerAhead", "SetSpawnRecX",
-    "SetSpawnRecY", "SetSpawnRecFlags", "SetSpawnRecParam", "WaitKeyPlayer",
+    "JmpIfNotPlayerBehind", "JmpIfNotPlayerAhead", "SetPlacementX",
+    "SetPlacementY", "SetPlacementFlags", "SetPlacementOamPool", "WaitKeyPlayer",
     "JmpIfOnScreen", "JmpIfTargetOnScreen", "JmpIfOffScreen",
     "JmpIfTargetOffScreen", "ScanObjBelow_SetTarget", "ScanPlayerBelow_SetTarget",
     "LoadLevelPassword", "CheckPassword", "SetVelocityToward", "PlayMusic",
     "StopMusic", "StopSfx_Ex",
 ]
 
-# Count of literal Y increments in each ObjVM handler.  This is the table
-# produced from the source analysis requested by the user.  Control-flow
-# opcodes are overridden below where those increments alone are insufficient.
+# Operand bytes per ObjVM opcode, as consumed from the script stream.
+#
+# Derived by tracing the handlers (vm_layout_tracer.py), NOT by counting INY:
+# many handlers delegate the INY to a helper.  Meaning of each entry:
+#   * plain opcodes ................ fixed operand bytes
+#   * OBJ_COND_JUMPS / _CALLS ...... bytes in front of the u16 target
+#   * OBJ_SCAN_LOOP ................ u8 type + u16 target (see below)
+#   * kind-selected opcodes ........ 0; their real size depends on the
+#     operand-kind bytes and is decoded by vm_opcode_formatters.py
 OBJ_INC = [
     # $00-$0F
     0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     # $10-$1F
-    0, 0, 0, 3, 3, 0, 0, 0, 0, 2, 2, 0, 2, 2, 0, 0,
+    0, 0, 0, 3, 0, 0, 0, 2, 2, 2, 1, 2, 0, 2, 1, 1,
     # $20-$2F
-    0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 0,
+    1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 0, 2, 0,
     # $30-$3F
-    0, 0, 1, 1, 0, 0, 0, 2, 2, 3, 0, 2, 2, 3, 0, 0,
+    1, 1, 1, 1, 0, 3, 0, 1, 2, 3, 0, 2, 1, 3, 0, 0,
     # $40-$4F
-    2, 0, 0, 0, 0, 0, 2, 1, 1, 4, 4, 0, 3, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 3, 0, 0, 0,
     # $50-$5F
-    2, 2, 1, 2, 1, 0, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1,
+    0, 2, 1, 2, 1, 0, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1,
     # $60-$6F
-    2, 1, 1, 2, 1, 1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 1, 1, 2, 1, 1, 2, 1, 2, 1, 2, 1, 0, 2, 1, 2,
     # $70-$7F
-    2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    1, 0, 2, 1, 2, 1, 0, 2, 1, 2, 1, 0, 2, 1, 2, 1,
     # $80-$8F
-    2, 2, 1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2,
+    0, 2, 1, 2, 1, 0, 2, 1, 2, 1, 0, 2, 1, 2, 1, 0,
     # $90-$9F
-    0, 0, 0, 0, 0, 0, 0, 3, 0, 3, 0, 0, 2, 3, 2, 2,
+    1, 2, 1, 1, 2, 1, 0, 3, 2, 3, 2, 0, 2, 3, 2, 2,
     # $A0-$AF
-    3, 2, 2, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    3, 2, 2, 3, 2, 2, 3, 2, 3, 2, 3, 2, 0, 3, 2, 3,
     # $B0-$BF
-    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0,
+    2, 0, 3, 2, 3, 2, 0, 3, 2, 3, 2, 0, 1, 2, 1, 1,
     # $C0-$CF
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     # $D0-$D7
-    0, 0, 0, 0, 2, 1, 1, 3,
+    3, 3, 0, 0, 0, 1, 1, 3,
 ]
 
 # The source contains 216 entries ($00-$D7).
@@ -174,24 +181,28 @@ ANIM_GOTO = {0x03}
 ANIM_CALL = {0x05}
 ANIM_RETURN = {0x06}
 
-# Conditional jump/call families.  For these, OBJ_INC is the amount consumed
-# before the 16-bit target.  The target itself is always two bytes and is read
-# without advancing scriptPC/Y when the branch/call is taken.
-OBJ_COND_JUMPS = set(range(0x68, 0x86)) | set(range(0xA8, 0xB2)) | {0x49, 0x4A}
-OBJ_COND_CALLS = set(range(0x86, 0x90)) | set(range(0xB2, 0xBC)) | {0x32, 0x33}
-
-# Other conditional jumps/calls in the low/mid object opcode range.  The
-# handler source shows one-byte auxiliary argument before the branch target.
-OBJ_COND_ONEBYTE = {
-    *range(0x1E, 0x26),
-    0x30, 0x31,
-    0xBF, 0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6,
-    0xCC, 0xCD, 0xCE, 0xCF, 0x82, 0x84, 0x73
+# Conditional jump/call families.  OBJ_INC[op] is the number of operand bytes
+# in front of the 16-bit target.  The target is read without advancing
+# scriptPC/Y when the branch is taken, and skipped (INY INY) when it is not, so
+# the instruction length is always 1 + OBJ_INC[op] + 2.
+OBJ_COND_JUMPS = {
+    0x1C, *range(0x1E, 0x26), 0x30, 0x31, 0x4E, 0x4F,
+    *range(0x68, 0x86),      # JmpIfAcc{GEu,LTu,Eq,Ne,GEs,LTs}_{Imm,Fld,Ram,TFld,Rnd}
+    *range(0xA8, 0xB2),      # JmpIfBit{Eq,Ne}Acc_*
+    *range(0xBF, 0xC7),      # JmpIf[Not]Player{Above,Below,Behind,Ahead}
+    *range(0xCC, 0xD0),      # JmpIf[Target]{On,Off}Screen
+}
+OBJ_COND_CALLS = {
+    0x1A, 0x1D, 0x32, 0x33, 0x37, 0x38, 0x3C,
+    *range(0x86, 0x90),      # CallIfAcc{Eq,Ne}_*
+    *range(0xB2, 0xBC),      # CallIfBit{Eq,Ne}Acc_*
 }
 
-OBJ_COND_ZERO_PREFIX = {0x1C, 0x37, 0x38, 0x3C, 0x4E, 0x4F}
-OBJ_COND_TYPED = set()
-OBJ_COND_CALL_ONEBYTE = {0x1A, 0x1D}
+# Scan*_SetTarget ($2C $35 $D0 $D1): u8 type, u16 target.  The target is CALLed
+# for every hit; the callee returns to the Scan*Next opcode that sits right
+# behind the operands (pc+4), which re-enters the scan.  When nothing (more)
+# matches, execution continues one byte further, skipping that opcode (pc+5).
+OBJ_SCAN_LOOP = {0x2C, 0x35, 0xD0, 0xD1}
 
 # Animation instructions whose payload size is frame/OAM-count dependent.
 # The exact number of bytes is determined by runtime animOamFirst..animOamEnd.
@@ -220,18 +231,14 @@ class VMConfig:
     ret: Set[int]
     cond_jumps: Set[int] = field(default_factory=set)
     cond_calls: Set[int] = field(default_factory=set)
-    cond_onebyte: Set[int] = field(default_factory=set)
-    cond_zero_prefix: Set[int] = field(default_factory=set)
-    cond_typed: Set[int] = field(default_factory=set)
-    cond_call_onebyte: Set[int] = field(default_factory=set)
+    scan_loop: Set[int] = field(default_factory=set)
     dynamic_oam: Set[int] = field(default_factory=set)
     dynamic_width: Dict[int, int] = field(default_factory=dict)
 
 
 OBJ = VMConfig(
     "obj", OBJ_NAMES, OBJ_INC, OBJ_GOTO, OBJ_CALL, OBJ_RETURN,
-    OBJ_COND_JUMPS, OBJ_COND_CALLS, OBJ_COND_ONEBYTE,
-    OBJ_COND_ZERO_PREFIX, OBJ_COND_TYPED, OBJ_COND_CALL_ONEBYTE,
+    OBJ_COND_JUMPS, OBJ_COND_CALLS, OBJ_SCAN_LOOP,
 )
 ANIM = VMConfig(
     "anim", ANIM_NAMES, ANIM_INC, ANIM_GOTO, ANIM_CALL, ANIM_RETURN,
@@ -305,8 +312,10 @@ def operand_hex(rom: ROM, bank: int, addr: int, count: int) -> bytes:
 def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                      anim_oam_count: Optional[int], max_instructions: int = 10000,
                      experimental: bool = False):
+    from vm_opcode_formatters import decode_variable_operands, has_variable_operands
+
     if experimental:
-        from vm_opcode_formatters import control_operand_length, format_instruction
+        from vm_opcode_formatters import format_instruction
 
     decoded: Dict[int, Instruction] = {}
     queue: List[int] = [start_addr & 0xFFFF]
@@ -338,6 +347,7 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
             text = name
             raw_len = 1
             target = None
+            variable_operands = None
 
             if op in cfg.goto or op in cfg.call:
                 target = target_word(rom, bank, (pc + 1) & 0xFFFF)
@@ -357,93 +367,75 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
                 raw_len = 1
                 text += " ; return (dynamic target)"
 
+            elif has_variable_operands(cfg.name, op):
+                variable_operands = decode_variable_operands(
+                    cfg.name,
+                    op,
+                    name,
+                    lambda index: rom.read8(
+                        snes_to_rom_offset(bank, (pc + 1 + index) & 0xFFFF)
+                    ),
+                )
+                if variable_operands is None:
+                    raise ValueError(f"missing variable layout for opcode ${op:02X}")
+                raw_len = 1 + variable_operands.size
+                fall = (pc + raw_len) & 0xFFFF
+                payload = data((pc + 1) & 0xFFFF, variable_operands.size)
+                if variable_operands.branch:
+                    # The last two operand bytes are the branch target.
+                    target = payload[-2] | (payload[-1] << 8)
+                    payload = payload[:-2]
+                if experimental:
+                    text = variable_operands.text
+                else:
+                    if payload:
+                        text += f" {fmt_bytes(payload)}"
+                    if target is not None:
+                        text += f" -> ${target:04X}"
+                add(fall, "fallthrough")
+                if target is not None:
+                    add(target, "conditional target")
+                    succ.append((target, "conditional target"))
+                    succ.append((fall, "branch-not-taken fallthrough"))
+                else:
+                    succ.append((fall, "fallthrough"))
+
             elif cfg is OBJ and op == 0x13:
                 # Obj CallFar calls native 65816 code, not another VM script.
                 raw_len = 1 + cfg.increments[op]
                 raw = data((pc + 1) & 0xFFFF, cfg.increments[op])
                 text += f" ; far-call data={fmt_bytes(raw)}"
 
-            elif cfg is OBJ and op in cfg.cond_typed:
-                # $49/$4A consume two typed operands, then a one-byte class,
-                # then a 16-bit branch target. The typed operand size depends
-                # on the embedded type bytes, so the fixed increment table is
-                # deliberately not used as the total length here.
-                p = (pc + 1) & 0xFFFF
-                try:
-                    p2, desc1 = skip_typed_operand(rom, bank, p)
-                    p3, desc2 = skip_typed_operand(rom, bank, p2)
-                    class_byte = rom.read8(snes_to_rom_offset(bank, p3))
-                    target_pc = (p3 + 1) & 0xFFFF
-                    target = target_word(rom, bank, target_pc)
-                    fall = (target_pc + 2) & 0xFFFF
-                    raw_len = (fall - pc) & 0xFFFF
-                    raw = data(pc, raw_len)
-                    text += f" {desc1}, {desc2}, class=${class_byte:02X}, ->${target:04X}"
-                    add(fall, "conditional fallthrough")
-                    add(target, "conditional target")
-                    succ.extend([(target, "branch target"), (fall, "not-taken fallthrough")])
-                except Exception as exc:
-                    diagnostics.append(f"{fmt_snes(bank, pc)}: cannot parse typed branch: {exc}")
-                    raw_len = 1
-                    text += " ; FAILED typed-operand parse"
+            elif op in cfg.scan_loop:
+                # u8 type, u16 call target.  See OBJ_SCAN_LOOP for the edges.
+                raw_len = 1 + cfg.increments[op]
+                target = target_word(rom, bank, (pc + 2) & 0xFFFF)
+                scan_type = rom.read8(snes_to_rom_offset(bank, (pc + 1) & 0xFFFF))
+                resume = (pc + raw_len) & 0xFFFF        # Scan*Next opcode
+                exhausted = (resume + 1) & 0xFFFF       # skips that opcode
+                text += f" ${scan_type:02X}, -> ${target:04X}"
+                for edge, why in ((target, "scan hit call target"),
+                                  (resume, "scan hit return (Scan*Next)"),
+                                  (exhausted, "scan exhausted")):
+                    add(edge, why)
+                    succ.append((edge, why))
 
             elif op in cfg.cond_jumps or op in cfg.cond_calls:
                 prefix = cfg.increments[op]
-                if experimental:
-                    configured_prefix = control_operand_length(cfg.name, op)
-                    if configured_prefix is not None:
-                        prefix = configured_prefix
                 tgt_addr = (pc + 1 + prefix) & 0xFFFF
                 target = target_word(rom, bank, tgt_addr)
                 fall = (tgt_addr + 2) & 0xFFFF
                 raw_len = 1 + prefix + 2
                 prefix_raw = data((pc + 1) & 0xFFFF, prefix)
-                text += f" {fmt_bytes(prefix_raw)} -> ${target:04X}"
+                text += (f" {fmt_bytes(prefix_raw)}" if prefix else "") + f" -> ${target:04X}"
+                is_call = op in cfg.cond_calls
                 add(target, "conditional target")
-                succ.append((target, "conditional target"))
-                if op in cfg.cond_calls:
-                    add(fall, "conditional-call fallthrough")
-                    succ.append((fall, "call-not-taken fallthrough"))
-                    # Taken call returns through objReturnPtr; statically, the
-                    # eventual return is represented by the same fallthrough.
-                else:
-                    add(fall, "conditional fallthrough")
-                    succ.append((fall, "branch-not-taken fallthrough"))
-
-            elif op in cfg.cond_call_onebyte:
-                # The helper consumes one byte before Op_Call/return pointer.
-                prefix = 1
-                tgt_addr = (pc + 1 + prefix) & 0xFFFF
-                target = target_word(rom, bank, tgt_addr)
-                fall = (tgt_addr + 2) & 0xFFFF
-                raw_len = 1 + prefix + 2
-                arg = rom.read8(snes_to_rom_offset(bank, (pc + 1) & 0xFFFF))
-                text += f" ${arg:02X}, -> ${target:04X}"
-                add(target, "conditional-call target")
-                add(fall, "conditional-call fallthrough")
-                succ.extend([(target, "call target"), (fall, "not-taken fallthrough")])
-
-            elif op in cfg.cond_onebyte:
-                prefix = 1
-                tgt_addr = (pc + 1 + prefix) & 0xFFFF
-                target = target_word(rom, bank, tgt_addr)
-                fall = (tgt_addr + 2) & 0xFFFF
-                raw_len = 1 + prefix + 2
-                arg = rom.read8(snes_to_rom_offset(bank, (pc + 1) & 0xFFFF))
-                text += f" ${arg:02X}, -> ${target:04X}"
-                add(target, "conditional target")
+                succ.append((target, "call target" if is_call else "conditional target"))
                 add(fall, "conditional fallthrough")
-                succ.extend([(target, "branch target"), (fall, "not-taken fallthrough")])
-
-            elif op in cfg.cond_zero_prefix:
-                tgt_addr = (pc + 1) & 0xFFFF
-                target = target_word(rom, bank, tgt_addr)
-                fall = (tgt_addr + 2) & 0xFFFF
-                raw_len = 3
-                text += f" -> ${target:04X}"
-                add(target, "conditional target")
-                add(fall, "conditional fallthrough")
-                succ.extend([(target, "branch target"), (fall, "not-taken fallthrough")])
+                succ.append((fall, "call-not-taken fallthrough" if is_call
+                             else "branch-not-taken fallthrough"))
+                # A taken call returns through objReturnPtr; statically the
+                # eventual return is represented by the same fallthrough edge.
 
             elif cfg is OBJ and op in (0x00, 0x0F, 0x10):
                 # Yield saves the resumed script PC; reinit/destroy throw away
@@ -517,7 +509,8 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
 
             raw = data(pc, raw_len)
             if experimental:
-                text = format_instruction(cfg.name, op, name, raw[1:], target)
+                if variable_operands is None:
+                    text = format_instruction(cfg.name, op, name, raw[1:], target)
             decoded[pc] = Instruction(pc, op, name, raw, text, succ, target)
 
         except (IndexError, ValueError) as exc:
@@ -530,62 +523,45 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
     return decoded, diagnostics
 
 
-def typed_size(type_byte: int) -> int:
-    """Size of one VM typed operand payload INCLUDING its type byte.
-
-    These encodings are based on the source's VM_GetOperandByType helpers.
-    Type 0/1 are common immediate/field forms; unknown types are rejected so
-    a wrong guess cannot silently desynchronize the CFG.
-    """
-    # The first byte is the type selector. The helper families in this bank
-    # use the selector plus either a 16-bit payload or an 8-bit field/index.
-    # Keep this table intentionally conservative.
-    sizes = {
-        0x00: 3,  # immediate word: type + 16-bit value
-        0x01: 2,  # field selector / one-byte index form
-        0x02: 3,  # RAM word/address form
-        0x03: 3,  # target-field word form
-        0x04: 1,  # random/no payload
-    }
-    if type_byte not in sizes:
-        raise ValueError(f"unknown VM operand type ${type_byte:02X}")
-    return sizes[type_byte]
-
-
-def skip_typed_operand(rom: ROM, bank: int, addr: int) -> Tuple[int, str]:
-    off = snes_to_rom_offset(bank, addr)
-    t = rom.read8(off)
-    size = typed_size(t)
-    raw = bytes(rom.read8(snes_to_rom_offset(bank, (addr + i) & 0xFFFF)) for i in range(size))
-    return (addr + size) & 0xFFFF, f"typed[{fmt_bytes(raw)}]"
-
-
 def render(decoded: Dict[int, Instruction], bank: int,
-           experimental: bool = False, vm: str = "obj") -> str:
+           experimental: bool = False, vm: str = "obj",
+           ram_symbols: Optional[Dict[int, str]] = None) -> str:
     if experimental:
-        from vm_opcode_formatters import format_instruction
+        from vm_opcode_formatters import (
+            decode_variable_operands, format_instruction, has_variable_operands,
+        )
 
     lines: List[str] = []
     labels = {
-        target: f"sub_{index}"
-        for index, target in enumerate(
-            sorted({
+        target: f"sub_{bank:02X}{target:04X}"
+        for target in sorted({
                 ins.target for ins in decoded.values()
                 if ins.target is not None and ins.target in decoded
-            }),
-            start=1,
-        )
+            })
     }
     for pc in sorted(decoded):
         ins = decoded[pc]
         if experimental:
             if pc in labels:
                 lines.append(f"{labels[pc]}:")
-            text = format_instruction(
-                vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
-                labels.get(ins.target),
+            if has_variable_operands(vm, ins.opcode):
+                text = decode_variable_operands(
+                    vm, ins.opcode, ins.name, lambda index: ins.raw[1 + index],
+                    labels.get(ins.target) if ins.target is not None else None,
+                    ram_symbols,
+                ).text
+            else:
+                text = format_instruction(
+                    vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
+                    labels.get(ins.target) if ins.target is not None else None,
+                    ram_symbols,
+                )
+            instruction_text = f"    {text}"
+            comment_column = 64
+            padding = max(1, comment_column - 1 - len(instruction_text))
+            lines.append(
+                f"{instruction_text}{' ' * padding}; {fmt_snes(bank, pc)}"
             )
-            lines.append(f"    {text} ; {fmt_snes(bank, pc)}")
             continue
 
         edge_text = ""
@@ -610,7 +586,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--experimental", action="store_true",
                    help="use experimental assembly-style opcode formatting")
     p.add_argument("--asm", type=Path, default=None,
-                   help="optional bank_80.asm; currently used only as an input sanity check")
+                   help="optional bank_80.asm; the opcode tables are verified against it "
+                        "(mismatches are reported as diagnostics)")
     p.add_argument("-o", "--output", type=Path, default=None,
                    help="write disassembly to this file instead of stdout")
     return p.parse_args()
@@ -632,6 +609,16 @@ def main() -> int:
         args.experimental,
     )
 
+    from vm_opcode_formatters import load_ram_symbols
+    symbol_source = args.asm or (
+        Path(__file__).resolve().parents[1] / "mod" / "bank_80.asm"
+    )
+    ram_symbols = load_ram_symbols(symbol_source) if symbol_source.is_file() else {}
+
+    if args.asm and args.vm == "obj":
+        from vm_layout_tracer import check_tables
+        diagnostics.extend(f"table check: {problem}" for problem in check_tables(args.asm))
+
     header = [
         f"; {cfg.name.upper()} VM CFG disassembly"
         + (" (experimental formatting)" if args.experimental else ""),
@@ -641,7 +628,7 @@ def main() -> int:
         ";",
     ]
     out = "\n".join(header) + "\n" + render(
-        decoded, bank, args.experimental, cfg.name
+        decoded, bank, args.experimental, cfg.name, ram_symbols
     )
     if diagnostics:
         out += "\n\n; Diagnostics:\n" + "\n".join(f"; {d}" for d in diagnostics) + "\n"

@@ -1337,26 +1337,7 @@ ProcessPendingRequests:
 ; --------------------------------------------------------
 ;  input_8081DE   [11 ins, returns ?]
 ;    callers: ProcessPendingRequests
-;    writes:    pendingRequestFlags
-;    reads:     joy2Pressed
-;    calls:     ComputeButtonEdges, sub_8081FD, sub_8096EB
-; --------------------------------------------------------
-input_8081DE:
-                AND.W #$FFEF                                    ;8081DE|
-                STA.W pendingRequestFlags                       ;8081E1|800336
-
-         .loop: JSR.W ComputeButtonEdges                        ;8081E4|80925C
-                LDA.W joy2Pressed                               ;8081E7|8003CA
-                BIT.W #$C0C0                                    ;8081EA|
-                BNE +                                           ;8081ED|8081F4
-                JSR.W sub_8081FD                                ;8081EF|8081FD
-                BRA .loop                                       ;8081F2|8081E4
-
-
-             +: JSR.W sub_8096EB                                ;8081F4|8096EB
-                JSR.W sub_8096EB                                ;8081F7|8096EB
-                JMP.W ComputeButtonEdges                        ;8081FA|80925C
-
+;    writes:    pendingRequestFl
 
 ; --------------------------------------------------------
 ;  sub_8081FD   [9 ins, returns ?]

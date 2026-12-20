@@ -24,6 +24,15 @@ class OpcodeFormatterTests(unittest.TestCase):
         )
         self.assertEqual(format_instruction("obj", 0x06, "Return", []), "RTS")
 
+    def test_object_nop_prints_as_nop(self):
+        self.assertEqual(format_instruction("obj", 0x01, "Nop", []), "NOP")
+
+    def test_store_acc_ram_formats_little_endian_address(self):
+        self.assertEqual(
+            format_instruction("obj", 0x57, "StoreAcc_Ram", [0x34, 0x12]),
+            "STA $1234",
+        )
+
     def test_compare_immediate_branch_uses_6502_condition_alias(self):
         self.assertEqual(
             format_instruction(

@@ -281,8 +281,8 @@ expandColCtr            = $0066   ; 2 bytes: inner (column) loop counter
 expandRowCtr            = $0068   ; 2 bytes: outer (row) loop counter
 expandNewEnd            = $006A   ; 2 bytes: return value (new data end offset)
 
-zp_6C                   = $006C  ; refs=58 (r30/w28) [STA:24,LDX:19,LDA:7,STX:4], 18 site(s); indexed (,X/,Y) -> array/table
-zp_6E                   = $006E  ; refs=55 (r30/w25) [STA:21,LDY:16,LDA:9,STY:4], 16 site(s); indexed (,X/,Y) -> array/table
+spawnX                  = $006C  ; refs=58 (r30/w28) [STA:24,LDX:19,LDA:7,STX:4], 18 site(s); indexed (,X/,Y) -> array/table
+spawnY                  = $006E  ; refs=55 (r30/w25) [STA:21,LDY:16,LDA:9,STY:4], 16 site(s); indexed (,X/,Y) -> array/table
 scriptPC                = $0070  ; refs=148 (r139/w9) [LDA:135,STA:9,ADC:4], 33 site(s); indexed (,X/,Y) -> array/table
 scriptPCBank            = $0072  ; refs=5 (r2/w3) [STA:3,LDA:2], 4 site(s); indexed (,X/,Y) -> array/table
 animPC                  = $0074  ; refs=55 (r50/w5) [LDA:24,INC:24,STA:5,ORA:2], 4 site(s); indexed (,X/,Y) -> array/table
@@ -3966,12 +3966,12 @@ ppucfg_808F57:
 ;  vramwr_808F7B   [45 ins, returns RTS]
 ;    callers: sub_80A115
 ;    writes HW: VMADDL, VMDATAL
-;    writes:    zp_2A, zp_2C, zp_2E, tmp32, zp_6C, zp_6E
+;    writes:    zp_2A, zp_2C, zp_2E, tmp32, spawnX, spawnY
 ;    reads:     zp_03, zp_07, zp_09, zp_0B, zp_2A ...
 ; --------------------------------------------------------
 vramwr_808F7B:
-                STX.B zp_6C                                     ;808F7B|00006C
-                STY.B zp_6E                                     ;808F7D|00006E
+                STX.B spawnX                                    ;808F7B|00006C
+                STY.B spawnY                                    ;808F7D|00006E
                 LDA.B $0B,S                                     ;808F7F|S+000B
                 ASL A                                           ;808F81|
                 ASL A                                           ;808F82|
@@ -4015,8 +4015,8 @@ vramwr_808F7B:
                 STA.B zp_2A                                     ;808FC0|00002A
                 DEX                                             ;808FC2|
                 BNE .loop                                       ;808FC3|808FA2
-                LDY.B zp_6E                                     ;808FC5|00006E
-                LDX.B zp_6C                                     ;808FC7|00006C
+                LDY.B spawnY                                    ;808FC5|00006E
+                LDX.B spawnX                                    ;808FC7|00006C
                 RTS                                             ;808FC9|
 
 
@@ -4664,19 +4664,19 @@ vramwr_809302:
 ; --------------------------------------------------------
 ;  sub_80931B   [87 ins, returns RTS]
 ;    callers: sub_809420, sub_8094A2
-;    writes:    zp_2E, zp_30, tmp32, zp_6C, zp_6E, tilemapStreamWrIdx
-;    reads:     tmp32, tmp34, tmp36, tmp38, tmp3A, zp_6C ...
+;    writes:    zp_2E, zp_30, tmp32, spawnX, spawnY, tilemapStreamWrIdx
+;    reads:     tmp32, tmp34, tmp36, tmp38, tmp3A, spawnX ...
 ;    calls:     sub_8093D9, sub_8093E8
 ; --------------------------------------------------------
 sub_80931B:
-                STX.B zp_6C                                     ;80931B|00006C
-                STY.B zp_6E                                     ;80931D|00006E
+                STX.B spawnX                                    ;80931B|00006C
+                STY.B spawnY                                    ;80931D|00006E
                 PHA                                             ;80931F|
                 LDA.W #$007E                                    ;809320|
                 STA.B zp_30                                     ;809323|000030
                 LDA.W #$3280                                    ;809325|
                 STA.B zp_2E                                     ;809328|00002E
-                LDA.B zp_6E                                     ;80932A|00006E
+                LDA.B spawnY                                    ;80932A|00006E
                 LDY.W tilemapStreamWrIdx                        ;80932C|8019B9
                 JSR.W sub_8093D9                                ;80932F|8093D9
                 LDA.W #$0012                                    ;809332|
@@ -4717,12 +4717,12 @@ sub_80931B:
                 JSR.W sub_8093E8                                ;80937A|8093E8
                 LDA.W #$0000                                    ;80937D|
                 JSR.W sub_8093E8                                ;809380|8093E8
-                LDA.B zp_6C                                     ;809383|00006C
+                LDA.B spawnX                                    ;809383|00006C
                 CLC                                             ;809385|
                 ADC.B tmp34                                     ;809386|000034
                 DEC A                                           ;809388|
                 TAX                                             ;809389|
-                LDA.B zp_6E                                     ;80938A|00006E
+                LDA.B spawnY                                    ;80938A|00006E
                 INC A                                           ;80938C|
                 JSR.W sub_8093D9                                ;80938D|8093D9
                 LDX.B tmp36                                     ;809390|000036
@@ -4740,11 +4740,11 @@ sub_80931B:
                 PLA                                             ;8093A9|
                 CMP.W #$0006                                    ;8093AA|
                 BEQ .skip                                       ;8093AD|8093D5
-                LDA.B zp_6E                                     ;8093AF|00006E
+                LDA.B spawnY                                    ;8093AF|00006E
                 CLC                                             ;8093B1|
                 ADC.B tmp3A                                     ;8093B2|00003A
                 STA.B tmp32                                     ;8093B4|000032
-                LDA.B zp_6C                                     ;8093B6|00006C
+                LDA.B spawnX                                    ;8093B6|00006C
                 CLC                                             ;8093B8|
                 ADC.B tmp38                                     ;8093B9|000038
                 TAX                                             ;8093BB|
@@ -5114,8 +5114,8 @@ sub_809528:
 ; --------------------------------------------------------
 ;  sub_809577   [43 ins, returns RTS]
 ;    callers: sub_809420
-;    writes:    zp_6C
-;    reads:     tmp38, tmp3A, curObjIdx, playerCamX, playerCamY, zp_6C ...
+;    writes:    spawnX
+;    reads:     tmp38, tmp3A, curObjIdx, playerCamX, playerCamY, spawnX ...
 ;    calls:     VM_GetOperandByType
 ; --------------------------------------------------------
 sub_809577:
@@ -5140,7 +5140,7 @@ sub_809577:
 
          .skip: LDA.W #$0002                                    ;809596|
 
-        .skip2: STA.B zp_6C                                     ;809599|00006C
+        .skip2: STA.B spawnX                                    ;809599|00006C
                 PLA                                             ;80959B|
                 LSR A                                           ;80959C|
                 LSR A                                           ;80959D|
@@ -5164,15 +5164,15 @@ sub_809577:
 
         .skip3: LDA.W dialogMinTileRow                          ;8095BD|800342
 
-        .skip4: LDX.B zp_6C                                     ;8095C0|00006C
+        .skip4: LDX.B spawnX                                    ;8095C0|00006C
                 RTS                                             ;8095C2|
 
 
 ; --------------------------------------------------------
 ;  sub_8095C3   [12 ins, returns RTS]
 ;    callers: sub_809420, sub_8095D6
-;    writes:    zp_6C
-;    reads:     zp_6C, scriptPC
+;    writes:    spawnX
+;    reads:     spawnX, scriptPC
 ;    calls:     VM_GetOperandByType
 ; --------------------------------------------------------
 sub_8095C3:
@@ -5180,13 +5180,13 @@ sub_8095C3:
                 INY                                             ;8095C5|
                 PHA                                             ;8095C6|
                 JSR.W VM_GetOperandByType                       ;8095C7|80DCD7
-                STA.B zp_6C                                     ;8095CA|00006C
+                STA.B spawnX                                    ;8095CA|00006C
                 PLA                                             ;8095CC|
                 LSR A                                           ;8095CD|
                 LSR A                                           ;8095CE|
                 LSR A                                           ;8095CF|
                 JSR.W VM_GetOperandByType                       ;8095D0|80DCD7
-                LDX.B zp_6C                                     ;8095D3|00006C
+                LDX.B spawnX                                    ;8095D3|00006C
                 RTS                                             ;8095D5|
 
 
@@ -5409,8 +5409,8 @@ Op_SetDialogColor:
 ; --------------------------------------------------------
 ;  sub_8096EB   [40 ins, returns RTS]
 ;    callers: ProcessPendingRequests, input_8081DE, StreamTilemap
-;    writes:    zp_2E, zp_30, tmp34, zp_6C, zp_6E, tilemapStreamRdIdx ...
-;    reads:     tmp34, zp_6C, zp_6E, scriptPC, tilemapStreamRdIdx, tilemapStreamWrIdx
+;    writes:    zp_2E, zp_30, tmp34, spawnX, spawnY, tilemapStreamRdIdx ...
+;    reads:     tmp34, spawnX, spawnY, scriptPC, tilemapStreamRdIdx, tilemapStreamWrIdx
 ;    calls:     VM_GetOperandByType, sub_809404, sub_8093D9, sub_8093E8
 ; --------------------------------------------------------
 sub_8096EB:
@@ -5443,11 +5443,11 @@ Op_TextPutChar:
                 LSR A                                           ;809708|
                 LSR A                                           ;809709|
                 JSR.W VM_GetOperandByType                       ;80970A|80DCD7
-                STA.B zp_6C                                     ;80970D|00006C
+                STA.B spawnX                                    ;80970D|00006C
                 LDA.B [scriptPC],Y                              ;80970F|000070
                 INY                                             ;809711|
                 JSR.W VM_GetOperandByType                       ;809712|80DCD7
-                STA.B zp_6E                                     ;809715|00006E
+                STA.B spawnY                                    ;809715|00006E
                 PHY                                             ;809717|
                 LDA.W #$007E                                    ;809718|
                 STA.B zp_30                                     ;80971B|000030
@@ -5456,8 +5456,8 @@ Op_TextPutChar:
                 LDY.W tilemapStreamWrIdx                        ;809722|8019B9
                 LDA.W #$8007                                    ;809725|
                 JSR.W sub_809404                                ;809728|809404
-                LDA.B zp_6E                                     ;80972B|00006E
-                LDX.B zp_6C                                     ;80972D|00006C
+                LDA.B spawnY                                    ;80972B|00006E
+                LDX.B spawnX                                    ;80972D|00006C
                 JSR.W sub_8093D9                                ;80972F|8093D9
                 LDA.B tmp34                                     ;809732|000034
                 JSR.W sub_8093E8                                ;809734|8093E8
@@ -6839,7 +6839,7 @@ ppucfg_809EE2:
 ; --------------------------------------------------------
 ;  SpawnPlayers   [39 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
-;    writes:    curObjIdx, zp_6C, zp_6E, objScanStartSlot, spawnOamPool
+;    writes:    curObjIdx, spawnX, spawnY, objScanStartSlot, spawnOamPool
 ;    reads:     dialogArmedFlag, ram_19CF, ram_19D1, ram_19D3, ram_19D5, ram_19D7
 ;    calls:     SpawnObject, SpawnScreenModeSprites, spawnPlayers_sub_809F71, sub_809FF3
 ;    Spawns the three vikings (or the split-screen HUD entities) at scene load, from the level
@@ -6866,9 +6866,9 @@ SpawnPlayers:
          .skip: LDA.W ram_19D7                                  ;809F29|8019D7
                 STA.W spawnOamPool                              ;809F2C|800382
                 LDA.W ram_19CF                                  ;809F2F|8019CF
-                STA.B zp_6C                                     ;809F32|00006C
+                STA.B spawnX                                    ;809F32|00006C
                 LDA.W ram_19D1                                  ;809F34|8019D1
-                STA.B zp_6E                                     ;809F37|00006E
+                STA.B spawnY                                    ;809F37|00006E
                 LDX.W ram_19D5                                  ;809F39|8019D5
                 LDY.W #$FFFF                                    ;809F3C|
                 STY.B curObjIdx                                 ;809F3F|000042
@@ -6902,7 +6902,7 @@ SpawnPlayers:
 ; --------------------------------------------------------
 ;  spawnPlayers_sub_809F71   [53 ins, returns ?]
 ;    callers: SpawnPlayers
-;    writes:    curObjIdx, zp_6C, zp_6E, spawnOamPool
+;    writes:    curObjIdx, spawnX, spawnY, spawnOamPool
 ;    reads:     ram_19CF, ram_19D1, ram_19D5, ram_19D7
 ;    calls:     SpawnObject
 ; --------------------------------------------------------
@@ -6914,9 +6914,9 @@ loc_809F77:
                 LDA.W ram_19D7                                  ;809F77|8019D7
                 STA.W spawnOamPool                              ;809F7A|800382
                 LDA.W ram_19CF                                  ;809F7D|8019CF
-                STA.B zp_6C                                     ;809F80|00006C
+                STA.B spawnX                                    ;809F80|00006C
                 LDA.W ram_19D1                                  ;809F82|8019D1
-                STA.B zp_6E                                     ;809F85|00006E
+                STA.B spawnY                                    ;809F85|00006E
                 LDX.W ram_19D5                                  ;809F87|8019D5
                 LDY.W #$FFFF                                    ;809F8A|
                 STY.B curObjIdx                                 ;809F8D|000042
@@ -6935,11 +6935,11 @@ loc_809F77:
                 CLC                                             ;809FA9|
                 ADC.W #$0020                                    ;809FAA|
 
-         .cont: STA.B zp_6C                                     ;809FAD|00006C
+         .cont: STA.B spawnX                                    ;809FAD|00006C
                 PLA                                             ;809FAF|
                 CLC                                             ;809FB0|
                 ADC.W ram_19D1                                  ;809FB1|8019D1
-                STA.B zp_6E                                     ;809FB4|00006E
+                STA.B spawnY                                    ;809FB4|00006E
                 LDX.W ram_19D5                                  ;809FB6|8019D5
                 LDY.W #$FFFF                                    ;809FB9|
                 STY.B curObjIdx                                 ;809FBC|000042
@@ -6958,11 +6958,11 @@ loc_809F77:
                 CLC                                             ;809FD8|
                 ADC.W #$0040                                    ;809FD9|
 
-        .cont2: STA.B zp_6C                                     ;809FDC|00006C
+        .cont2: STA.B spawnX                                    ;809FDC|00006C
                 PLA                                             ;809FDE|
                 CLC                                             ;809FDF|
                 ADC.W ram_19D1                                  ;809FE0|8019D1
-                STA.B zp_6E                                     ;809FE3|00006E
+                STA.B spawnY                                    ;809FE3|00006E
                 LDX.W ram_19D5                                  ;809FE5|8019D5
                 LDY.W #$FFFF                                    ;809FE8|
                 STY.B curObjIdx                                 ;809FEB|000042
@@ -6993,7 +6993,7 @@ sub_809FF3:
 ; --------------------------------------------------------
 ;  SpawnScreenModeSprites   [37 ins, returns ?]
 ;    callers: SpawnPlayers
-;    writes:    curObjIdx, zp_6C, zp_6E
+;    writes:    curObjIdx, spawnX, spawnY
 ;    reads:     zp_00, zp_02, zp_04, zp_06, zp_08, zp_0A ...
 ;    calls:     SpawnObject
 ;    operands: Y = index into ScreenModeSetupTable
@@ -7005,9 +7005,9 @@ sub_809FF3:
 SpawnScreenModeSprites:
                 PHY                                             ;80A015|
                 LDA.W zp_00,Y                                   ;80A016|800000
-                STA.B zp_6C                                     ;80A019|00006C
+                STA.B spawnX                                    ;80A019|00006C
                 LDA.W zp_02,Y                                   ;80A01B|800002
-                STA.B zp_6E                                     ;80A01E|00006E
+                STA.B spawnY                                    ;80A01E|00006E
                 LDA.W zp_04,Y                                   ;80A020|800004
                 ORA.W ram_19D5                                  ;80A023|8019D5
                 TAX                                             ;80A026|
@@ -7018,9 +7018,9 @@ SpawnScreenModeSprites:
                 PLY                                             ;80A032|
                 PHY                                             ;80A033|
                 LDA.W zp_06,Y                                   ;80A034|800006
-                STA.B zp_6C                                     ;80A037|00006C
+                STA.B spawnX                                    ;80A037|00006C
                 LDA.W zp_08,Y                                   ;80A039|800008
-                STA.B zp_6E                                     ;80A03C|00006E
+                STA.B spawnY                                    ;80A03C|00006E
                 LDA.W zp_0A,Y                                   ;80A03E|80000A
                 ORA.W ram_19D5                                  ;80A041|8019D5
                 TAX                                             ;80A044|
@@ -7030,9 +7030,9 @@ SpawnScreenModeSprites:
                 JSR.W SpawnObject                               ;80A04D|80EC56
                 PLY                                             ;80A050|
                 LDA.W zp_0C,Y                                   ;80A051|80000C
-                STA.B zp_6C                                     ;80A054|00006C
+                STA.B spawnX                                    ;80A054|00006C
                 LDA.W zp_0E,Y                                   ;80A056|80000E
-                STA.B zp_6E                                     ;80A059|00006E
+                STA.B spawnY                                    ;80A059|00006E
                 LDA.W zp_10,Y                                   ;80A05B|800010
                 ORA.W ram_19D5                                  ;80A05E|8019D5
                 TAX                                             ;80A061|
@@ -7399,25 +7399,25 @@ input_80A28E:
 ; --------------------------------------------------------
 ;  sub_80A2C7   [83 ins, returns RTS]
 ;    callers: Op_SubAcc_TFld
-;    writes:    tmp32, zp_6C, zp_6E, vramWordWriteCount, ram_0471, ram_0473 ...
-;    reads:     tmp32, tileVisualPtr, zp_6C, zp_6E, vramWordWriteCount, ram_04F1 ...
+;    writes:    tmp32, spawnX, spawnY, vramWordWriteCount, ram_0471, ram_0473 ...
+;    reads:     tmp32, tileVisualPtr, spawnX, spawnY, vramWordWriteCount, ram_04F1 ...
 ;    calls:     sub_80A368
 ; --------------------------------------------------------
 sub_80A2C7:
                 STA.B tmp32                                     ;80A2C7|000032
                 TXA                                             ;80A2C9|
                 ASL A                                           ;80A2CA|
-                STA.B zp_6C                                     ;80A2CB|00006C
+                STA.B spawnX                                    ;80A2CB|00006C
                 TYA                                             ;80A2CD|
                 ASL A                                           ;80A2CE|
-                STA.B zp_6E                                     ;80A2CF|00006E
+                STA.B spawnY                                    ;80A2CF|00006E
                 LDA.W vramWordWriteCount                        ;80A2D1|80046F
                 CMP.W #$0040                                    ;80A2D4|
                 BNE +                                           ;80A2D7|80A2DA
                 RTS                                             ;80A2D9|
 
 
-             +: LDA.B zp_6C                                     ;80A2DA|00006C
+             +: LDA.B spawnX                                    ;80A2DA|00006C
                 SEC                                             ;80A2DC|
                 SBC.W refillColTileX                            ;80A2DD|8016C5
                 INC A                                           ;80A2E0|
@@ -7429,7 +7429,7 @@ sub_80A2C7:
                 JMP.W sub_80A368                                ;80A2E9|80A368
 
 
-             +: LDA.B zp_6E                                     ;80A2EC|00006E
+             +: LDA.B spawnY                                    ;80A2EC|00006E
                 SEC                                             ;80A2EE|
                 SBC.W refillRowTileY                            ;80A2EF|8016C7
                 INC A                                           ;80A2F2|
@@ -7462,7 +7462,7 @@ sub_80A2C7:
                 LDA.B [tileVisualPtr],Y                         ;80A320|000054
                 STA.W ram_0477,X                                ;80A322|800477
                 LDY.W tilemapBaseLeft                           ;80A325|8019EA
-                LDA.B zp_6C                                     ;80A328|00006C
+                LDA.B spawnX                                    ;80A328|00006C
                 AND.W #$003F                                    ;80A32A|
                 CMP.W #$0020                                    ;80A32D|
                 BCC +                                           ;80A330|80A338
@@ -7473,7 +7473,7 @@ sub_80A2C7:
                 CLC                                             ;80A33A|
                 ADC.B tmp32                                     ;80A33B|000032
                 STA.W ram_04F1,X                                ;80A33D|8004F1
-                LDA.B zp_6E                                     ;80A340|00006E
+                LDA.B spawnY                                    ;80A340|00006E
                 AND.W #$001F                                    ;80A342|
                 ASL A                                           ;80A345|
                 TAY                                             ;80A346|
@@ -8876,9 +8876,9 @@ ProbeAheadBelow_Setup:
 ;  ProbePointAndScanClass_Setup   [8 ins, returns ?]
 ;    callers: sub_80A734
 ;    writes:    tmp34, tmp36, tmp38
-;    reads:     zp_6C, zp_6E
+;    reads:     spawnX, spawnY
 ;    calls:     ProbeRowAndScanClass
-;    operands: zp_6C/zp_6E = the point to test
+;    operands: spawnX/spawnY = the point to test
 ;    Builds a 1-pixel probe box at an arbitrary (x,y) point (not tied to any object's edge) and calls
 ;    ProbeRowAndScanClass. Feeds Op_JmpIfTileClassAtXY / Op_JmpIfNotTileClassAtXY via
 ;    sub_80A734/Op_CallIfPointInClass_Common.
@@ -8887,8 +8887,8 @@ ProbePointAndScanClass_Setup:
                 PHX                                             ;80A9A3|
                 PHY                                             ;80A9A4|
                 STX.B tmp34                                     ;80A9A5|000034
-                LDX.B zp_6C                                     ;80A9A7|00006C
-                LDY.B zp_6E                                     ;80A9A9|00006E
+                LDX.B spawnX                                    ;80A9A7|00006C
+                LDY.B spawnY                                    ;80A9A9|00006E
                 STY.B tmp36                                     ;80A9AB|000036
                 STX.B tmp38                                     ;80A9AD|000038
                 JMP.W ProbeRowAndScanClass                      ;80A9AF|80A94B
@@ -8913,8 +8913,8 @@ CollideY_Slope_PickDirection:
 ; --------------------------------------------------------
 ;  CollideY_Slope_Resolve_Flat   [115 ins, returns RTS]
 ;    callers: CollideY_Slope_Resolve_Flat
-;    writes:    tmp32, tmp36, tmp38, tmp3A, zp_6C, zp_6E ...
-;    reads:     tmp32, tmp36, tmp38, tmp3A, zp_6C, zp_6E ...
+;    writes:    tmp32, tmp36, tmp38, tmp3A, spawnX, spawnY ...
+;    reads:     tmp32, tmp36, tmp38, tmp3A, spawnX, spawnY ...
 ;    calls:     GetTerrainClassAtPixel, CalculateSlopeHeight, CollideY_Slope_Resolve_Flat
 ;    The 'moved zero pixels vertically' exit for the slope collider -- just RTS with carry clear.
 ; --------------------------------------------------------
@@ -8933,8 +8933,8 @@ CollideY_Slope_Resolve_Flat:
 ;    CalculateSlopeHeight's own notes)
 ;--------------------------------------------------------------
 CollideY_Slope_Resolve_Step:
-                STX.B zp_6C                                     ;80A9BF|00006C
-                STY.B zp_6E                                     ;80A9C1|00006E
+                STX.B spawnX                                    ;80A9BF|00006C
+                STY.B spawnY                                    ;80A9C1|00006E
 
          .loop: LDA.W terrainCheckTable,X                       ;80A9C3|80F537
                 AND.W #$00FF                                    ;80A9C6|
@@ -8957,13 +8957,13 @@ CollideY_Slope_Resolve_Step:
                 CMP.W #$0030                                    ;80A9E8|
                 BCC .skip2                                      ;80A9EB|80AA24
                 STA.B tmp3A                                     ;80A9ED|00003A
-                LDY.B zp_6E                                     ;80A9EF|00006E
+                LDY.B spawnY                                    ;80A9EF|00006E
                 LDA.W objBoxBottom,Y                            ;80A9F1|800F49
                 TAY                                             ;80A9F4|
                 JSR.W GetTerrainClassAtPixel                    ;80A9F5|80A38C
                 CMP.W #$0030                                    ;80A9F8|
                 BCS .skip2                                      ;80A9FB|80AA24
-                LDY.B zp_6E                                     ;80A9FD|00006E
+                LDY.B spawnY                                    ;80A9FD|00006E
                 LDA.W objBoxBottom,Y                            ;80A9FF|800F49
                 PHA                                             ;80AA02|
                 AND.W #$FFF0                                    ;80AA03|
@@ -8985,26 +8985,26 @@ CollideY_Slope_Resolve_Step:
          .skip: PLA                                             ;80AA20|
                 STA.W objBoxBottom,Y                            ;80AA21|800F49
 
-        .skip2: LDY.B zp_6E                                     ;80AA24|00006E
+        .skip2: LDY.B spawnY                                    ;80AA24|00006E
                 LDX.W objX,Y                                    ;80AA26|801179
                 LDA.W objBoxBottom,Y                            ;80AA29|800F49
                 TAY                                             ;80AA2C|
                 JSR.W GetTerrainClassAtPixel                    ;80AA2D|80A38C
                 CMP.W #$0030                                    ;80AA30|
                 BCC .skip3                                      ;80AA33|80AA45
-                LDY.B zp_6E                                     ;80AA35|00006E
+                LDY.B spawnY                                    ;80AA35|00006E
                 JSR.W CalculateSlopeHeight                      ;80AA37|80B177
                 BMI .skip6                                      ;80AA3A|80AAAA
 
          .cont: ORA.W #$8000                                    ;80AA3C|
-                LDX.B zp_6C                                     ;80AA3F|00006C
-                LDY.B zp_6E                                     ;80AA41|00006E
+                LDX.B spawnX                                    ;80AA3F|00006C
+                LDY.B spawnY                                    ;80AA41|00006E
                 SEC                                             ;80AA43|
                 RTS                                             ;80AA44|
 
 
-        .skip3: LDY.B zp_6E                                     ;80AA45|00006E
-                LDX.B zp_6C                                     ;80AA47|00006C
+        .skip3: LDY.B spawnY                                    ;80AA45|00006E
+                LDX.B spawnX                                    ;80AA47|00006C
                 LDA.W objBoxBottom,Y                            ;80AA49|800F49
                 SEC                                             ;80AA4C|
                 SBC.W objY,Y                                    ;80AA4D|8011A1
@@ -9030,7 +9030,7 @@ CollideY_Slope_Resolve_Step:
                 CMP.W #$0030                                    ;80AA78|
                 BCS .skip4                                      ;80AA7B|80AA8B
                 SEP #$20                                        ;80AA7D|
-                LDY.B zp_6C                                     ;80AA7F|00006C
+                LDY.B spawnX                                    ;80AA7F|00006C
 
         .loop3: CMP.W terrainCheckTable,Y                       ;80AA81|80F537
                 BCC .skip4                                      ;80AA84|80AA8B
@@ -9053,16 +9053,16 @@ CollideY_Slope_Resolve_Step:
 
 
         .skip5: REP #$20                                        ;80AA9F|
-                LDY.B zp_6E                                     ;80AAA1|00006E
-                LDX.B zp_6C                                     ;80AAA3|00006C
+                LDY.B spawnY                                    ;80AAA1|00006E
+                LDX.B spawnX                                    ;80AAA3|00006C
                 LDA.W #$0000                                    ;80AAA5|
                 SEC                                             ;80AAA8|
                 RTS                                             ;80AAA9|
 
 
         .skip6: REP #$20                                        ;80AAAA|
-                LDY.B zp_6E                                     ;80AAAC|00006E
-                LDX.B zp_6C                                     ;80AAAE|00006C
+                LDY.B spawnY                                    ;80AAAC|00006E
+                LDX.B spawnX                                    ;80AAAE|00006C
                 CLC                                             ;80AAB0|
                 RTS                                             ;80AAB1|
 
@@ -9904,15 +9904,15 @@ FindObjectAtEdgeY:
 ;  sub_80AEF5   [52 ins, returns RTS]
 ;    callers: sub_80A734
 ;    writes:    tmp34, tmp36, tmp38, tmp3A, hitClass, hitObj
-;    reads:     tmp34, tmp36, tmp38, tmp3A, curObjIdx, zp_6C ...
+;    reads:     tmp34, tmp36, tmp38, tmp3A, curObjIdx, spawnX ...
 ; --------------------------------------------------------
 sub_80AEF5:
                 PHX                                             ;80AEF5|
                 PHY                                             ;80AEF6|
                 STX.B tmp34                                     ;80AEF7|000034
-                LDX.B zp_6C                                     ;80AEF9|00006C
+                LDX.B spawnX                                    ;80AEF9|00006C
                 STX.B tmp36                                     ;80AEFB|000036
-                LDA.B zp_6E                                     ;80AEFD|00006E
+                LDA.B spawnY                                    ;80AEFD|00006E
                 STA.B tmp38                                     ;80AEFF|000038
                 LDX.W #$0000                                    ;80AF01|
 
@@ -17976,21 +17976,21 @@ Op_PixelsToTileXY:
                 LSR A                                           ;80D7A2|
                 LSR A                                           ;80D7A3|
                 LSR A                                           ;80D7A4|
-                STA.B zp_6C                                     ;80D7A5|00006C
+                STA.B spawnX                                    ;80D7A5|00006C
                 PLA                                             ;80D7A7|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D7A8|80DCD4
                 LSR A                                           ;80D7AB|
                 LSR A                                           ;80D7AC|
                 LSR A                                           ;80D7AD|
                 LSR A                                           ;80D7AE|
-                STA.B zp_6E                                     ;80D7AF|00006E
+                STA.B spawnY                                    ;80D7AF|00006E
                 LDA.B [scriptPC],Y                              ;80D7B1|000070
                 INY                                             ;80D7B3|
                 PHA                                             ;80D7B4|
-                LDX.B zp_6C                                     ;80D7B5|00006C
+                LDX.B spawnX                                    ;80D7B5|00006C
                 JSR.W VM_SetOperandByType                       ;80D7B7|80DD20
                 PLA                                             ;80D7BA|
-                LDX.B zp_6E                                     ;80D7BB|00006E
+                LDX.B spawnY                                    ;80D7BB|00006E
                 JMP.W VM_SetOperandByType_Shr3                  ;80D7BD|80DD1D
 
 
@@ -18005,12 +18005,12 @@ Op_GetTileCollisionAt:
                 PHA                                             ;80D7C2|
                 INY                                             ;80D7C3|
                 JSR.W VM_GetOperandByType                       ;80D7C4|80DCD7
-                STA.B zp_6C                                     ;80D7C7|00006C
+                STA.B spawnX                                    ;80D7C7|00006C
                 PLA                                             ;80D7C9|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D7CA|80DCD4
                 PHY                                             ;80D7CD|
                 TAY                                             ;80D7CE|
-                LDX.B zp_6C                                     ;80D7CF|00006C
+                LDX.B spawnX                                    ;80D7CF|00006C
                 JSR.W sub_80A3A0                                ;80D7D1|80A3A0
                 TAX                                             ;80D7D4|
                 PLY                                             ;80D7D5|
@@ -18031,19 +18031,19 @@ Op_SnapToTileCenterXY:
                 JSR.W VM_GetOperandByType                       ;80D7E0|80DCD7
                 AND.W #$FFF0                                    ;80D7E3|
                 ORA.W #$0008                                    ;80D7E6|
-                STA.B zp_6C                                     ;80D7E9|00006C
+                STA.B spawnX                                    ;80D7E9|00006C
                 PLA                                             ;80D7EB|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D7EC|80DCD4
                 AND.W #$FFF0                                    ;80D7EF|
                 ORA.W #$0008                                    ;80D7F2|
-                STA.B zp_6E                                     ;80D7F5|00006E
+                STA.B spawnY                                    ;80D7F5|00006E
                 LDA.B [scriptPC],Y                              ;80D7F7|000070
                 INY                                             ;80D7F9|
                 PHA                                             ;80D7FA|
-                LDX.B zp_6C                                     ;80D7FB|00006C
+                LDX.B spawnX                                    ;80D7FB|00006C
                 JSR.W VM_SetOperandByType                       ;80D7FD|80DD20
                 PLA                                             ;80D800|
-                LDX.B zp_6E                                     ;80D801|00006E
+                LDX.B spawnY                                    ;80D801|00006E
                 JMP.W VM_SetOperandByType_Shr3                  ;80D803|80DD1D
 
 
@@ -18060,10 +18060,10 @@ Op_SpawnObject:
                 INY                                             ;80D808|
                 PHA                                             ;80D809|
                 JSR.W VM_GetOperandByType                       ;80D80A|80DCD7
-                STA.B zp_6C                                     ;80D80D|00006C
+                STA.B spawnX                                    ;80D80D|00006C
                 PLA                                             ;80D80F|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D810|80DCD4
-                STA.B zp_6E                                     ;80D813|00006E
+                STA.B spawnY                                    ;80D813|00006E
                 LDA.B [scriptPC],Y                              ;80D815|000070
                 INY                                             ;80D817|
                 PHA                                             ;80D818|
@@ -18129,10 +18129,10 @@ Op_CallIfPointInClass_Common:
                 INY                                             ;80D868|
                 PHA                                             ;80D869|
                 JSR.W VM_GetOperandByType                       ;80D86A|80DCD7
-                STA.B zp_6C                                     ;80D86D|00006C
+                STA.B spawnX                                    ;80D86D|00006C
                 PLA                                             ;80D86F|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D870|80DCD4
-                STA.B zp_6E                                     ;80D873|00006E
+                STA.B spawnY                                    ;80D873|00006E
                 LDA.B [scriptPC],Y                              ;80D875|000070
                 INY                                             ;80D877|
                 AND.W #$00FF                                    ;80D878|
@@ -18179,16 +18179,16 @@ Op_SetMetatileXY:
                 INY                                             ;80D8A9|
                 PHA                                             ;80D8AA|
                 JSR.W VM_GetOperandByType                       ;80D8AB|80DCD7
-                STA.B zp_6C                                     ;80D8AE|00006C
+                STA.B spawnX                                    ;80D8AE|00006C
                 PLA                                             ;80D8B0|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D8B1|80DCD4
-                STA.B zp_6E                                     ;80D8B4|00006E
+                STA.B spawnY                                    ;80D8B4|00006E
                 LDA.B [scriptPC],Y                              ;80D8B6|000070
                 INY                                             ;80D8B8|
                 JSR.W VM_GetOperandByType                       ;80D8B9|80DCD7
                 PHY                                             ;80D8BC|
-                LDX.B zp_6C                                     ;80D8BD|00006C
-                LDY.B zp_6E                                     ;80D8BF|00006E
+                LDX.B spawnX                                    ;80D8BD|00006C
+                LDY.B spawnY                                    ;80D8BF|00006E
                 JSR.W sub_80A3D7                                ;80D8C1|80A3D7
                 JSR.W sub_80A2C7                                ;80D8C4|80A2C7
                 PLY                                             ;80D8C7|
@@ -18206,10 +18206,10 @@ Op_SetTileCollisionXY:
                 INY                                             ;80D8CB|
                 PHA                                             ;80D8CC|
                 JSR.W VM_GetOperandByType                       ;80D8CD|80DCD7
-                STA.B zp_6C                                     ;80D8D0|00006C
+                STA.B spawnX                                    ;80D8D0|00006C
                 PLA                                             ;80D8D2|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D8D3|80DCD4
-                STA.B zp_6E                                     ;80D8D6|00006E
+                STA.B spawnY                                    ;80D8D6|00006E
                 LDA.B [scriptPC],Y                              ;80D8D8|000070
                 INY                                             ;80D8DA|
                 JSR.W VM_GetOperandByType                       ;80D8DB|80DCD7
@@ -18219,12 +18219,12 @@ Op_SetTileCollisionXY:
                 AND.W #$FC00                                    ;80D8E1|
                 STA.B tmp34                                     ;80D8E4|000034
                 PHY                                             ;80D8E6|
-                LDX.B zp_6C                                     ;80D8E7|00006C
-                LDY.B zp_6E                                     ;80D8E9|00006E
+                LDX.B spawnX                                    ;80D8E7|00006C
+                LDY.B spawnY                                    ;80D8E9|00006E
                 JSR.W sub_80A3AA                                ;80D8EB|80A3AA
                 ORA.B tmp34                                     ;80D8EE|000034
-                LDX.B zp_6C                                     ;80D8F0|00006C
-                LDY.B zp_6E                                     ;80D8F2|00006E
+                LDX.B spawnX                                    ;80D8F0|00006C
+                LDY.B spawnY                                    ;80D8F2|00006E
                 JSR.W sub_80A3D7                                ;80D8F4|80A3D7
                 PLY                                             ;80D8F7|
                 RTS                                             ;80D8F8|
@@ -18240,22 +18240,22 @@ Op_SetTileIndexXY:
                 INY                                             ;80D8FB|
                 PHA                                             ;80D8FC|
                 JSR.W VM_GetOperandByType                       ;80D8FD|80DCD7
-                STA.B zp_6C                                     ;80D900|00006C
+                STA.B spawnX                                    ;80D900|00006C
                 PLA                                             ;80D902|
                 JSR.W VM_GetOperandByType_Shr3                  ;80D903|80DCD4
-                STA.B zp_6E                                     ;80D906|00006E
+                STA.B spawnY                                    ;80D906|00006E
                 LDA.B [scriptPC],Y                              ;80D908|000070
                 INY                                             ;80D90A|
                 JSR.W VM_GetOperandByType                       ;80D90B|80DCD7
                 STA.B tmp34                                     ;80D90E|000034
                 PHY                                             ;80D910|
-                LDX.B zp_6C                                     ;80D911|00006C
-                LDY.B zp_6E                                     ;80D913|00006E
+                LDX.B spawnX                                    ;80D911|00006C
+                LDY.B spawnY                                    ;80D913|00006E
                 JSR.W sub_80A3B1                                ;80D915|80A3B1
                 AND.W #$FC00                                    ;80D918|
                 ORA.B tmp34                                     ;80D91B|000034
-                LDX.B zp_6C                                     ;80D91D|00006C
-                LDY.B zp_6E                                     ;80D91F|00006E
+                LDX.B spawnX                                    ;80D91D|00006C
+                LDY.B spawnY                                    ;80D91F|00006E
                 JSR.W sub_80A3D7                                ;80D921|80A3D7
                 JSR.W sub_80A2C7                                ;80D924|80A2C7
                 PLY                                             ;80D927|
@@ -18346,7 +18346,7 @@ loc_80D97C:
                 SEC                                             ;80D990|
                 SBC.W objX,Y                                    ;80D991|801179
 
-         .cont: STA.B zp_6C                                     ;80D994|00006C
+         .cont: STA.B spawnX                                    ;80D994|00006C
                 LDA.W objFlags,Y                                ;80D996|800FC1
                 AND.W #$0080                                    ;80D999|
                 BEQ .skip2                                      ;80D99C|80D9A7
@@ -18360,15 +18360,15 @@ loc_80D97C:
                 SEC                                             ;80D9AA|
                 SBC.W objY,Y                                    ;80D9AB|8011A1
 
-        .cont2: STA.B zp_6E                                     ;80D9AE|00006E
+        .cont2: STA.B spawnY                                    ;80D9AE|00006E
                 PLY                                             ;80D9B0|
                 LDA.B [scriptPC],Y                              ;80D9B1|000070
                 INY                                             ;80D9B3|
                 PHA                                             ;80D9B4|
-                LDX.B zp_6C                                     ;80D9B5|00006C
+                LDX.B spawnX                                    ;80D9B5|00006C
                 JSR.W VM_SetOperandByType                       ;80D9B7|80DD20
                 PLA                                             ;80D9BA|
-                LDX.B zp_6E                                     ;80D9BB|00006E
+                LDX.B spawnY                                    ;80D9BB|00006E
                 JMP.W VM_SetOperandByType_Shr3                  ;80D9BD|80DD1D
 
 
@@ -18923,7 +18923,7 @@ Op_SetVelocityToward:
                 INC A                                           ;80DBDA|
                 INC.B refillSaveX                               ;80DBDB|00003E
 
-             +: STA.B zp_6C                                     ;80DBDD|00006C
+             +: STA.B spawnX                                    ;80DBDD|00006C
                 LDA.B tmp34                                     ;80DBDF|000034
                 JSR.W VM_GetOperandByType_Shr3                  ;80DBE1|80DCD4
                 SEC                                             ;80DBE4|
@@ -18934,10 +18934,10 @@ Op_SetVelocityToward:
                 INC A                                           ;80DBEF|
                 INC.B refillSaveY                               ;80DBF0|000040
 
-             +: STA.B zp_6E                                     ;80DBF2|00006E
-                CMP.B zp_6C                                     ;80DBF4|00006C
+             +: STA.B spawnY                                    ;80DBF2|00006E
+                CMP.B spawnX                                    ;80DBF4|00006C
                 BCS +                                           ;80DBF6|80DBFA
-                LDA.B zp_6C                                     ;80DBF8|00006C
+                LDA.B spawnX                                    ;80DBF8|00006C
 
              +: TAX                                             ;80DBFA|
                 STZ.B tmp34                                     ;80DBFB|000034
@@ -18954,9 +18954,9 @@ Op_SetVelocityToward:
                 TXA                                             ;80DC0E|
                 LSR A                                           ;80DC0F|
                 TAX                                             ;80DC10|
-                LSR.B zp_6C                                     ;80DC11|00006C
+                LSR.B spawnX                                    ;80DC11|00006C
                 ROR.B tmp34                                     ;80DC13|000034
-                LSR.B zp_6E                                     ;80DC15|00006E
+                LSR.B spawnY                                    ;80DC15|00006E
                 ROR.B tmp36                                     ;80DC17|000036
                 BRA .loop                                       ;80DC19|80DC08
 
@@ -18977,7 +18977,7 @@ Op_SetVelocityToward:
 
              +: LDA.B tmp34                                     ;80DC38|000034
                 AND.W #$FF00                                    ;80DC3A|
-                ORA.B zp_6C                                     ;80DC3D|00006C
+                ORA.B spawnX                                    ;80DC3D|00006C
                 XBA                                             ;80DC3F|
                 LDY.B refillSaveX                               ;80DC40|00003E
                 BEQ +                                           ;80DC42|80DC48
@@ -18987,7 +18987,7 @@ Op_SetVelocityToward:
              +: STA.W objVelX,X                                 ;80DC48|801089
                 LDA.B tmp36                                     ;80DC4B|000036
                 AND.W #$FF00                                    ;80DC4D|
-                ORA.B zp_6E                                     ;80DC50|00006E
+                ORA.B spawnY                                    ;80DC50|00006E
                 XBA                                             ;80DC52|
                 LDY.B refillSaveY                               ;80DC53|000040
                 BEQ +                                           ;80DC55|80DC5B
@@ -21259,10 +21259,10 @@ DmaWramStagingUpload:
                 STA.W zp_68,X                                   ;80E776|7E0068
                 LDA.W zp_6A,Y                                   ;80E779|7E006A
                 STA.W zp_6A,X                                   ;80E77C|7E006A
-                LDA.W zp_6C,Y                                   ;80E77F|7E006C
-                STA.W zp_6C,X                                   ;80E782|7E006C
-                LDA.W zp_6E,Y                                   ;80E785|7E006E
-                STA.W zp_6E,X                                   ;80E788|7E006E
+                LDA.W spawnX,Y                                   ;80E77F|7E006C
+                STA.W spawnX,X                                   ;80E782|7E006C
+                LDA.W spawnY,Y                                   ;80E785|7E006E
+                STA.W spawnY,X                                   ;80E788|7E006E
                 LDA.W scriptPC,Y                                ;80E78B|7E0070
                 STA.W scriptPC,X                                ;80E78E|7E0070
                 LDA.W scriptPCBank,Y                            ;80E791|7E0072
@@ -22203,8 +22203,8 @@ SnapshotAllObjectPositions:
 ; --------------------------------------------------------
 ;  ApplyAllObjectFollows   [113 ins, returns RTS]
 ;    callers: MainLoop, RunGameplayFrame_NoBlank
-;    writes:    zp_6C, zp_6E, objParent, objBoxTop, objBoxBottom, objBoxLeft ...
-;    reads:     zp_6E, objActive, objParent, objBoxTop, objBoxBottom, objBoxLeft, objBoxTop, objTableEnd ...
+;    writes:    spawnX, spawnY, objParent, objBoxTop, objBoxBottom, objBoxLeft ...
+;    reads:     spawnY, objActive, objParent, objBoxTop, objBoxBottom, objBoxLeft, objBoxTop, objTableEnd ...
 ;    calls:     MirrorObjectX, MirrorObjectY,
 ;    Runs .objectLoop for every live object: resolves objParent-based following
 ;    (Op_AttachSelfToObj0/Op_AttachSelfToTarget) and the one-shot Op_MoveToXY move, then resets
@@ -22260,8 +22260,8 @@ ApplyAllObjectFollows:
 
 
          .skip: TAY                                             ;80EDD9|
-                STY.B zp_6E                                     ;80EDDA|00006E
-                STX.B zp_6C                                     ;80EDDC|00006C
+                STY.B spawnY                                    ;80EDDA|00006E
+                STX.B spawnX                                    ;80EDDC|00006C
                 LDA.W objFlags,Y                                ;80EDDE|800FC1
                 EOR.W objFlags,X                                ;80EDE1|800FC1
                 PHA                                             ;80EDE4|
@@ -22274,7 +22274,7 @@ ApplyAllObjectFollows:
                 BEQ +                                           ;80EDF1|80EDF6
                 JSR.W MirrorObjectY                             ;80EDF3|80EB57
 
-             +: LDY.B zp_6E                                     ;80EDF6|00006E
+             +: LDY.B spawnY                                    ;80EDF6|00006E
                 LDA.W objX,Y                                    ;80EDF8|801179
                 SEC                                             ;80EDFB|
                 SBC.W objX,X                                    ;80EDFC|801179
@@ -22572,7 +22572,7 @@ ScanAllPlacementsInBox:
 ; --------------------------------------------------------
 ;  TrySpawnPlacementIfInBox   [63 ins, returns RTS]
 ;    callers: ScanAllPlacementsInBox, DestroyObject
-;    writes:    tmp32, tmp34, tmp36, tmp38, tmp3A, zp_6C ...
+;    writes:    tmp32, tmp34, tmp36, tmp38, tmp3A, spawnX ...
 ;    reads:     tmp32, tmp34, tmp36, tmp38, tmp3A, objScanStartSlot ...
 ;    calls:     SpawnObject
 ;    Per-placement test: does this placement's box overlap the caller's box? If so, is it already
@@ -22622,9 +22622,9 @@ TrySpawnPlacementIfInBox:
                 PEI.B ($38)                                     ;80EF80|000038
                 PEI.B ($3A)                                     ;80EF82|00003A
                 LDA.W placeX,Y                                  ;80EF84|801A0A
-                STA.B zp_6C                                     ;80EF87|00006C
+                STA.B spawnX                                    ;80EF87|00006C
                 LDA.W placeY,Y                                  ;80EF89|801A0C
-                STA.B zp_6E                                     ;80EF8C|00006E
+                STA.B spawnY                                    ;80EF8C|00006E
                 LDA.W placeHalfW,Y                              ;80EF8E|801A0E
                 STA.W spawnHalfW                                ;80EF91|8003FE
                 LDA.W placeHalfH,Y                              ;80EF94|801A10
@@ -22685,7 +22685,7 @@ SpawnAlwaysActivePlacements:
 ; --------------------------------------------------------
 ;  TrySpawnAlwaysActivePlacement   [29 ins, returns RTS]
 ;    callers: SpawnAlwaysActivePlacements
-;    writes:    tmp32, zp_6C, zp_6E, spawnOamPool, spawnHalfW, spawnHalfH
+;    writes:    tmp32, spawnX, spawnY, spawnOamPool, spawnHalfW, spawnHalfH
 ;    reads:     tmp32, placeX, placeY, placeHalfW, placeHalfH, placeType ...
 ;    calls:     SpawnObject
 ;    Per-placement body for SpawnAlwaysActivePlacements.
@@ -22701,9 +22701,9 @@ TrySpawnAlwaysActivePlacement:
                 PHX                                             ;80EFE8|
                 STX.B tmp32                                     ;80EFE9|000032
                 LDA.W placeX,Y                                  ;80EFEB|801A0A
-                STA.B zp_6C                                     ;80EFEE|00006C
+                STA.B spawnX                                    ;80EFEE|00006C
                 LDA.W placeY,Y                                  ;80EFF0|801A0C
-                STA.B zp_6E                                     ;80EFF3|00006E
+                STA.B spawnY                                    ;80EFF3|00006E
                 LDA.W placeHalfW,Y                              ;80EFF5|801A0E
                 STA.W spawnHalfW                                ;80EFF8|8003FE
                 LDA.W placeHalfH,Y                              ;80EFFB|801A10
@@ -23326,10 +23326,10 @@ InitObjectFromSpawnRec:
                 INY                                             ;80F2CC|
                 LDA.B [zp_2A],Y                                 ;80F2CD|00002A
                 STA.W objMaxVelY,X                              ;80F2CF|8011F1
-                LDA.B zp_6C                                     ;|
+                LDA.B spawnX                                    ;|
        .store:  STA.W objX,X                                    ;80F2D4|801179
                 STA.W objPrevX,X                                ;80F2D7|800DE1
-                LDA.B zp_6E                                     ;80F2DA|00006E
+                LDA.B spawnY                                    ;80F2DA|00006E
                 STA.W objY,X                                    ;80F2DC|8011A1
                 STA.W objPrevY,X                                ;80F2DF|800E09
                 LDA.B curObjIdx                                 ;80F2E2|000042

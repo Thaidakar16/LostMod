@@ -141,11 +141,17 @@ def format_instruction(
     if opcode == 0x06:
         return "RTS"
 
+    if vm == "obj" and opcode == 0x01:
+        return "NOP"
+
     if vm == "obj" and opcode == 0x51 and len(operands) >= 2:
         return f"LDA #${_word(operands):04X}"
 
     if vm == "obj" and opcode == 0x52 and operands:
         return f"LDA {_field_name(operands[0])}"
+
+    if vm == "obj" and opcode == 0x57 and len(operands) >= 2:
+        return f"STA ${_word(operands):04X}"
 
     if vm == "obj" and target is not None:
         branch = _compare_branch(opcode, operands, target, target_label)

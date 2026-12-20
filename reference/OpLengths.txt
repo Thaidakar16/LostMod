@@ -1,0 +1,253 @@
+; op $00: 0
+; op $01: 0
+; op $02: 2
+; op $03: 2
+; op $04: 1
+; op $05: 2
+; op $06: 0
+; op $07: 0
+; op $08: 0
+; op $09: 0
+; op $0A: 0
+; op $0B: 0
+; op $0C: 0
+; op $0D: 0
+; op $0E: 0
+; op $0F: 0
+; op $10: 0
+; op $11: 0
+; op $12: 0
+; op $13: 3
+; op $14: VARIABLE 
+The structure is as follows:
+first is opcode $14.
+Then, a command byte. This will then determine an additional operand length of 0-4
+Then, a second command byte. Again, 0-4 added.
+Then, a generic operand.
+total operand length: 3 + (0 to 4) + (0 to 4) or 3 to 11
+VM_GetOperandByType:
+If: 
+0xbbb000: 2
+0xbbb001: 1
+0xbbb010: 2
+0xbbb011: 1
+0xbbb100: 0
+VM_GetOperandByType_Shr3:
+If:
+0x000aaa: 2
+0x001aaa: 1
+0x010aaa: 2
+0x011aaa: 1
+0x100aaa: 0
+
+; op $15: VARIABLE
+always 1.
+VM_SetOperandByType:
+If: 
+0xbbb000: 0
+0xbbb001: 1
+0xbbb010: 2
+0xbbb011: 1
+0xbbb100: 0
+VM_SetOperandByType_Shr3:
+If:
+0x000aaa: 0
+0x001aaa: 1
+0x010aaa: 2
+0x011aaa: 1
+0x100aaa: 0
+
+; op $16: VARIABLE
+; op $17: 2
+; op $18: 2
+; op $19: 2
+; op $1A: 2
+; op $1B: 2
+; op $1C: 2
+; op $1D: 2
+; op $1E: 2
+; op $1F: 3
+; op $20: 3
+; op $21: 3
+; op $22: 3
+; op $23: 3
+; op $24: 3
+; op $25: 3
+; op $26: VARIABLE
+; op $27: VARIABLE
+; op $28: VARIABLE
+; op $29: VARIABLE
+; op $2A: VARIABLE
+; op $2B: VARIABLE
+; op $2C: VARIABLE
+; op $2D: 0
+; op $2E: 2
+; op $2F: 0
+; op $30: 3
+; op $31: 3
+; op $32: 
+; op $33: 
+; op $34: 
+; op $35: 
+; op $36: 
+; op $37: 
+; op $38: 
+; op $39: 
+; op $3A: 
+; op $3B: 
+; op $3C: 
+; op $3D: 
+; op $3E: 
+; op $3F: 
+; op $40: 
+; op $41: 
+; op $42: 
+; op $43: 
+; op $44: 
+; op $45: 
+; op $46: 
+; op $47: 
+; op $48: 
+; op $49: 
+; op $4A: 
+; op $4B: 
+; op $4C: 
+; op $4D: 
+; op $4E: 
+; op $4F: 
+; op $50: 
+; op $51: 
+; op $52: 
+; op $53: 
+; op $54: 
+; op $55: 
+; op $56: 
+; op $57: 
+; op $58: 
+; op $59: 
+; op $5A: 
+; op $5B: 
+; op $5C: 
+; op $5D: 
+; op $5E: 
+; op $5F: 
+; op $60: 
+; op $61: 
+; op $62: 
+; op $63: 
+; op $64: 
+; op $65: 
+; op $66: 
+; op $67: 
+; op $68: 
+; op $69: 
+; op $6A: 
+; op $6B: 
+; op $6C: 
+; op $6D: 
+; op $6E: 
+; op $6F: 
+; op $70: 
+; op $71: 
+; op $72: 
+; op $73: 
+; op $74: 
+; op $75: 
+; op $76: 
+; op $77: 
+; op $78: 
+; op $79: 
+; op $7A: 
+; op $7B: 
+; op $7C: 
+; op $7D: 
+; op $7E: 
+; op $7F: 
+; op $80: 
+; op $81: 
+; op $82: 
+; op $83: 
+; op $84: 
+; op $85: 
+; op $86: 
+; op $87: 
+; op $88: 
+; op $89: 
+; op $8A: 
+; op $8B: 
+; op $8C: 
+; op $8D: 
+; op $8E: 
+; op $8F: 
+; op $90: 
+; op $91: 
+; op $92: 
+; op $93: 
+; op $94: 
+; op $95: 
+; op $96: 
+; op $97: 
+; op $98: 
+; op $99: 
+; op $9A: 
+; op $9B: 
+; op $9C: 
+; op $9D: 
+; op $9E: 
+; op $9F: 
+; op $A0: 
+; op $A1: 
+; op $A2: 
+; op $A3: 
+; op $A4: 
+; op $A5: 
+; op $A6: 
+; op $A7: 
+; op $A8: 
+; op $A9: 
+; op $AA: 
+; op $AB: 
+; op $AC: 
+; op $AD: 
+; op $AE: 
+; op $AF: 
+; op $B0: 
+; op $B1: 
+; op $B2: 
+; op $B3: 
+; op $B4: 
+; op $B5: 
+; op $B6: 
+; op $B7: 
+; op $B8: 
+; op $B9: 
+; op $BA: 
+; op $BB: 
+; op $BC: 
+; op $BD: 
+; op $BE: 
+; op $BF: 
+; op $C0: 
+; op $C1: 
+; op $C2: 
+; op $C3: 
+; op $C4: 
+; op $C5: 
+; op $C6: 
+; op $C7: 
+; op $C8: 
+; op $C9: 
+; op $CA: 
+; op $CB: 
+; op $CC: 
+; op $CD: 
+; op $CE: 
+; op $CF: 
+; op $D0: 
+; op $D1: 
+; op $D2: 
+; op $D3: 
+; op $D4: 
+; op $D5: 
+; op $D6: 
+; op $D7: 

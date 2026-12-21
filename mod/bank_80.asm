@@ -429,11 +429,40 @@ camFollowDistDown       = $03FA  ; refs=4 (r2/w2) [LDA:2,STZ:1,STA:1], 3 site(s)
 camFollowDistUp         = $03FC  ; refs=4 (r2/w2) [LDA:2,STZ:1,STA:1], 3 site(s)
 spawnHalfW              = $03FE  ; refs=4 (r1/w3) [STA:2,STY:1,LDA:1], 4 site(s); member of a 0x28-stride table (likely per-object field)
 spawnHalfH              = $0400  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s)
-vikingInv               = $0402  ; refs=9 (r6/w3) [LDA:6,STA:2,STZ:1], 7 site(s); indexed (,X/,Y) -> array/table
-hudShownInv             = $041A  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s); indexed (,X/,Y) -> array/table
-vikingInvSel0           = $0432  ; refs=17 (r10/w7) [LDA:9,STA:6,LDY:1,STZ:1], 8 site(s); indexed (,X/,Y) -> array/table
-vikingInvSel1           = $0434  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
-vikingInvSel2           = $0436  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
+
+ErikInvSlot0            = $0402  ; refs=9 (r6/w3) [LDA:6,STA:2,STZ:1], 7 site(s); indexed (,X/,Y) -> array/table
+vikingInv               = ErikInvSlot0
+ErikInvSlot1            = $0404
+ErikInvSlot2            = $0406
+ErikInvSlot3            = $0408
+BaleogInvSlot0          = $040A
+BaleogInvSlot1          = $040C
+BaleogInvSlot2          = $040E
+BaleogInvSlot3          = $0410
+OlafInvSlot0            = $0412
+OlafInvSlot1            = $0414
+OlafInvSlot2            = $0416
+OlafInvSlot3            = $0418
+
+ErikShownInvSlot0       = $041A  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s); indexed (,X/,Y) -> array/table
+hudShownInv             = ErikShownInvSlot0
+ErikShownInvSlot1       = $041C
+ErikShownInvSlot2       = $041E
+ErikShownInvSlot3       = $0420
+BaleogShownInvSlot0     = $0422
+BaleogShownInvSlot1     = $0424
+BaleogShownInvSlot2     = $0426
+BaleogShownInvSlot3     = $0428
+OlafShownInvSlot0       = $042A
+OlafShownInvSlot1       = $042C
+OlafShownInvSlot2       = $042E
+OlafShownInvSlot3       = $0430
+
+
+erikInvSel              = $0432  ; refs=17 (r10/w7) [LDA:9,STA:6,LDY:1,STZ:1], 8 site(s); indexed (,X/,Y) -> array/table
+vikingInvSel            = erikInvSel
+baleogInvSel            = $0434  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
+olafInvSel              = $0436  ; refs=3 (r2/w1) [LDA:1,LDY:1,STZ:1], 3 site(s)
 hudShownInvSel0         = $0438  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
 hudShownInvSel1         = $043A  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
 hudShownInvSel2         = $043C  ; refs=2 (r1/w1) [CMP:1,STY:1], 2 site(s)
@@ -514,7 +543,7 @@ objTouchType            = $1039  ; refs=2 (r1/w1) [LDA:1,STA:1], 2 site(s); inde
 objHitMask              = $1061  ; refs=2 (r1/w1) [LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
 objVelX                 = $1089  ; refs=8 (r4/w4) [STA:3,LDA:3,ADC:1,STZ:1], 3 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
 objVelY                 = $10B1  ; refs=9 (r5/w4) [LDA:4,STA:3,ADC:1,STZ:1], 4 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
-objOamPool              = $10D9  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
+objHudDataIdx           = $10D9  ; refs=1 (r0/w1) [STA:1], 1 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
 objPlacementIdx         = $1101  ; refs=13 (r12/w1) [LDA:11,LDX:1,STA:1], 5 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
 objTypeId               = $1129  ; refs=8 (r7/w1) [LDA:7,STA:1], 6 site(s); indexed (,X/,Y) -> array/table; member of a 0x28-stride table (likely per-object field)
 ram_112B                = $112B  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
@@ -753,7 +782,7 @@ QueueOrRunAudioCommand      = $858002
 ;  k=$08    $1061  objHitMask       hit-flag mask; ANDed with the operand of Op_CallIfTouchMask
 ;  k=$09    $1089  objVelX          X velocity, 8.8 fixed point (DOS x_velocity)
 ;  k=$0A    $10B1  objVelY          Y velocity, 8.8 fixed point (DOS y_velocity)
-;  k=$0B    $10D9  objOamPool       which OAM slot pool the sprites were taken from (0 general $24-$7F, 1 $18-$23, 2 $0C-$17)
+;  k=$0B    $10D9  objHudDataIdx    which OAM slot pool the sprites were taken from (0 general $24-$7F, 1 $18-$23, 2 $0C-$17)
 ;  k=$0C    $1101  objPlacementIdx  index in the level placement table (placeX..); $FFFF = spawned by a script
 ;  k=$0D    $1129  objTypeId        object type id (spawn record number; DOS object_type). Bit 15 set = slot ignored by UpdateOneObject
 ;  k=$0E    $1151  objTimer         frame countdown, decremented while objFlags & $1000
@@ -10969,7 +10998,7 @@ selectMenuHandler:
 ;  input_80B5B3   [62 ins, returns RTS]
 ;    callers: selectMenuHandler
 ;    writes:    oamLoBuildLo+$01, oamLoBuildLo+$05, oamLoBuildLo+$09, oamLoBuildLo+$0D
-;    reads:     curObjIdx, p1vikingIdx, vikingInvSel0, hudOamDirty, ram_0463, ram_0465 ...
+;    reads:     curObjIdx, p1vikingIdx, vikingInvSel, hudOamDirty, ram_0463, ram_0465 ...
 ;    calls:     StageHudInvIcon
 ; --------------------------------------------------------
 input_80B5B3:
@@ -11029,7 +11058,7 @@ input_80B5B3:
                 ASL A                                           ;80B61A|
                 ASL A                                           ;80B61B|
                 TAY                                             ;80B61C|
-                LDA.W vikingInvSel0,X                           ;80B61D|800432
+                LDA.W vikingInvSel,X                           ;80B61D|800432
                 TAX                                             ;80B620|
                 LDA.W invCursorYTbl,X                           ;80B621|80BB3D
                 SEP #$20                                        ;80B624|
@@ -11162,8 +11191,8 @@ sub_80B6ED:
 ; --------------------------------------------------------
 ;  input_80B6EF   [121 ins, returns RTS]
 ;    callers: input_80B63B
-;    writes:    p1vikingIdx, vikingInvSel0, ram_0467
-;    reads:     curObjIdx, joy1Pressed, p1vikingIdx, p2vikingIdx, vikingInvSel0, objArgHp
+;    writes:    p1vikingIdx, vikingInvSel, ram_0467
+;    reads:     curObjIdx, joy1Pressed, p1vikingIdx, p2vikingIdx, vikingInvSel, objArgHp
 ;    calls:     PlaceInvCursorSprites, input_80B834, sub_8088E7, input_80BB41, sub_80B832
 ; --------------------------------------------------------
 input_80B6EF:
@@ -11232,11 +11261,11 @@ input_80B6EF:
                 BIT.W #$0200                                    ;80B777|
                 BEQ .skip3                                      ;80B77A|80B79C
                 LDY.W p1vikingIdx,X                             ;80B77C|8003D8
-                LDA.W vikingInvSel0,Y                           ;80B77F|800432
+                LDA.W vikingInvSel,Y                           ;80B77F|800432
                 BIT.W #$0001                                    ;80B782|
                 BEQ .skip3                                      ;80B785|80B79C
                 AND.W #$FFFE                                    ;80B787|
-                STA.W vikingInvSel0,Y                           ;80B78A|800432
+                STA.W vikingInvSel,Y                           ;80B78A|800432
                 JSR.W PlaceInvCursorSprites                     ;80B78D|80BA65
                 LDA.W #$0011                                    ;80B790|
                 STA.W ram_0467                                  ;80B793|800467
@@ -11247,11 +11276,11 @@ input_80B6EF:
                 BIT.W #$0100                                    ;80B79F|
                 BEQ .skip4                                      ;80B7A2|80B7C4
                 LDY.W p1vikingIdx,X                             ;80B7A4|8003D8
-                LDA.W vikingInvSel0,Y                           ;80B7A7|800432
+                LDA.W vikingInvSel,Y                           ;80B7A7|800432
                 BIT.W #$0001                                    ;80B7AA|
                 BNE .skip4                                      ;80B7AD|80B7C4
                 ORA.W #$0001                                    ;80B7AF|
-                STA.W vikingInvSel0,Y                           ;80B7B2|800432
+                STA.W vikingInvSel,Y                           ;80B7B2|800432
                 JSR.W PlaceInvCursorSprites                     ;80B7B5|80BA65
                 LDA.W #$0011                                    ;80B7B8|
                 STA.W ram_0467                                  ;80B7BB|800467
@@ -11262,11 +11291,11 @@ input_80B6EF:
                 BIT.W #$0800                                    ;80B7C7|
                 BEQ .skip5                                      ;80B7CA|80B7EC
                 LDY.W p1vikingIdx,X                             ;80B7CC|8003D8
-                LDA.W vikingInvSel0,Y                           ;80B7CF|800432
+                LDA.W vikingInvSel,Y                           ;80B7CF|800432
                 BIT.W #$0002                                    ;80B7D2|
                 BEQ .skip5                                      ;80B7D5|80B7EC
                 AND.W #$FFFD                                    ;80B7D7|
-                STA.W vikingInvSel0,Y                           ;80B7DA|800432
+                STA.W vikingInvSel,Y                           ;80B7DA|800432
                 JSR.W PlaceInvCursorSprites                     ;80B7DD|80BA65
                 LDA.W #$0011                                    ;80B7E0|
                 STA.W ram_0467                                  ;80B7E3|800467
@@ -11277,11 +11306,11 @@ input_80B6EF:
                 BIT.W #$0400                                    ;80B7EF|
                 BEQ .skip6                                      ;80B7F2|80B814
                 LDY.W p1vikingIdx,X                             ;80B7F4|8003D8
-                LDA.W vikingInvSel0,Y                           ;80B7F7|800432
+                LDA.W vikingInvSel,Y                           ;80B7F7|800432
                 BIT.W #$0002                                    ;80B7FA|
                 BNE .skip6                                      ;80B7FD|80B814
                 ORA.W #$0002                                    ;80B7FF|
-                STA.W vikingInvSel0,Y                           ;80B802|800432
+                STA.W vikingInvSel,Y                           ;80B802|800432
                 JSR.W PlaceInvCursorSprites                     ;80B805|80BA65
                 LDA.W #$0011                                    ;80B808|
                 STA.W ram_0467                                  ;80B80B|800467
@@ -11368,8 +11397,8 @@ input_80B834:
 ; --------------------------------------------------------
 ;  sub_80B885   [40 ins, returns RTS]
 ;    callers: input_80B63B
-;    writes:    tmp32, vikingInv, vikingInvSel0, ram_0469
-;    reads:     tmp32, vikingInv, vikingInvSel0, ram_043F, ram_0463, ram_0465
+;    writes:    tmp32, vikingInv, vikingInvSel, ram_0469
+;    reads:     tmp32, vikingInv, vikingInvSel, ram_043F, ram_0463, ram_0465
 ;    calls:     sub_8088E7, StageHudInvIcon, sub_80BB99
 ; --------------------------------------------------------
 sub_80B885:
@@ -11395,7 +11424,7 @@ sub_80B885:
                 ASL A                                           ;80B8AA|
                 ASL A                                           ;80B8AB|
                 STA.B tmp32                                     ;80B8AC|000032
-                LDA.W vikingInvSel0,X                           ;80B8AE|800432
+                LDA.W vikingInvSel,X                           ;80B8AE|800432
                 ASL A                                           ;80B8B1|
                 ADC.B tmp32                                     ;80B8B2|000032
                 TAY                                             ;80B8B4|
@@ -11403,7 +11432,7 @@ sub_80B885:
                 BNE .skip                                       ;80B8B8|80B8C3
                 LDA.W ram_0465                                  ;80B8BA|800465
                 AND.W #$0003                                    ;80B8BD|
-                STA.W vikingInvSel0,X                           ;80B8C0|800432
+                STA.W vikingInvSel,X                           ;80B8C0|800432
 
          .skip: LDA.W ram_0465                                  ;80B8C3|800465
                 ASL A                                           ;80B8C6|
@@ -11491,17 +11520,17 @@ InitHudHealth:
 ; --------------------------------------------------------
 ;  UpdateHudCursors   [11 ins, returns RTS]
 ;    callers: UpdateHud
-;    reads:     vikingInvSel0, vikingInvSel1, vikingInvSel2, hudShownInvSel0, hudShownInvSel1, hudShownInvSel2
+;    reads:     vikingInvSel, baleogInvSel, olafInvSel, hudShownInvSel0, hudShownInvSel1, hudShownInvSel2
 ;    calls:     PlaceInvCursorSprites
 ; --------------------------------------------------------
 UpdateHudCursors:
-                LDA.W vikingInvSel0                             ;80B949|800432
+                LDA.W erikInvSel                             ;80B949|800432
                 CMP.W hudShownInvSel0                           ;80B94C|800438
                 BNE .skip                                       ;80B94F|80B962
-                LDA.W vikingInvSel1                             ;80B951|800434
+                LDA.W baleogInvSel                             ;80B951|800434
                 CMP.W hudShownInvSel1                           ;80B954|80043A
                 BNE .skip                                       ;80B957|80B962
-                LDA.W vikingInvSel2                             ;80B959|800436
+                LDA.W olafInvSel                             ;80B959|800436
                 CMP.W hudShownInvSel2                           ;80B95C|80043C
                 BNE .skip                                       ;80B95F|80B962
                 RTS                                             ;80B961|
@@ -11666,17 +11695,12 @@ InitHudCursors:
 ;  PlaceInvCursorSprites   [53 ins, returns RTS]
 ;    callers: input_80B6EF, UpdateHudCursors, InitHudCursors
 ;    writes:    hudShownInvSel0, hudShownInvSel1, hudShownInvSel2, hudOamDirty, oamLoBuildLo, oamLoBuildLo+$01 ...
-;    reads:     vikingInvSel0, vikingInvSel1, vikingInvSel2
+;    reads:     vikingInvSel, baleogInvSel, olafInvSel
 ; --------------------------------------------------------
 PlaceInvCursorSprites:
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSL PlaceInvCursorSpritesMod
-                RTS
 
              +: SEP #$20                                        ;80BA65|
-                LDY.W vikingInvSel0                             ;80BA67|800432
+                LDY.W vikingInvSel                             ;80BA67|800432
                 STY.W hudShownInvSel0                           ;80BA6A|800438
                 LDA.W invCursorXTbl_V0,Y                        ;80BA6D|80BB31
                 STA.W oamLoBuildLo                              ;80BA70|800571
@@ -11692,7 +11716,7 @@ PlaceInvCursorSprites:
                 ADC.B #$08                                      ;80BA89|
                 STA.W oamLoBuildLo+$09                          ;80BA8B|80057A
                 STA.W oamLoBuildLo+$0D                          ;80BA8E|80057E
-                LDY.W vikingInvSel1                             ;80BA91|800434
+                LDY.W baleogInvSel                             ;80BA91|800434
                 STY.W hudShownInvSel1                           ;80BA94|80043A
                 LDA.W invCursorXTbl_V1,Y                        ;80BA97|80BB35
                 STA.W oamLoBuildLo+$10                          ;80BA9A|800581
@@ -11708,7 +11732,7 @@ PlaceInvCursorSprites:
                 ADC.B #$08                                      ;80BAB3|
                 STA.W oamLoBuildLo+$19                          ;80BAB5|80058A
                 STA.W oamLoBuildLo+$1D                          ;80BAB8|80058E
-                LDY.W vikingInvSel2                             ;80BABB|800436
+                LDY.W olafInvSel                             ;80BABB|800436
                 STY.W hudShownInvSel2                           ;80BABE|80043C
                 LDA.W invCursorXTbl_V2,Y                        ;80BAC1|80BB39
                 STA.W oamLoBuildLo+$20                          ;80BAC4|800591
@@ -11793,13 +11817,13 @@ invCursorYTbl:
 ;  input_80BB41   [30 ins, returns RTS]
 ;    callers: input_80B6EF
 ;    writes:    tmp32, vikingInv, ram_043F, ram_0463, ram_0465, ram_0467 ...
-;    reads:     tmp32, p1vikingIdx, vikingInv, vikingInvSel0, ram_0463
+;    reads:     tmp32, p1vikingIdx, vikingInv, vikingInvSel, ram_0463
 ;    calls:     sub_8088E7
 ; --------------------------------------------------------
 input_80BB41:
                 LDY.W p1vikingIdx,X                             ;80BB41|8003D8
                 STY.W ram_043F                                  ;80BB44|80043F
-                LDA.W vikingInvSel0,Y                           ;80BB47|800432
+                LDA.W vikingInvSel,Y                           ;80BB47|800432
                 ASL A                                           ;80BB4A|
                 STA.B tmp32                                     ;80BB4B|000032
                 TYA                                             ;80BB4D|
@@ -11838,11 +11862,11 @@ data_80BB86:
 ; --------------------------------------------------------
 ;  sub_80BB99   [29 ins, returns RTS]
 ;    callers: sub_80B885
-;    writes:    tmp32, vikingInvSel0
-;    reads:     tmp32, vikingInv, vikingInvSel0, ram_043F
+;    writes:    tmp32, vikingInvSel
+;    reads:     tmp32, vikingInv, vikingInvSel, ram_043F
 ; --------------------------------------------------------
 sub_80BB99:
-                LDA.W vikingInvSel0,Y                           ;80BB99|800432
+                LDA.W vikingInvSel,Y                           ;80BB99|800432
                 ASL A                                           ;80BB9C|
                 STA.B tmp32                                     ;80BB9D|000032
                 TYA                                             ;80BB9F|
@@ -11872,7 +11896,7 @@ sub_80BB99:
                 LSR A                                           ;80BBC1|
                 AND.W #$0003                                    ;80BBC2|
                 LDY.W ram_043F                                  ;80BBC5|80043F
-                STA.W vikingInvSel0,Y                           ;80BBC8|800432
+                STA.W vikingInvSel,Y                           ;80BBC8|800432
                 RTS                                             ;80BBCB|
 
 
@@ -23051,7 +23075,7 @@ HasFreeObjectSlot:
 ;    callers: SpawnObject
 ;    writes:    tmp32, tmp38, tmp3A
 ;    reads:     tmp32, tmp38, spawnOamPool, oamSrcAttr, objOamCount
-;    operands: X = new object's objOamPool
+;    operands: X = new object's objHudDataIdx
 ;    Gate #3: within the chosen OAM pool's reserved sprite range, finds enough free (unused) OAM
 ;    source entries for the new object's sprite count; fails if the pool doesn't have room.
 ; --------------------------------------------------------
@@ -23243,7 +23267,7 @@ InitObjectFromSpawnRec:
                 LDA.B tmp38                                     ;80F253|000038
                 STA.W objFlags,X                                ;80F255|800FC1
                 LDA.W spawnOamPool                              ;80F258|800382
-                STA.W objOamPool,X                              ;80F25B|8010D9
+                STA.W objHudDataIdx,X                              ;80F25B|8010D9
                 STZ.W spawnOamPool                              ;80F25E|800382
                 LDY.W #$0000                                    ;80F261|
                 LDA.B [zp_2A],Y                                 ;80F264|00002A
@@ -25560,21 +25584,55 @@ UpdateHudPortraitsMod:
 
                 RTL
 
+p1ShownInvSlot = ErikShownInvSlot0
+p2ShownInvSlot = ShownInvSlot0
+
 UpdateHudInventoryMod:
-                LDY.W #$0000                                    ;INSERT|
+                LDX.W p1vikingIdx
 
-         .loop: LDA.W vikingInv,Y                               ;INSERT|
-                CMP.W hudShownInv,Y                             ;INSERT|
-                BEQ +                                           ;INSERT|
-                STA.W hudShownInv,Y                             ;INSERT|
-                JSR.W StageHudInvIcon                           ;INSERT|
+                LDA.W vikingInvSel,X
+                ASL
+                TAY
+                STA.B tmp32
 
-             +: INY                                             ;INSERT|
-                INY                                             ;INSERT|
-                CPY.W #$0018                                    ;INSERT|
-                BCC .loop                                       ;INSERT|
-                RTS                                             ;INSERT|
+                TXA
+                ASL
+                CLC
+                ADC.W p1vikingIdx
+                CLC
+                ADC.B tmp32
+                TAY
 
+                LDA.W vikingInv,Y
+                CMP.W p1ShownInvSlot
+                BEQ .p2
+                STA.W p1ShownInvSlot
+                JSR.W UpdateShownInvSlotMod
+
+           .p2: LDX.W p2vikingIdx
+
+                LDA.W vikingInvSel,X
+                ASL
+                TAY
+                STA.B tmp32
+
+                TXA
+                ASL
+                CLC
+                ADC.W p2vikingIdx
+                CLC
+                ADC.B tmp32
+                TAY
+
+                LDA.W vikingInv,Y
+                CMP.W p2ShownInvSlot
+                BEQ .exit
+                STA.W p2ShownInvSlot
+                JSR.W UpdateShownInvSlotMod
+         .exit: RTL
+
+UpdateShownInvSlotMod:
+                
 UpdateHudHealthMod:
                 LDX.W p1vikingIdx
                 LDA.W hudHpOffset0,X                            ;INSERT|
@@ -25791,58 +25849,6 @@ BitReverseTable:
                     db ((!i&$01)<<7)|((!i&$02)<<5)|((!i&$04)<<3)|((!i&$08)<<1)|((!i&$10)>>1)|((!i&$20)>>3)|((!i&$40)>>5)|((!i&$80)>>7)
                     !i #= !i+1
                 endwhile
- 
-
-StageHudHealthTileMod:
-                PHA                                             ;80B3DA|
-                PHY                                             ;80B3DB|
-                PHA                                             ;80B3DC|
-                LDA.W #$000D                                    ;80B3DD|
-                JSR.W GetGfxEntryPtr                            ;80B3E0|80BC34
-                STX.B zp_2A                                     ;80B3E3|00002A
-                STA.B zp_2C                                     ;80B3E5|00002C
-                PLA                                             ;80B3E7|
-                ASL A                                           ;80B3E8|
-                ASL A                                           ;80B3E9|
-                ASL A                                           ;80B3EA|
-                ASL A                                           ;80B3EB|
-                ASL A                                           ;80B3EC|
-                ADC.B zp_2A                                     ;80B3ED|00002A
-                BCC +                                           ;80B3EF|80B3F6
-                INC.B zp_2C                                     ;80B3F1|00002C
-                ORA.W #$8000                                    ;80B3F3|
-
-             +: LDX.B zp_2C                                     ;80B3F6|00002C
-                PHX                                             ;80B3F8|
-                PHA                                             ;80B3F9|
-                TYA                                             ;80B3FA|
-                ASL A                                           ;80B3FB|
-                TAY                                             ;80B3FC|
-                PEA.W $007E                                     ;80B3FD|
-                LDA.W hudHealthTileDestTbl,Y                    ;80B400|80B41D
-                PHA                                             ;80B403|
-                PEA.W $0001                                     ;80B404|
-                PEA.W $0001                                     ;80B407|
-                PEA.W $0400                                     ;80B40A|
-                JSR.W CopyGfxRectToWram                         ;80B40D|808FCA
-                PLA                                             ;80B410|
-                PLA                                             ;80B411|
-                PLA                                             ;80B412|
-                PLA                                             ;80B413|
-                PLA                                             ;80B414|
-                PLA                                             ;80B415|
-                PLA                                             ;80B416|
-                INC.W hudDirtyFlag                              ;80B417|800455
-                PLY                                             ;80B41A|
-                PLA                                             ;80B41B|
-                RTS                                             ;80B41C|
-
-
-hudHealthTileDestTbl:
-                dw $6C40,$6C60,$6C80,$6CA0                      ;80B41D|
-                dw $6D60,$6D80,$6DA0,$6DC0                      ;80B425|
-                dw $6E80,$6EA0,$6EC0,$6EE0                      ;80B42D|
-
 
 ; InitHudSpritesMod:
 ;                 LDA.W vramDmaVmaddAB
@@ -25889,7 +25895,7 @@ hudHealthTileDestTbl:
 
 ; PlaceInvCursorSpritesMod:
 ;                 SEP #$20                                        ;INSERT|
-;                 LDY.W vikingInvSel0                             ;INSERT|
+;                 LDY.W vikingInvSel                             ;INSERT|
 ;                 STY.W hudShownInvSel0                           ;INSERT|
 ;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
 ;                 STA.W oamLoBuildLo                              ;INSERT|
@@ -25906,7 +25912,7 @@ hudHealthTileDestTbl:
 ;                 STA.W oamLoBuildLo+$09                          ;INSERT|
 ;                 STA.W oamLoBuildLo+$0D                          ;INSERT|
 
-;                 LDY.W vikingInvSel1                             ;INSERT|
+;                 LDY.W baleogInvSel                             ;INSERT|
 ;                 STY.W hudShownInvSel1                           ;INSERT|
 ;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
 ;                 STA.W oamLoBuildLo+$10                          ;INSERT|
@@ -25923,7 +25929,7 @@ hudHealthTileDestTbl:
 ;                 STA.W oamLoBuildLo+$19                          ;INSERT|
 ;                 STA.W oamLoBuildLo+$1D                          ;INSERT|
 
-;                 LDY.W vikingInvSel2                             ;INSERT|
+;                 LDY.W olafInvSel                             ;INSERT|
 ;                 STY.W hudShownInvSel2                           ;INSERT|
 ;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
 ;                 STA.W p2oamLoBuildLo                            ;INSERT|
@@ -25985,6 +25991,28 @@ hudHealthTileDestTbl:
 
 ; modInvCursorYTbl_V2:
 ;     dw $8F8F,$9F9F
+
+initInvItemPtrTbl:
+                PHA
+                PHX
+                PHY
+
+                LDY.W #$0000
+         .loop: LDA.W objHudDataIdx,Y
+                ASL
+                TAX
+                LDA.W objGfxBase,X
+                STA.L invItemPtrTbl,X
+                INY : INY
+                CPY.W objTableEnd
+                BCS .loop
+
+                PLY
+                PLX
+                PLA
+
+                RTL
+
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

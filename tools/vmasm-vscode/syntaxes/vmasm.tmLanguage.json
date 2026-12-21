@@ -11,7 +11,16 @@
       "include": "#command"
     },
     {
+      "include": "#direct-label-reference"
+    },
+    {
+      "include": "#conditional-branch"
+    },
+    {
       "include": "#mnemonic"
+    },
+    {
+      "include": "#named-target-reference"
     },
     {
       "include": "#function-call"
@@ -66,6 +75,69 @@
       "name": "keyword.command.vmasm",
       "match": "\\bEXE\\b"
     },
+    "direct-label-reference": {
+      "match": "^[ \\t]*(JMP|JSR|JML|JSL)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.mnemonic.vmasm"
+        },
+        "2": {
+          "name": "entity.name.function.reference.vmasm"
+        }
+      }
+    },
+    "conditional-branch": {
+      "begin": "^[ \\t]*(BCS|BCC|BEQ|BNE|BGE|BLT|JSR_EQ|JSR_NE|BEQ_BIT|BNE_BIT|JSR_EQ_BIT|JSR_NE_BIT)(?=[ \\t])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.mnemonic.vmasm"
+        }
+      },
+      "end": "(?=;|$)",
+      "patterns": [
+        {
+          "include": "#conditional-target"
+        },
+        {
+          "include": "#operand-tokens"
+        }
+      ]
+    },
+    "conditional-target": {
+      "name": "entity.name.function.reference.vmasm",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b(?=\\s*(?:;.*)?$)"
+    },
+    "operand-tokens": {
+      "patterns": [
+        {
+          "include": "#target-field"
+        },
+        {
+          "include": "#current-field"
+        },
+        {
+          "include": "#argument-name"
+        },
+        {
+          "include": "#immediate"
+        },
+        {
+          "include": "#hex"
+        },
+        {
+          "include": "#accumulator"
+        },
+        {
+          "include": "#random"
+        },
+        {
+          "include": "#label-reference"
+        },
+        {
+          "include": "#ram-symbol"
+        }
+      ]
+    },
     "mnemonic": {
       "match": "^[ \\t]*([A-Z][A-Z0-9_]*)(?=[ \\t]|$)",
       "captures": {
@@ -81,6 +153,17 @@
     "label-reference": {
       "name": "entity.name.function.reference.vmasm",
       "match": "\\bsub_[0-9A-Fa-f]{6,8}\\b"
+    },
+    "named-target-reference": {
+      "match": "\\b(target=)([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "variable.parameter.vmasm"
+        },
+        "2": {
+          "name": "entity.name.function.reference.vmasm"
+        }
+      }
     },
     "target-field": {
       "name": "variable.object.field.target.vmasm",

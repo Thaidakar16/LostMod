@@ -1,0 +1,4 @@
+This week I came up with the solution to my hud problems! I then started working on said solution.
+Part of that was making new resources for Baleog and Olaf! I used the one the game has for Erik as reference and made the other 2!
+I also overhauled the VM disassembler! It now looks mostly like assembly, give or take a few mnemonics. It is also very colorful! With just a little bit of manual labeling, it is extremely legible!
+No video this week because I haven't/can't test some of the things.

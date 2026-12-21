@@ -933,7 +933,8 @@ p2bg2ScrollXHi          = $7E385B
 p2bg2ScrollYLo          = $7E385C
 p2bg2ScrollYHi          = $7E385D
 
-hudWindowRight          = $7E3860
+hudWindowRight          = $7E3862
+invItemPtrTbl           = $7E3864
 
 ;Now using a double buffer system. This will allow us to sync our scroll with our OAM.
 ; buffer A = $7E39D0, buffer B = $7E3C00 (stride $230)
@@ -1366,7 +1367,26 @@ ProcessPendingRequests:
 ; --------------------------------------------------------
 ;  input_8081DE   [11 ins, returns ?]
 ;    callers: ProcessPendingRequests
-;    writes:    pendingRequestFl
+;    writes:    pendingRequestFlags
+;    reads:     joy2Pressed
+;    calls:     ComputeButtonEdges, sub_8081FD, sub_8096EB
+; --------------------------------------------------------
+input_8081DE:
+                AND.W #$FFEF                                    ;8081DE|
+                STA.W pendingRequestFlags                       ;8081E1|800336
+
+         .loop: JSR.W ComputeButtonEdges                        ;8081E4|80925C
+                LDA.W joy2Pressed                               ;8081E7|8003CA
+                BIT.W #$C0C0                                    ;8081EA|
+                BNE +                                           ;8081ED|8081F4
+                JSR.W sub_8081FD                                ;8081EF|8081FD
+                BRA .loop                                       ;8081F2|8081E4
+
+
+             +: JSR.W sub_8096EB                                ;8081F4|8096EB
+                JSR.W sub_8096EB                                ;8081F7|8096EB
+                JMP.W ComputeButtonEdges                        ;8081FA|80925C
+
 
 ; --------------------------------------------------------
 ;  sub_8081FD   [9 ins, returns ?]
@@ -5019,7 +5039,7 @@ sub_8094BB:
 ;    reads:     scriptPC
 ;    calls:     VM_GetOperandByType
 ; --------------------------------------------------------
-Dialog_ReadTextIdOperand :
+Dialog_ReadTextIdOperand:
                 LDA.B [scriptPC],Y                              ;8094FF|000070
                 INY                                             ;809501|
                 STA.B tmp32                                     ;809502|000032
@@ -5065,7 +5085,7 @@ sub_809515:
 ;    reads:     tmp32, tmp34, tmp36
 ;    calls:     VM_GetOperandByType_Shr3
 ; --------------------------------------------------------
-Dialog_ReadStyle_CalcTailAnchor :
+Dialog_ReadStyle_CalcTailAnchor:
                 LDA.B tmp32                                     ;809528|000032
                 JSR.W VM_GetOperandByType_Shr3                  ;80952A|80DCD4
                 PHA                                             ;80952D|
@@ -5128,7 +5148,7 @@ Dialog_ReadStyle_CalcTailAnchor :
 ;    reads:     tmp38, tmp3A, curObjIdx, playerCamX, playerCamY, zp_6C  ...
 ;    calls:     VM_GetOperandByType
 ; --------------------------------------------------------
-Dialog_CalcBoxPosFromObj :
+Dialog_CalcBoxPosFromObj:
                 LDA.B [scriptPC],Y                              ;809577|000070
                 INY                                             ;809579|
                 PHA                                             ;80957A|
@@ -5185,7 +5205,7 @@ Dialog_CalcBoxPosFromObj :
 ;    reads:     zp_6C , scriptPC
 ;    calls:     VM_GetOperandByType
 ; --------------------------------------------------------
-Dialog_ReadAbsBoxPos :
+Dialog_ReadAbsBoxPos:
                 LDA.B [scriptPC],Y                              ;8095C3|000070
                 INY                                             ;8095C5|
                 PHA                                             ;8095C6|
@@ -21260,10 +21280,10 @@ DmaWramStagingUpload:
                 STA.W zp_68,X                                   ;80E776|7E0068
                 LDA.W zp_6A,Y                                   ;80E779|7E006A
                 STA.W zp_6A,X                                   ;80E77C|7E006A
-                LDA.W zp_6C ,Y                                   ;80E77F|7E006C
-                STA.W zp_6C ,X                                   ;80E782|7E006C
-                LDA.W zp_6E ,Y                                   ;80E785|7E006E
-                STA.W zp_6E ,X                                   ;80E788|7E006E
+                LDA.W zp_6C,Y                                   ;80E77F|7E006C
+                STA.W zp_6C,X                                   ;80E782|7E006C
+                LDA.W zp_6E,Y                                   ;80E785|7E006E
+                STA.W zp_6E,X                                   ;80E788|7E006E
                 LDA.W scriptPC,Y                                ;80E78B|7E0070
                 STA.W scriptPC,X                                ;80E78E|7E0070
                 LDA.W scriptPCBank,Y                            ;80E791|7E0072
@@ -25585,7 +25605,7 @@ UpdateHudPortraitsMod:
                 RTL
 
 p1ShownInvSlot = ErikShownInvSlot0
-p2ShownInvSlot = ShownInvSlot0
+p2ShownInvSlot = BaleogShownInvSlot0
 
 UpdateHudInventoryMod:
                 LDX.W p1vikingIdx
@@ -25678,7 +25698,7 @@ UpdateHudHealthMod:
                 INC.W hudDirtyFlag                              ;INSERT|
 
 
-        .skip2: LDX.W p2VikingIdx
+        .skip2: LDX.W p2vikingIdx
                 LDA.W hudHpOffset0,X                            ;INSERT|
                 CMP.W hudShownHpOffset1                         ;INSERT|
                 BNE +                                           ;INSERT|
@@ -25742,7 +25762,7 @@ SetupHudGfxDmaMod:
 
          .exit: RTL                                             ;INSERT|
 
-Far_CopyGfxRectToWramRot180
+Far_CopyGfxRectToWramRot180:
                 JSR.W CopyGfxRectToWramRot180
                 JML.L StageHudHealthTile_return
 
@@ -25850,147 +25870,147 @@ BitReverseTable:
                     !i #= !i+1
                 endwhile
 
-; InitHudSpritesMod:
-;                 LDA.W vramDmaVmaddAB
-;                 CLC
-;                 ADC.W #$1FF0
-;                 TAX
-;                 LDA.W #$000F
-;                 JSL.L Far_DecompressGfxEntryToVram
-;                 LDA.W #$3FFF
-;                 STA.W oamLoBuildHi
-;                 STA.W oamLoBuildHi+$10
-;                 STA.W p2oamLoBuildHi
-;                 LDA.W #$7FFF
-;                 STA.W oamLoBuildHi+$04
-;                 STA.W oamLoBuildHi+$14
-;                 STA.W p2oamLoBuildHi+$04
-;                 LDA.W #$BFFF
-;                 STA.W oamLoBuildHi+$08
-;                 STA.W oamLoBuildHi+$18
-;                 STA.W p2oamLoBuildHi+$08
-;                 LDA.W #$FFFF
-;                 STA.W oamLoBuildHi+$0C
-;                 STA.W oamLoBuildHi+$1C
-;                 STA.W p2oamLoBuildHi+$0C
+InitHudSpritesMod:
+                LDA.W vramDmaVmaddAB
+                CLC
+                ADC.W #$1FF0
+                TAX
+                LDA.W #$000F
+                JSL.L Far_DecompressGfxEntryToVram
+                LDA.W #$3FFF
+                STA.W oamLoBuildHi
+                STA.W oamLoBuildHi+$10
+                STA.W p2oamLoBuildHi
+                LDA.W #$7FFF
+                STA.W oamLoBuildHi+$04
+                STA.W oamLoBuildHi+$14
+                STA.W p2oamLoBuildHi+$04
+                LDA.W #$BFFF
+                STA.W oamLoBuildHi+$08
+                STA.W oamLoBuildHi+$18
+                STA.W p2oamLoBuildHi+$08
+                LDA.W #$FFFF
+                STA.W oamLoBuildHi+$0C
+                STA.W oamLoBuildHi+$1C
+                STA.W p2oamLoBuildHi+$0C
 
-;                 LDA.W #$3000
-;                 STA.W oamLoBuildHi+$20
-;                 STA.W oamLoBuildHi+$24
-;                 STA.W oamLoBuildHi+$28
-;                 STA.W p2oamLoBuildHi+$10
-;                 STA.W p2oamLoBuildHi+$14
-;                 STA.W p2oamLoBuildHi+$18
+                LDA.W #$3000
+                STA.W oamLoBuildHi+$20
+                STA.W oamLoBuildHi+$24
+                STA.W oamLoBuildHi+$28
+                STA.W p2oamLoBuildHi+$10
+                STA.W p2oamLoBuildHi+$14
+                STA.W p2oamLoBuildHi+$18
 
-;                 STZ.W oamHiBuild
-;                 LDA.W #$002A
-;                 STA.W oamHiBuild+$2
-;                 LDA.W #$2A00
-;                 STA.W p2oamHiBuild
-;                 STZ.W p2oamHiBuild+$2
-;                 JSR.W PlaceInvCursorSpritesMod
-;                 JSR.W InitProfileAndInvSprites
-;                 ;JSR.W UploadHudOamTables
-;                 RTL
+                STZ.W oamHiBuild
+                LDA.W #$002A
+                STA.W oamHiBuild+$2
+                LDA.W #$2A00
+                STA.W p2oamHiBuild
+                STZ.W p2oamHiBuild+$2
+                JSR.W PlaceInvCursorSpritesMod
+                JSR.W InitProfileAndInvSprites
+                ;JSR.W UploadHudOamTables
+                RTL
 
-; PlaceInvCursorSpritesMod:
-;                 SEP #$20                                        ;INSERT|
-;                 LDY.W vikingInvSel                             ;INSERT|
-;                 STY.W hudShownInvSel0                           ;INSERT|
-;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
-;                 STA.W oamLoBuildLo                              ;INSERT|
-;                 STA.W oamLoBuildLo+$08                          ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W oamLoBuildLo+$04                          ;INSERT|
-;                 STA.W oamLoBuildLo+$0C                          ;INSERT|
-;                 LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
-;                 STA.W oamLoBuildLo+$01                          ;INSERT|
-;                 STA.W oamLoBuildLo+$05                          ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W oamLoBuildLo+$09                          ;INSERT|
-;                 STA.W oamLoBuildLo+$0D                          ;INSERT|
+PlaceInvCursorSpritesMod:
+                SEP #$20                                        ;INSERT|
+                LDY.W vikingInvSel                             ;INSERT|
+                STY.W hudShownInvSel0                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W oamLoBuildLo                              ;INSERT|
+                STA.W oamLoBuildLo+$08                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$04                          ;INSERT|
+                STA.W oamLoBuildLo+$0C                          ;INSERT|
+                LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
+                STA.W oamLoBuildLo+$01                          ;INSERT|
+                STA.W oamLoBuildLo+$05                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$09                          ;INSERT|
+                STA.W oamLoBuildLo+$0D                          ;INSERT|
 
-;                 LDY.W baleogInvSel                             ;INSERT|
-;                 STY.W hudShownInvSel1                           ;INSERT|
-;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
-;                 STA.W oamLoBuildLo+$10                          ;INSERT|
-;                 STA.W oamLoBuildLo+$18                          ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W oamLoBuildLo+$14                          ;INSERT|
-;                 STA.W oamLoBuildLo+$1C                          ;INSERT|
-;                 LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
-;                 STA.W oamLoBuildLo+$11                          ;INSERT|
-;                 STA.W oamLoBuildLo+$15                          ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W oamLoBuildLo+$19                          ;INSERT|
-;                 STA.W oamLoBuildLo+$1D                          ;INSERT|
+                LDY.W baleogInvSel                             ;INSERT|
+                STY.W hudShownInvSel1                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W oamLoBuildLo+$10                          ;INSERT|
+                STA.W oamLoBuildLo+$18                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$14                          ;INSERT|
+                STA.W oamLoBuildLo+$1C                          ;INSERT|
+                LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
+                STA.W oamLoBuildLo+$11                          ;INSERT|
+                STA.W oamLoBuildLo+$15                          ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W oamLoBuildLo+$19                          ;INSERT|
+                STA.W oamLoBuildLo+$1D                          ;INSERT|
 
-;                 LDY.W olafInvSel                             ;INSERT|
-;                 STY.W hudShownInvSel2                           ;INSERT|
-;                 LDA.W modInvCursorXTbl,Y                        ;INSERT|
-;                 STA.W p2oamLoBuildLo                            ;INSERT|
-;                 STA.W p2oamLoBuildLo+$08                        ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W p2oamLoBuildLo+$04                        ;INSERT|
-;                 STA.W p2oamLoBuildLo+$0C                        ;INSERT|
-;                 LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
-;                 STA.W p2oamLoBuildLo+$01                        ;INSERT|
-;                 STA.W p2oamLoBuildLo+$05                        ;INSERT|
-;                 CLC                                             ;INSERT|
-;                 ADC.B #$08                                      ;INSERT|
-;                 STA.W p2oamLoBuildLo+$09                        ;INSERT|
-;                 STA.W p2oamLoBuildLo+$0D                        ;INSERT|
-;                 LDA.B #$01                                      ;INSERT|
-;                 STA.W hudOamDirty                               ;INSERT|
-;                 REP #$20                                        ;INSERT|
-;                 RTS                                             ;INSERT|
-
-
-; InitProfileAndInvSprites:
-;                 SEP #$20                                        ;INSERT|
-;                 STZ.W oamLoBuildLo+$2C                          ;INSERT|
-;                 STZ.W oamLoBuildLo+$30                          ;INSERT|
-;                 STZ.W oamLoBuildLo+$34                          ;INSERT|
-;                 STZ.W p2oamLoBuildLo+$10                        ;INSERT|
-;                 STZ.W p2oamLoBuildLo+$14                        ;INSERT|
-;                 STZ.W p2oamLoBuildLo+$18                        ;INSERT|
-
-;                 STZ.W oamLoBuildLo+$2D                          ;INSERT|
-;                 LDA.B #$2A
-;                 STA.W oamLoBuildLo+$31                          ;INSERT|
-;                 LDA.B #$4A
-;                 STA.W oamLoBuildLo+$35                          ;INSERT|
-
-;                 LDA.B #$55
-;                 STA.W p2oamLoBuildLo+$11                        ;INSERT|
-;                 LDA.B #$75
-;                 STA.W p2oamLoBuildLo+$15                        ;INSERT|
-;                 LDA.B #$7F
-;                 STA.W p2oamLoBuildLo+$19                        ;INSERT|
-
-;                 REP #$20                                        ;INSERT|
-;                 RTS                                             ;INSERT|
+                LDY.W olafInvSel                             ;INSERT|
+                STY.W hudShownInvSel2                           ;INSERT|
+                LDA.W modInvCursorXTbl,Y                        ;INSERT|
+                STA.W p2oamLoBuildLo                            ;INSERT|
+                STA.W p2oamLoBuildLo+$08                        ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W p2oamLoBuildLo+$04                        ;INSERT|
+                STA.W p2oamLoBuildLo+$0C                        ;INSERT|
+                LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
+                STA.W p2oamLoBuildLo+$01                        ;INSERT|
+                STA.W p2oamLoBuildLo+$05                        ;INSERT|
+                CLC                                             ;INSERT|
+                ADC.B #$08                                      ;INSERT|
+                STA.W p2oamLoBuildLo+$09                        ;INSERT|
+                STA.W p2oamLoBuildLo+$0D                        ;INSERT|
+                LDA.B #$01                                      ;INSERT|
+                STA.W hudOamDirty                               ;INSERT|
+                REP #$20                                        ;INSERT|
+                RTS                                             ;INSERT|
 
 
+InitProfileAndInvSprites:
+                SEP #$20                                        ;INSERT|
+                STZ.W oamLoBuildLo+$2C                          ;INSERT|
+                STZ.W oamLoBuildLo+$30                          ;INSERT|
+                STZ.W oamLoBuildLo+$34                          ;INSERT|
+                STZ.W p2oamLoBuildLo+$10                        ;INSERT|
+                STZ.W p2oamLoBuildLo+$14                        ;INSERT|
+                STZ.W p2oamLoBuildLo+$18                        ;INSERT|
+
+                STZ.W oamLoBuildLo+$2D                          ;INSERT|
+                LDA.B #$2A
+                STA.W oamLoBuildLo+$31                          ;INSERT|
+                LDA.B #$4A
+                STA.W oamLoBuildLo+$35                          ;INSERT|
+
+                LDA.B #$55
+                STA.W p2oamLoBuildLo+$11                        ;INSERT|
+                LDA.B #$75
+                STA.W p2oamLoBuildLo+$15                        ;INSERT|
+                LDA.B #$7F
+                STA.W p2oamLoBuildLo+$19                        ;INSERT|
+
+                REP #$20                                        ;INSERT|
+                RTS                                             ;INSERT|
 
 
-;     db "Mod Cursors:"
-; modInvCursorXTbl:
-;     dw $0000,$1010
 
-; modInvCursorYTbl_V0:
-;     dw $3A3A,$4A4A
 
-; modInvCursorYTbl_V1:
-;     dw $4A4A,$5F5F
+    db "Mod Cursors:"
+modInvCursorXTbl:
+    dw $0000,$1010
 
-; modInvCursorYTbl_V2:
-;     dw $8F8F,$9F9F
+modInvCursorYTbl_V0:
+    dw $3A3A,$4A4A
+
+modInvCursorYTbl_V1:
+    dw $4A4A,$5F5F
+
+modInvCursorYTbl_V2:
+    dw $8F8F,$9F9F
 
 initInvItemPtrTbl:
                 PHA
@@ -26013,6 +26033,8 @@ initInvItemPtrTbl:
 
                 RTL
 
+miniProfile0:
+    db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
 ; ---- end of bank $81 region A.  Bank-$81 free space is $81ED00-$81FFFF ----
 assert pc() <= $820000

@@ -782,7 +782,7 @@ QueueOrRunAudioCommand      = $858002
 ;  k=$08    $1061  objHitMask       hit-flag mask; ANDed with the operand of Op_CallIfTouchMask
 ;  k=$09    $1089  objVelX          X velocity, 8.8 fixed point (DOS x_velocity)
 ;  k=$0A    $10B1  objVelY          Y velocity, 8.8 fixed point (DOS y_velocity)
-;  k=$0B    $10D9  objHudDataIdx    which OAM slot pool the sprites were taken from (0 general $24-$7F, 1 $18-$23, 2 $0C-$17)
+;  k=$0B    $10D9  objHudDataIdx
 ;  k=$0C    $1101  objPlacementIdx  index in the level placement table (placeX..); $FFFF = spawned by a script
 ;  k=$0D    $1129  objTypeId        object type id (spawn record number; DOS object_type). Bit 15 set = slot ignored by UpdateOneObject
 ;  k=$0E    $1151  objTimer         frame countdown, decremented while objFlags & $1000
@@ -10554,9 +10554,9 @@ InitHud:
                 LDA.W #$0002                                    ;80B2D1|
                 STA.W dialogMinTileRow                          ;80B2D4|800342
 
-                LDA.W modFlags                                ;INSERT|
-                BIT.W #$0001                                  ;INSERT|
-                BNE +                                         ;INSERT|
+                LDA.W modFlags                                  ;INSERT|
+                BIT.W #$0001                                    ;INSERT|
+                BNE .mod                                        ;INSERT|
 
                 LDA.W gameModeFlags                             ;80B2D7|8019E3
                 BIT.W #$0001                                    ;80B2DA|
@@ -10575,7 +10575,7 @@ InitHud:
                 LDX.W #$6000                                    ;80B300|
                 LDY.W #$007E                                    ;80B303|
                 JSR.W DecompressGfxEntryToWram                  ;80B306|80BCCD  ; idk
-             +: JSR.W InitHudPortraits                          ;80B309|80B8DC
+                JSR.W InitHudPortraits                          ;80B309|80B8DC
                 JSR.W InitHudInventory                          ;80B30C|80B91D
                 JSR.W InitHudHealth                             ;80B30F|80B931
                 JSR.W InitHudCursors                            ;80B312|80BA1B
@@ -10584,6 +10584,7 @@ InitHud:
 
          .exit: RTS                                             ;80B31B|
 
+          .mod: 
 
 ; --------------------------------------------------------
 ;  HudGfxDmaTrigger   [13 ins, returns RTS]
@@ -10600,6 +10601,9 @@ HudGfxDmaTrigger:
 
 
              +: STZ.W hudGfxDmaPending                          ;80B323|800453
+                LDA.W modFlags
+                BIT.W #$0001
+                BNE .mod
                 LDA.W hudGfxVramAddr                            ;80B326|8019E6
                 STA.W VMADDL                                    ;80B329|802116   ; set VRAM addr (low) for upcoming write
                 SEP #$20                                        ;80B32C|
@@ -10608,6 +10612,44 @@ HudGfxDmaTrigger:
                 REP #$20                                        ;80B333|
                 SEC                                             ;80B335|
                 RTS                                             ;80B336|
+
+          .mod: LDA.W #$28C0
+                STA.W VMADDL
+                SEP #$20
+                LDA.B #$40
+                STA.W MDMAEN
+                REP #$20
+
+                LDA.W #$29C0
+                STA.W VMADDL
+                ASL
+                STA.W A1TL6
+                SEP #$20
+                LDA.B #$40
+                STA.W MDMAEN
+                REP #$20
+
+                LDA.W #$2AC0
+                STA.W VMADDL
+                ASL
+                STA.W A1TL6
+                SEP #$20
+                LDA.B #$40
+                STA.W MDMAEN
+                REP #$20
+
+                LDA.W #$2BC0
+                STA.W VMADDL
+                ASL
+                STA.W A1TL6
+                SEP #$20
+                LDA.B #$40
+                STA.W MDMAEN
+                REP #$20
+
+                SEC
+                RTS
+
 
 
 ; --------------------------------------------------------
@@ -11677,13 +11719,7 @@ UpdateHudInventory:
 ;    calls:     DecompressGfxEntryToVram, PlaceInvCursorSprites, UploadHudOamTables
 ; --------------------------------------------------------
 InitHudCursors:
-                LDA.W modFlags
-                BIT.W #$0001
-                BEQ +
-                JSL.L InitHudSpritesMod
-                RTS
-
-             +: LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
+                LDA.W vramDmaVmaddAB                            ;80BA1B|8019E8
                 CLC                                             ;80BA1E|
                 ADC.W #$1FF0                                    ;80BA1F|
                 TAX                                             ;80BA22|
@@ -15195,7 +15231,7 @@ Op_AllowRespawn:
                 LSR A                                           ;80CD95|
                 TAX                                             ;80CD96|
                 LDA.W placementConsumedBits,X                   ;80CD97|800360
-                AND.W data_80F3EF,Y                             ;80CD9A|80F3EF
+                AND.W data_X_to_Inverse_Mask_8,Y                ;80CD9A|80F3EF
                 STA.W placementConsumedBits,X                   ;80CD9D|800360
                 REP #$30                                        ;80CDA0|
                 PLY                                             ;80CDA2|
@@ -17305,7 +17341,7 @@ Op_SetBitFromAcc_Fld:
                 LDA.W data_X_to_Mask_16,X                       ;80D4CC|80F3F7
                 STA.B vmAcc                                     ;80D4CF|00008E
 
-             +: LDA.W data_80F417,X                             ;80D4D1|80F417
+             +: LDA.W data_X_to_Inverse_Mask_16,X               ;80D4D1|80F417
                 STA.B tmp32                                     ;80D4D4|000032
                 LDA.B [scriptPC],Y                              ;80D4D6|000070
                 INY                                             ;80D4D8|
@@ -17337,7 +17373,7 @@ Op_SetBitFromAcc_Ram:
                 LDA.W data_X_to_Mask_16,X                       ;80D4FA|80F3F7
                 STA.B vmAcc                                     ;80D4FD|00008E
 
-             +: LDA.W data_80F417,X                             ;80D4FF|80F417
+             +: LDA.W data_X_to_Inverse_Mask_16,X               ;80D4FF|80F417
                 STA.B tmp32                                     ;80D502|000032
                 LDA.B [scriptPC],Y                              ;80D504|000070
                 INY                                             ;80D506|
@@ -17365,7 +17401,7 @@ Op_SetBitFromAcc_TFld:
                 LDA.W data_X_to_Mask_16,X                       ;80D51D|80F3F7
                 STA.B vmAcc                                     ;80D520|00008E
 
-             +: LDA.W data_80F417,X                             ;80D522|80F417
+             +: LDA.W data_X_to_Inverse_Mask_16,X               ;80D522|80F417
                 STA.B tmp32                                     ;80D525|000032
                 LDA.B [scriptPC],Y                              ;80D527|000070
                 INY                                             ;80D529|
@@ -23433,7 +23469,7 @@ data_Xtimes28:
 data_X_to_Mask_8:
                 db $01,$02,$04,$08,$10,$20,$40,$80              ;80F3E7|
 
-data_80F3EF:
+data_X_to_Inverse_Mask_8:
                 db $FE,$FD,$FB,$F7,$EF,$DF,$BF,$7F              ;80F3EF|
 
 data_X_to_Mask_16:
@@ -23442,7 +23478,7 @@ data_X_to_Mask_16:
                 dw $0100,$0200,$0400,$0800                      ;80F407|
                 dw $1000,$2000,$4000,$8000                      ;80F40F|
 
-data_80F417:
+data_X_to_Inverse_Mask_16:
                 dw $FFFE,$FFFD,$FFFB,$FFF7                      ;80F417|
                 dw $FFEF,$FFDF,$FFBF,$FF7F                      ;80F41F|
                 dw $FEFF,$FDFF,$FBFF,$F7FF                      ;80F427|
@@ -25626,8 +25662,31 @@ UpdateHudInventoryMod:
                 LDA.W vikingInv,Y
                 CMP.W p1ShownInvSlot
                 BEQ .p2
+                LDY.W p1ShownInvSlot
                 STA.W p1ShownInvSlot
-                JSR.W UpdateShownInvSlotMod
+                ASL
+                BEQ .clear
+                TAX
+                LDA.W invItemPtrTbl,X
+                STA.W oamLoBuildLo
+                INC
+                STA.W oamLoBuildLo+$4
+                CLC
+                ADC.W #$0010
+                STA.W oamLoBuildLo+$C
+                DEC
+                STA.W oamLoBuildLo+$8
+                TYA
+                BNE .p2
+                LDA.W oamHiBuild
+                AND.W #$FFAA
+                STA.W oamHiBuild
+                BRA .p2
+                
+        .clear: LDA.W oamHiBuild
+                ORA.W #$0055
+                STA.W oamHiBuild
+
 
            .p2: LDX.W p2vikingIdx
 
@@ -25647,12 +25706,33 @@ UpdateHudInventoryMod:
                 LDA.W vikingInv,Y
                 CMP.W p2ShownInvSlot
                 BEQ .exit
+                LDY.W p2ShownInvSlot
                 STA.W p2ShownInvSlot
-                JSR.W UpdateShownInvSlotMod
+                ASL
+                BEQ .p2clear
+                TAX
+                LDA.W invItemPtrTbl,X
+                STA.L p2oamLoBuildLo
+                INC
+                STA.L p2oamLoBuildLo+$4
+                CLC
+                ADC.W #$0010
+                STA.L p2oamLoBuildLo+$C
+                DEC
+                STA.L p2oamLoBuildLo+$8
+                TYA
+                BNE .exit
+                LDA.W p2oamHiBuild
+                AND.W #$FFAA
+                STA.W p2oamHiBuild
+                BRA .exit
+
+      .p2clear: LDA.W p2oamHiBuild
+                ORA.W #$0055
+                STA.W p2oamHiBuild
+
          .exit: RTL
 
-UpdateShownInvSlotMod:
-                
 UpdateHudHealthMod:
                 LDX.W p1vikingIdx
                 LDA.W hudHpOffset0,X                            ;INSERT|
@@ -25754,9 +25834,9 @@ SetupHudGfxDmaMod:
                 LDA.B #$7E                                      ;INSERT|
                 STA.W A1B6                                      ;INSERT|
                 REP #$20                                        ;INSERT|
-                LDA.W #$6000                                    ;INSERT|
+                LDA.W #$5180                                    ;INSERT|
                 STA.W A1TL6                                     ;INSERT|
-                LDA.W #$1000                                    ;INSERT|
+                LDA.W #$0080                                    ;INSERT|
                 STA.W DASL6                                     ;INSERT|
                 INC.W hudGfxDmaPending                          ;INSERT|
 
@@ -26032,6 +26112,10 @@ initInvItemPtrTbl:
                 PLA
 
                 RTL
+
+itemTile:   ; index = item id 0..18, tile number | (name bit << 8)
+                dw $0000,$00C2,$00E2,$00C4,$00E4,$00C6,$00CC,$00EA,$00CA,$00C0
+                dw $00EE,$00E0,$00CE,$00EC,$00CE,$00C6,$00C8,$00E6,$00E8
 
 miniProfile0:
     db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00

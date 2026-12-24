@@ -32,7 +32,7 @@ OBJ_FIELDS = {
     0x08: "objHitMask",
     0x09: "objVelX",
     0x0A: "objVelY",
-    0x0B: "objOamPool",
+    0x0B: "objHudDataIdx",
     0x0C: "objPlacementIdx",
     0x0D: "objTypeId",
     0x0E: "objTimer",
@@ -80,6 +80,9 @@ _BIT_BRANCHES = (
     (range(0xB7, 0xBC), "JSR_NE_BIT"),
 )
 _OPERAND_KINDS = ("imm", "fld", "ram", "tfld", "rnd")
+_BIT_MASK_TABLE = b"".join(
+    (1 << bit).to_bytes(2, "little") for bit in range(16)
+)
 _RAM_SYMBOL_PATTERN = re.compile(
     r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\$([0-9A-Fa-f]{4,6})(?:\s|;|$)"
 )
@@ -329,6 +332,16 @@ def _field_name(field_offset: int, target: bool = False) -> str:
     return f"{field},{'T' if target else 'O'}"
 
 
+def _bit_mask_operand(table_offset: int) -> str:
+    """Resolve the handler's byte offset into data_X_to_Mask_16."""
+    if table_offset + 1 >= len(_BIT_MASK_TABLE):
+        return f"bitOffset=${table_offset:02X}"
+    mask = _BIT_MASK_TABLE[table_offset] | (
+        _BIT_MASK_TABLE[table_offset + 1] << 8
+    )
+    return f"#${mask:04X}"
+
+
 def _compare_operand(
     kind: str, data: Sequence[int], ram_symbols: Optional[Mapping[int, str]]
 ) -> str:
@@ -396,7 +409,7 @@ def _bit_instruction(
         required = 1 + (2 if kind in ("imm", "ram") else 1)
         if len(operands) < required:
             return None
-        bit = f"#${operands[0]:02X}"
+        bit = _bit_mask_operand(operands[0])
         value = _compare_operand(kind, operands[1:required], ram_symbols)
         return f"LDA_BIT {bit}, {value}"
 
@@ -410,7 +423,7 @@ def _bit_instruction(
         if len(operands) < required:
             return None
         mnemonic = ("SET_BIT", "AND_BIT", "ORA_BIT", "EOR_BIT")[group]
-        bit = f"#${operands[0]:02X}"
+        bit = _bit_mask_operand(operands[0])
         destination = _compare_operand(kind, operands[1:required], ram_symbols)
         return f"{mnemonic} {destination}, {bit}, A"
 
@@ -436,7 +449,7 @@ def _bit_branch(
             required = 1 + (2 if kind in ("imm", "ram") else 1)
             if len(condition_operands) < required:
                 return None
-            bit = f"#${condition_operands[0]:02X}"
+            bit = _bit_mask_operand(condition_operands[0])
             value = _compare_operand(
                 kind, condition_operands[1:required], ram_symbols
             )
@@ -454,6 +467,7 @@ def format_instruction(
     target: Optional[int] = None,
     target_label: Optional[str] = None,
     ram_symbols: Optional[Mapping[int, str]] = None,
+    address_labels: Optional[Mapping[int, str]] = None,
 ) -> str:
     """Render a decoded VM instruction, independently of CFG traversal."""
     if opcode == 0x03 and target is not None:
@@ -467,6 +481,11 @@ def format_instruction(
 
     if vm == "obj" and opcode == 0x01:
         return "NOP"
+
+    if vm == "obj" and opcode == 0x19 and len(operands) >= 2:
+        anim_address = _word(operands)
+        label = (address_labels or {}).get(anim_address, f"${anim_address:04X}")
+        return f"EXE SetAnimScript(animPtr={label})"
 
     if vm == "obj" and opcode == 0x51 and len(operands) >= 2:
         return f"LDA #${_word(operands):04X}"

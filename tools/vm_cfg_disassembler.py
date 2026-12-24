@@ -3,24 +3,37 @@
 Lost Vikings SNES VM control-flow disassembler
 
 Disassembles reachable OBJECT or ANIMATION VM script code starting at one
-SNES/LoROM address.  It follows all statically knowable branches until the
-worklist is exhausted instead of requiring an end address.
+or more SNES/LoROM addresses in the same bank. It follows all statically
+knowable branches from every start and merges their reachable instructions.
 
 Usage examples:
     python vm_cfg_disassembler.py game.sfc obj 0x80D000
+    python vm_cfg_disassembler.py game.sfc obj 03:D000 03:D842 03:8B9B
     python vm_cfg_disassembler.py game.sfc anim 0x80E000
+    python vm_cfg_disassembler.py game.sfc obj 0x80D000 --follow-anim
     python vm_cfg_disassembler.py game.sfc obj 0x80D000 -o Erik.vmasm
+
+Global subroutine names are loaded from tools/vm_subroutine_labels.json by
+default. Add entries such as {"03:D842": "mainLoop"} or provide another JSON
+mapping with --labels.
 
 Optional:
     --asm bank_80.asm      Verify opcode names and operand layouts against the
                            source (object VM only; see vm_layout_tracer.py).
     --anim-oam-count N     Supply OAM count for animation opcodes whose payload
                            length depends on the current animation frame.
+    --anim-oam-count-at A=N
+                           Override the OAM count at an animation instruction
+                           address (repeatable), e.g. 03:DB3D=1.
+    --follow-anim          Also decode animation scripts referenced by reachable
+                           SetAnimScript instructions in the object VM.
+    --labels labels.json   Override global subroutine names (default:
+                           vm_subroutine_labels.json beside this script).
     --max-instructions N   Safety limit (default 10000).
 
 Addressing:
-    Start accepts 0x80D000 or 80:D000.  VM branch targets are 16-bit scriptPC
-    values in the same script bank as the starting point.
+    Starts accept 0x80D000 or 80:D000. Every start must use the same bank;
+    VM branch targets are 16-bit scriptPC values within that bank.
 
 Important implementation detail:
     The operand-length tables below are the number of script bytes each handler
@@ -32,10 +45,11 @@ Important implementation detail:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 # ---------------------------------------------------------------------------
 # Opcode names, in ObjVM_OpTable order ($00..$D7).
@@ -283,6 +297,69 @@ def parse_snes(value: str) -> Tuple[int, int]:
     return (n >> 16) & 0xFF, n & 0xFFFF
 
 
+def parse_anim_oam_count_overrides(
+    values: Sequence[str], bank: int
+) -> Dict[int, int]:
+    overrides: Dict[int, int] = {}
+    for value in values:
+        try:
+            address_text, count_text = value.rsplit("=", 1)
+            address_bank, addr = parse_snes(address_text)
+            if ":" in address_text and (address_bank & 0x7F) != (bank & 0x7F):
+                raise ValueError("address is in a different bank")
+            if count_text.startswith("$"):
+                count = int(count_text[1:], 16)
+            elif count_text.lower().startswith("0x"):
+                count = int(count_text, 16)
+            else:
+                count = int(count_text, 10)
+        except ValueError as exc:
+            raise ValueError(
+                f"invalid --anim-oam-count-at value {value!r}: {exc}"
+            ) from exc
+        if not 0 <= count <= 0x40:
+            raise ValueError(
+                f"OAM count in --anim-oam-count-at {value!r} must be between 0 and 64"
+            )
+        if addr in overrides:
+            raise ValueError(
+                f"duplicate --anim-oam-count-at address {address_text}"
+            )
+        overrides[addr] = count
+    return overrides
+
+
+def load_subroutine_labels(path: Path, bank: int) -> Dict[int, str]:
+    """Load global address-to-label mappings for one script bank."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"could not load subroutine labels from {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"subroutine label file must contain a JSON object: {path}")
+
+    labels: Dict[int, str] = {}
+    names: Set[str] = set()
+    for address_text, label in data.items():
+        if not isinstance(address_text, str) or not isinstance(label, str):
+            raise ValueError("subroutine labels must map address strings to label strings")
+        try:
+            label_bank, addr = parse_snes(address_text)
+        except ValueError as exc:
+            raise ValueError(f"invalid address in subroutine labels: {address_text}") from exc
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", label):
+            raise ValueError(f"invalid assembly label name: {label}")
+        if (label_bank & 0x7F) != (bank & 0x7F):
+            continue
+        if addr in labels:
+            raise ValueError(f"duplicate subroutine label address: {address_text}")
+        if label in names:
+            raise ValueError(f"duplicate subroutine label name in bank {bank:02X}: {label}")
+        labels[addr] = label
+        names.add(label)
+    return labels
+
+
 def snes_to_rom_offset(bank: int, addr: int) -> int:
     """LoROM mapping, including the $80-$FF mirrored ROM banks."""
     return ((bank & 0x7F) * 0x8000) + (addr & 0x7FFF)
@@ -303,14 +380,17 @@ def operand_hex(rom: ROM, bank: int, addr: int, count: int) -> bytes:
     return bytes(rom.read8(off + i) for i in range(count))
 
 
-def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
-                     anim_oam_count: Optional[int], max_instructions: int = 10000):
+def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addrs: Sequence[int],
+                     anim_oam_count: Optional[int], max_instructions: int = 10000,
+                     anim_oam_count_overrides: Optional[Mapping[int, int]] = None):
     from vm_opcode_formatters import (
         decode_variable_operands, format_instruction, has_variable_operands,
     )
 
     decoded: Dict[int, Instruction] = {}
-    queue: List[int] = [start_addr & 0xFFFF]
+    queue = list(dict.fromkeys(addr & 0xFFFF for addr in start_addrs))
+    if not queue:
+        raise ValueError("at least one start address is required")
     queued: Set[int] = set(queue)
     diagnostics: List[str] = []
 
@@ -333,6 +413,9 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
         try:
             op = rom.read8(snes_to_rom_offset(bank, pc))
             name = cfg.names[op] if op < len(cfg.names) else f"DB_${op:02X}"
+            instruction_oam_count = (anim_oam_count_overrides or {}).get(
+                pc, anim_oam_count
+            )
 
             # ---------- object/animation control-flow overrides ----------
             succ: List[Tuple[int, str]] = []
@@ -445,13 +528,13 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
             elif cfg is ANIM and op == 0x1C:
                 raw_len = 1
 
-            elif op in cfg.dynamic_oam and anim_oam_count is not None:
-                raw_len = 1 + anim_oam_count * cfg.dynamic_width[op]
+            elif op in cfg.dynamic_oam and instruction_oam_count is not None:
+                raw_len = 1 + instruction_oam_count * cfg.dynamic_width[op]
                 fall = (pc + raw_len) & 0xFFFF
                 add(fall, "fallthrough")
                 succ.append((fall, "fallthrough"))
 
-            elif op in cfg.dynamic_oam and anim_oam_count is None:
+            elif op in cfg.dynamic_oam and instruction_oam_count is None:
                 # Without runtime OAM count, these frame-data ops cannot be
                 # safely advanced. Report and stop this path rather than
                 # guessing and corrupting the rest of the CFG.
@@ -487,19 +570,27 @@ def make_cfg_decoder(rom: ROM, cfg: VMConfig, bank: int, start_addr: int,
 
 
 def render(decoded: Dict[int, Instruction], bank: int, vm: str = "obj",
-           ram_symbols: Optional[Dict[int, str]] = None) -> str:
+           ram_symbols: Optional[Dict[int, str]] = None,
+           subroutine_labels: Optional[Mapping[int, str]] = None,
+           entry_addrs: Sequence[int] = (),
+           address_labels: Optional[Mapping[int, str]] = None) -> str:
     from vm_opcode_formatters import (
         decode_variable_operands, format_instruction, has_variable_operands,
     )
 
     lines: List[str] = []
+    label_addresses = {addr & 0xFFFF for addr in entry_addrs}
+    label_addresses.update(
+        ins.target for ins in decoded.values()
+        if ins.target is not None and ins.target in decoded
+    )
     labels = {
         target: f"sub_{bank:02X}{target:04X}"
-        for target in sorted({
-                ins.target for ins in decoded.values()
-                if ins.target is not None and ins.target in decoded
-            })
+        for target in sorted(label_addresses)
     }
+    labels.update(subroutine_labels or {})
+    operand_labels = dict(address_labels or {})
+    operand_labels.update(subroutine_labels or {})
     for pc in sorted(decoded):
         ins = decoded[pc]
         if pc in labels:
@@ -514,7 +605,7 @@ def render(decoded: Dict[int, Instruction], bank: int, vm: str = "obj",
             text = format_instruction(
                 vm, ins.opcode, ins.name, ins.raw[1:], ins.target,
                 labels.get(ins.target) if ins.target is not None else None,
-                ram_symbols,
+                ram_symbols, operand_labels,
             )
         instruction_text = f"    {text}"
         comment_column = 64
@@ -529,13 +620,32 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("rom", type=Path, help="SNES .sfc/.smc ROM")
     p.add_argument("vm", choices=("obj", "anim"))
-    p.add_argument("start", help="SNES start address, e.g. 0x80D000 or 80:D000")
+    p.add_argument(
+        "starts", nargs="+",
+        help="one or more SNES start addresses in the same bank, e.g. 80:D000",
+    )
     p.add_argument("--anim-oam-count", type=int, default=None,
                    help="runtime OAM entry count for dynamic animation frame-data ops")
+    p.add_argument(
+        "--anim-oam-count-at", action="append", default=[], metavar="ADDR=COUNT",
+        help="override OAM count at an animation instruction address; repeatable, "
+             "e.g. 03:DB3D=1",
+    )
+    p.add_argument(
+        "--follow-anim", action="store_true",
+        help="also decode animation scripts referenced by reachable object "
+             "SetAnimScript instructions",
+    )
     p.add_argument("--max-instructions", type=int, default=10000)
     p.add_argument("--asm", type=Path, default=None,
                    help="optional bank_80.asm; the opcode tables are verified against it "
                         "(mismatches are reported as diagnostics)")
+    p.add_argument(
+        "--labels", type=Path,
+        default=Path(__file__).resolve().with_name("vm_subroutine_labels.json"),
+        help="JSON mapping like {\"03:D842\": \"mainLoop\"}; defaults to "
+             "tools/vm_subroutine_labels.json",
+    )
     p.add_argument("-o", "--output", type=Path, default=None,
                    help="write disassembly to a .vmasm file instead of stdout")
     return p.parse_args()
@@ -545,15 +655,30 @@ def main() -> int:
     args = parse_args()
     data = args.rom.read_bytes()
     rom = ROM(data)
-    bank, addr = parse_snes(args.start)
+    starts = [parse_snes(value) for value in args.starts]
+    banks = {start_bank for start_bank, _ in starts}
+    if len(banks) != 1:
+        raise SystemExit("all start addresses must be in the same bank")
+    bank = starts[0][0]
+    start_addrs = [addr for _, addr in starts]
     cfg = OBJ if args.vm == "obj" else ANIM
 
-    if args.vm == "anim" and args.anim_oam_count is not None:
+    try:
+        anim_oam_count_overrides = parse_anim_oam_count_overrides(
+            args.anim_oam_count_at, bank
+        )
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+
+    if args.follow_anim and args.vm != "obj":
+        raise SystemExit("--follow-anim can only be used with --vm obj")
+
+    if args.anim_oam_count is not None:
         if not (0 <= args.anim_oam_count <= 0x40):
             raise SystemExit("--anim-oam-count should be between 0 and 64")
 
     decoded, diagnostics = make_cfg_decoder(
-        rom, cfg, bank, addr, args.anim_oam_count, args.max_instructions,
+        rom, cfg, bank, start_addrs, args.anim_oam_count, args.max_instructions,
     )
 
     from vm_opcode_formatters import load_ram_symbols
@@ -562,18 +687,63 @@ def main() -> int:
     )
     ram_symbols = load_ram_symbols(symbol_source) if symbol_source.is_file() else {}
 
+    subroutine_labels = load_subroutine_labels(args.labels, bank)
+
     if args.asm and args.vm == "obj":
         from vm_layout_tracer import check_tables
         diagnostics.extend(f"table check: {problem}" for problem in check_tables(args.asm))
 
+    anim_starts: List[int] = []
+    anim_decoded: Dict[int, Instruction] = {}
+    if args.follow_anim:
+        anim_starts = sorted({
+            ins.raw[1] | (ins.raw[2] << 8)
+            for ins in decoded.values()
+            if ins.opcode == 0x19 and len(ins.raw) >= 3
+            and (ins.raw[1] | (ins.raw[2] << 8)) != 0xFFFF
+        })
+        if anim_starts:
+            remaining = max(0, args.max_instructions - len(decoded))
+            anim_decoded, anim_diagnostics = make_cfg_decoder(
+                rom, ANIM, bank, anim_starts, args.anim_oam_count, remaining,
+                anim_oam_count_overrides,
+            )
+            diagnostics.extend(anim_diagnostics)
+
+    anim_labels = {
+        addr: f"sub_{bank:02X}{addr:04X}"
+        for addr in anim_starts if addr in anim_decoded
+    }
+    anim_labels.update(subroutine_labels)
+
     header = [
         f"; {cfg.name.upper()} VM CFG disassembly",
-        f"; start = {fmt_snes(bank, addr)}",
-        f"; reachable instructions = {len(decoded)}",
-        "; decoding stops when the control-flow worklist is exhausted",
+        f"; {'start' if len(starts) == 1 else 'starts'} = "
+        + ", ".join(fmt_snes(start_bank, addr) for start_bank, addr in starts),
+        f"; reachable instructions = {len(decoded) + len(anim_decoded)}",
+        "; reachable instructions from all starts are merged below",
         ";",
     ]
-    out = "\n".join(header) + "\n" + render(decoded, bank, cfg.name, ram_symbols)
+    if args.follow_anim:
+        header.insert(3, f"; object VM instructions = {len(decoded)}")
+    out = "\n".join(header) + "\n" + render(
+        decoded, bank, cfg.name, ram_symbols, subroutine_labels, start_addrs,
+        anim_labels,
+    )
+    if args.follow_anim:
+        out += "\n\n; ANIMATION VM CFG (SetAnimScript entries)\n"
+        if anim_starts:
+            out += (
+                "; starts = "
+                + ", ".join(fmt_snes(bank, addr) for addr in anim_starts)
+                + f"\n; reachable instructions = {len(anim_decoded)}\n;\n"
+            )
+            out += render(
+                anim_decoded, bank, ANIM.name, ram_symbols,
+                subroutine_labels, anim_starts,
+            )
+        else:
+            out += "; no reachable SetAnimScript instructions\n"
     if diagnostics:
         out += "\n\n; Diagnostics:\n" + "\n".join(f"; {d}" for d in diagnostics) + "\n"
 

@@ -3993,13 +3993,27 @@ ppucfg_808F57:
 
 
 ; --------------------------------------------------------
-;  vramwr_808F7B   [45 ins, returns RTS]
-;    callers: sub_80A115
-;    writes HW: VMADDL, VMDATAL
-;    writes:    zp_2A, zp_2C, zp_2E, tmp32, zp_6C , zp_6E 
-;    reads:     zp_03, zp_07, zp_09, zp_0B, zp_2A ...
+;  WriteTileRectToVram   (808F7B)
+;    Blits a rectangle of RAW 4bpp tiles into the sprite sheet.
+;    Source is any 24-bit address (ROM or WRAM); nothing is
+;    decompressed.
+;    Stack args (S+1/S+2 = return address):
+;      $03,S  source bank
+;      $05,S  source address (low 16)
+;      $07,S  rows           (tiles tall)
+;      $09,S  tiles per row  (tiles wide)
+;      $0B,S  first tile number in the sprite sheet
+;             -> VRAM word address = vramDmaVmaddAB + tile * 16
+;    Source is packed, row-major (32 bytes per tile).  Each dest
+;    row is $100 words apart (16 tiles per sprite-sheet row), so
+;    the rectangle keeps its 2D shape in the sheet.
+;    Caller pops the 5 words.  Needs forced blank / VBlank and
+;    VMAIN incrementing after $2119 (it writes 16-bit words to
+;    $2118).  X and Y are stored to zp_6C/zp_6E but not used.
+;    Only caller: sub_80A115, which decompresses an entry to
+;    $7E:8000 and then blits it here.
 ; --------------------------------------------------------
-vramwr_808F7B:
+WriteTileRectToVram:
                 STX.B zp_6C                                     ;808F7B|00006C
                 STY.B zp_6E                                     ;808F7D|00006E
                 LDA.B $0B,S                                     ;808F7F|S+000B
@@ -7173,7 +7187,7 @@ RunGameplayFrame_NoBlank:
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    gfxLoadedId, gfxLoadedBase
 ;    reads:     zp_00, zp_02, zp_04, zp_05
-;    calls:     DecompressGfxEntryToWram, vramwr_808F7B
+;    calls:     DecompressGfxEntryToWram, WriteTileRectToVram
 ; --------------------------------------------------------
 sub_80A115:
                 LDX.W #$0000                                    ;80A115|
@@ -7200,7 +7214,7 @@ sub_80A115:
                 PHA                                             ;80A144|
                 PEA.W Reset                                     ;80A145|808000
                 PEA.W $007E                                     ;80A148|
-                JSR.W vramwr_808F7B                             ;80A14B|808F7B
+                JSR.W WriteTileRectToVram                       ;80A14B|808F7B
                 PLA                                             ;80A14E|
                 PLA                                             ;80A14F|
                 PLA                                             ;80A150|
@@ -10584,7 +10598,13 @@ InitHud:
 
          .exit: RTS                                             ;80B31B|
 
-          .mod: 
+          .mod: JSL.L InitHudVarsMod
+                JSR.W UpdateHud
+                ;JSL.L InitHudSteakMod
+                JSL.L InitHudSpritesMod
+                JSR.W HudGfxDmaTrigger
+                RTS
+
 
 ; --------------------------------------------------------
 ;  HudGfxDmaTrigger   [13 ins, returns RTS]
@@ -10601,9 +10621,11 @@ HudGfxDmaTrigger:
 
 
              +: STZ.W hudGfxDmaPending                          ;80B323|800453
+
                 LDA.W modFlags
                 BIT.W #$0001
                 BNE .mod
+
                 LDA.W hudGfxVramAddr                            ;80B326|8019E6
                 STA.W VMADDL                                    ;80B329|802116   ; set VRAM addr (low) for upcoming write
                 SEP #$20                                        ;80B32C|
@@ -12043,11 +12065,16 @@ sub_80BBFF:
 
 
 ; --------------------------------------------------------
-;  GetGfxEntryPtr   [86 ins, returns RTS]
-;    callers: sub_80A160, StageHudPortrait, StageHudInvIcon, StageHudHealthTile, sub_80BBFF, GetGfxEntryPtr, +2 more
-;    writes:    zp_2A, zp_2B, zp_2C, zp_2E, zp_30, tmp32
-;    reads:     zp_2A, zp_2B, zp_2C, tmp32
-;    calls:     GetGfxEntryPtr, DecompressGfxEntryToWram7E
+;  GetGfxEntryPtr   (80BC34)
+;    Looks up a graphics entry in the pointer table at $8B:8000
+;    (4 bytes per entry: low word, then high word).
+;    IN:   A = entry index                (16-bit A/X/Y)
+;    OUT:  X = address of the entry data  (low word + $8000)
+;          A = bank                       (high word + $8B + carry)
+;          Y and DP are preserved (it saves them and sets DP=0).
+;    Scratch: zp_2A..zp_2C are overwritten.
+;    It only finds the data; it does not know whether the entry
+;    is compressed or raw.
 ; --------------------------------------------------------
 GetGfxEntryPtr:
                 PHD                                             ;80BC34|
@@ -12089,6 +12116,21 @@ GetGfxEntryPtr:
                 PLD                                             ;80BC69|
                 RTS                                             ;80BC6A|
 
+; --------------------------------------------------------
+;  CopyGfxEntryToWramRaw   (80BC6B)
+;    Copies a RAW entry to WRAM.  Entry format: 2-byte little-
+;    endian byte count, then that many bytes.
+;    IN:   A = entry index
+;          X = dest address (low 16)
+;          Y = dest bank
+;    OUT:  A = bytes copied (also in Y); X = 0
+;    Dest is written as [zp_2E],Y with a 16-bit Y, so no bank
+;    wrap on the dest.  Source wraps with the usual $80 rebase.
+;    No callers found in bank 80. It ends in RTS, so it would be
+;    unlikely and unconvnetional to call it from another bank.
+;    Likely unused.
+; --------------------------------------------------------
+CopyGfxEntryToWramRaw:
                 PHD                                             ;80BC6B|
                 PEA.W $0000                                     ;80BC6C|
                 PLD                                             ;80BC6F|
@@ -12139,6 +12181,16 @@ GetGfxEntryPtr:
                 PLD                                             ;80BCC0|
                 RTS                                             ;80BCC1|
 
+;  DecompressGfxEntryToWram7E_Far   (80BCC2)
+;    JSL-able wrapper: PHB / PHK / PLB, JSR
+;    DecompressGfxEntryToWram7E, PLB, RTL.
+;    Same IN/OUT as DecompressGfxEntryToWram7E (Y is forced to
+;    $7E); runs with DB = $80.  No JSR/JMP callers in bank 80,
+;    so it is presumably entered with JSL from another bank.
+;    However, I haven't seen anything that calls it in the code
+;    for any bank.
+; --------------------------------------------------------
+DecompressGfxEntryToWram7E_Far:
                 PHB                                             ;80BCC2|
                 PHK                                             ;80BCC3|
                 PLB                                             ;80BCC4|
@@ -12148,18 +12200,28 @@ GetGfxEntryPtr:
 
 
 ; --------------------------------------------------------
-;  DecompressGfxEntryToWram7E   [1 ins, returns ?]
-;    callers: sub_809B89, color_809D14, GetGfxEntryPtr
+;  DecompressGfxEntryToWram7E   (80BCCA)
+;    Sets Y = $7E and falls into DecompressGfxEntryToWram.
 ; --------------------------------------------------------
 DecompressGfxEntryToWram7E:
                 LDY.W #$007E                                    ;80BCCA|
 
 ; --------------------------------------------------------
-;  DecompressGfxEntryToWram   [38 ins, returns RTS]
-;    callers: sub_809C5C, sub_809CA6, sub_80A115, sub_80A160, sub_80A1D5, InitHud
-;    writes:    tmp32
-;    reads:     tmp32
-;    calls:     GetGfxEntryPtr, DecompressToWram
+;  DecompressGfxEntryToWram   (80BCCD)
+;    Decompresses an LZ entry (format: see DecompressToVram)
+;    into WRAM.
+;    IN:   A = entry index
+;          X = dest address (low 16)
+;          Y = dest bank           (ignored by the ...7E entry)
+;    OUT:  X = address just past the last byte written
+;          Y = bank of that address
+;          A clobbered.  DP is set to 0 for the call and restored.
+;    Keep the destination inside one bank: if the running dest
+;    pointer passes $FFFF it continues at (bank+1):$8000, not
+;    :$0000 (data_80F437 is $80 for every bank).  X/Y returned
+;    follow the same rule.
+;    Uses tmp32 and the 4KB LZ window at $7E:2000-$2FFF.
+;    Every output byte is written to the dest AND to the window.
 ; --------------------------------------------------------
 DecompressGfxEntryToWram:
                 PHD                                             ;80BCCD|
@@ -12205,11 +12267,21 @@ DecompressGfxEntryToWram:
 
 
 ; --------------------------------------------------------
-;  DecompressGfxEntryToVram   [22 ins, returns RTS]
-;    callers: sub_809C5C, sub_809CA6, sub_809CEC, InitHud, InitHudCursors
-;    writes:    tmp32
-;    reads:     tmp32
-;    calls:     GetGfxEntryPtr, DecompressToVram
+;  DecompressGfxEntryToVram   (80BD06)
+;    Decompresses an LZ entry (format: see DecompressToVram)
+;    straight into VRAM.
+;    IN:   A = entry index
+;          X = VRAM WORD address to start writing at
+;    OUT:  X = VRAM word address just past the data
+;              (X_in + decompressed size / 2)
+;          Y = decompressed size in bytes
+;          A clobbered.
+;    Requirements: DP = 0 (this one does not set it), forced
+;    blank or VBlank (it writes $2118/$2119 directly), and VMAIN
+;    already set to increment after the HIGH byte ($80 / $81).
+;    Uses tmp32 and the 4KB LZ window at $7E:2000-$2FFF.
+;    Example: InitHudCursors loads entry $0F to
+;    vramDmaVmaddAB + $1FF0, i.e. sprite tile $1FF.
 ; --------------------------------------------------------
 DecompressGfxEntryToVram:
                 PHX                                             ;80BD06|
@@ -12237,26 +12309,39 @@ DecompressGfxEntryToVram:
 
 
 ; --------------------------------------------------------
-;  DecompressToVram   [48 ins, returns ?]
-;    callers: DecompressGfxEntryToVram
-;    writes HW: VMADDL
-;    writes:    zp_10, zp_12, zp_14, zp_15, zp_1C, zp_1E ...
-;    reads:     zp_09, zp_10, zp_12 ...
+;  DecompressToVram   (80BD26)   - the LZ decoder, VRAM output
+;    Stack args (S+1/S+2 = return address):
+;      $03,S  LZ window address (always $2000; bank is always $7E)
+;      $05,S  VRAM word address  -> VMADDL ($2116)
+;      $07,S  source address (low 16)
+;      $09,S  source bank
+;    OUT:  Y = bytes output (also stored in decompOutLen $16A1)
+;    Caller pops the 4 words.
+;
+;    Source stream format:
+;      word   output size in bytes (little endian)
+;      then tokens, driven by control bytes (8 tokens each,
+;      bit 0 first):
+;        bit = 1  literal : 1 byte, output as-is
+;        bit = 0  match   : 2 bytes b0,b1
+;                           pos = ((b1 << 8) | b0) & $0FFF
+;                           len = (b1 >> 4) + 3          (3..18)
+;                           copies len bytes from window[pos...]
+;      The window is a 4KB ring, zero-filled at the start; the
+;      write pointer starts at 0 and every output byte is also
+;      stored at the write pointer (wrapping at $1000).  pos is
+;      an ABSOLUTE index into the window, not a distance back.
+;      Decoding stops as soon as "output size" bytes are out.
+;
+;    You do not need a compressor to make a valid entry: write
+;    the size word, then for every 8 bytes of data put one $FF
+;    control byte followed by those 8 bytes (all literals).
+;    A single 32-byte tile is 2 + 4*(1+8) = 38 bytes.
+;
+;    Bytes go out through StreamByteToVram in pairs, so keep the
+;    output size even.  Uses zp_10..zp_14, zp_1C..zp_26, zp_28,
+;    zp_29, zp_33, tmp32.
 ; --------------------------------------------------------
-
-;== hdr 80BD26 ==
-; ------------------------------------------------------------
-;  DecompressToVram / DecompressToWram (graphics LZ codec)
-;    The GFX decompressor. A 9-bit control word at DP $24 is
-;    LSR'd one bit per token (BIT #$0100 detects when it
-;    needs a refill byte): literal (copy from far source
-;    $10/$12, bank-cross via data_80F437) vs back-
-;    reference (offset $32 into a $1000 ring at $20,bank $7E).
-;    DecompressToVram streams every byte via StreamByteToVram
-;    ($2118/$2119) with dest set by $2116; DecompressToWram
-;    writes a $7E WRAM buffer ([$18]/[$1C]) instead. The
-;    80BDxx/80BExx/80BFxx inner loops dominate load-time CPU.
-; ------------------------------------------------------------
 DecompressToVram:
                 LDA.B $07,S                                     ;80BD26|S+0007
                 STA.B zp_10                                     ;80BD28|000010
@@ -12431,11 +12516,14 @@ sub_80BD8C:
 
 
 ; --------------------------------------------------------
-;  StreamByteToVram   [13 ins, returns RTS]
-;    callers: sub_80BD8C
-;    writes HW: VMDATAH, VMDATAL
-;    writes:    vramByteToggle, zp_29
-;    reads:     vramByteToggle, zp_29
+;  StreamByteToVram   (80BE52)
+;    IN: A (8-bit) = next output byte.
+;    Buffers the first byte of each pair in zp_29; on the second
+;    byte writes buffered -> VMDATAL and new -> VMDATAH, so VMAIN
+;    must increment after $2119.  vramByteToggle ($28) tracks the
+;    phase and is NOT reset between decodes, so an odd-sized output
+;    would leave a pending byte that pairs with the next call's
+;    first byte.
 ; --------------------------------------------------------
 StreamByteToVram:
                 PHA                                             ;80BE52|
@@ -12456,10 +12544,25 @@ StreamByteToVram:
 
 
 ; --------------------------------------------------------
-;  DecompressToWram   [49 ins, returns ?]
-;    callers: DecompressGfxEntryToWram
-;    writes:    zp_10, zp_12, zp_14, zp_15, zp_18, zp_1A ...
-;    reads:     zp_10, zp_12
+;  DecompressToWram   (80BE69)   - the same decoder, WRAM output
+;    Stack args:
+;      $03,S  LZ window address ($2000, bank $7E)
+;      $05,S  dest address (low 16)
+;      $07,S  source address (low 16)
+;      $09,S  source bank
+;    Y (register, on entry) = dest bank.
+;    OUT:  Y = bytes output.
+;    Same stream format as DecompressToVram.
+;    Each output byte is written to dest [zp_18] and to the
+;    window [zp_1C].  Source and dest pointers rebase to $8000
+;    when they cross a bank boundary (data_80F437).
+;
+;    Mod note: the INSERT block that clears gameModeFlags
+;    (when modFlags bit 0 and gameModeFlags bit 0 are set) sits
+;    on the fall-through path taken when the last output byte
+;    was a LITERAL.  When the stream ends on a match, the code
+;    jumps to sub_80BF04, past the INSERT block, so the hook
+;    does not run.
 ; --------------------------------------------------------
 DecompressToWram:
                 LDA.B $07,S                                     ;80BE69|S+0007
@@ -25950,166 +26053,31 @@ BitReverseTable:
                     !i #= !i+1
                 endwhile
 
-InitHudSpritesMod:
-                LDA.W vramDmaVmaddAB
-                CLC
-                ADC.W #$1FF0
-                TAX
-                LDA.W #$000F
-                JSL.L Far_DecompressGfxEntryToVram
-                LDA.W #$3FFF
-                STA.W oamLoBuildHi
-                STA.W oamLoBuildHi+$10
-                STA.W p2oamLoBuildHi
-                LDA.W #$7FFF
-                STA.W oamLoBuildHi+$04
-                STA.W oamLoBuildHi+$14
-                STA.W p2oamLoBuildHi+$04
-                LDA.W #$BFFF
-                STA.W oamLoBuildHi+$08
-                STA.W oamLoBuildHi+$18
-                STA.W p2oamLoBuildHi+$08
-                LDA.W #$FFFF
-                STA.W oamLoBuildHi+$0C
-                STA.W oamLoBuildHi+$1C
-                STA.W p2oamLoBuildHi+$0C
+InitHudVarsMod:
+                LDA.W $#FFFF
 
-                LDA.W #$3000
-                STA.W oamLoBuildHi+$20
-                STA.W oamLoBuildHi+$24
-                STA.W oamLoBuildHi+$28
-                STA.W p2oamLoBuildHi+$10
-                STA.W p2oamLoBuildHi+$14
-                STA.W p2oamLoBuildHi+$18
+                STA.W hudShownVikingP1
+                STA.W hudShownVikingP2
 
-                STZ.W oamHiBuild
-                LDA.W #$002A
-                STA.W oamHiBuild+$2
-                LDA.W #$2A00
-                STA.W p2oamHiBuild
-                STZ.W p2oamHiBuild+$2
-                JSR.W PlaceInvCursorSpritesMod
-                JSR.W InitProfileAndInvSprites
-                ;JSR.W UploadHudOamTables
-                RTL
+                STA.W p1ShownInvSlot
+                STA.W p2ShownInvSlot
 
-PlaceInvCursorSpritesMod:
-                SEP #$20                                        ;INSERT|
-                LDY.W vikingInvSel                             ;INSERT|
-                STY.W hudShownInvSel0                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W oamLoBuildLo                              ;INSERT|
-                STA.W oamLoBuildLo+$08                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$04                          ;INSERT|
-                STA.W oamLoBuildLo+$0C                          ;INSERT|
-                LDA.W modInvCursorYTbl_V0,Y                     ;INSERT|
-                STA.W oamLoBuildLo+$01                          ;INSERT|
-                STA.W oamLoBuildLo+$05                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$09                          ;INSERT|
-                STA.W oamLoBuildLo+$0D                          ;INSERT|
+                STA.W hudShownHp0
+                STA.W hudShownHp1
+                STA.W hudShownHp2
+                STA.W hudShownHpOffset0
+                STA.W hudShownHpOffset1
+                STA.W hudShownHpOffset2
 
-                LDY.W baleogInvSel                             ;INSERT|
-                STY.W hudShownInvSel1                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W oamLoBuildLo+$10                          ;INSERT|
-                STA.W oamLoBuildLo+$18                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$14                          ;INSERT|
-                STA.W oamLoBuildLo+$1C                          ;INSERT|
-                LDA.W modInvCursorYTbl_V1,Y                     ;INSERT|
-                STA.W oamLoBuildLo+$11                          ;INSERT|
-                STA.W oamLoBuildLo+$15                          ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W oamLoBuildLo+$19                          ;INSERT|
-                STA.W oamLoBuildLo+$1D                          ;INSERT|
-
-                LDY.W olafInvSel                             ;INSERT|
-                STY.W hudShownInvSel2                           ;INSERT|
-                LDA.W modInvCursorXTbl,Y                        ;INSERT|
-                STA.W p2oamLoBuildLo                            ;INSERT|
-                STA.W p2oamLoBuildLo+$08                        ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W p2oamLoBuildLo+$04                        ;INSERT|
-                STA.W p2oamLoBuildLo+$0C                        ;INSERT|
-                LDA.W modInvCursorYTbl_V2,Y                     ;INSERT|
-                STA.W p2oamLoBuildLo+$01                        ;INSERT|
-                STA.W p2oamLoBuildLo+$05                        ;INSERT|
-                CLC                                             ;INSERT|
-                ADC.B #$08                                      ;INSERT|
-                STA.W p2oamLoBuildLo+$09                        ;INSERT|
-                STA.W p2oamLoBuildLo+$0D                        ;INSERT|
-                LDA.B #$01                                      ;INSERT|
-                STA.W hudOamDirty                               ;INSERT|
-                REP #$20                                        ;INSERT|
-                RTS                                             ;INSERT|
-
-
-InitProfileAndInvSprites:
-                SEP #$20                                        ;INSERT|
-                STZ.W oamLoBuildLo+$2C                          ;INSERT|
-                STZ.W oamLoBuildLo+$30                          ;INSERT|
-                STZ.W oamLoBuildLo+$34                          ;INSERT|
-                STZ.W p2oamLoBuildLo+$10                        ;INSERT|
-                STZ.W p2oamLoBuildLo+$14                        ;INSERT|
-                STZ.W p2oamLoBuildLo+$18                        ;INSERT|
-
-                STZ.W oamLoBuildLo+$2D                          ;INSERT|
-                LDA.B #$2A
-                STA.W oamLoBuildLo+$31                          ;INSERT|
-                LDA.B #$4A
-                STA.W oamLoBuildLo+$35                          ;INSERT|
-
-                LDA.B #$55
-                STA.W p2oamLoBuildLo+$11                        ;INSERT|
-                LDA.B #$75
-                STA.W p2oamLoBuildLo+$15                        ;INSERT|
-                LDA.B #$7F
-                STA.W p2oamLoBuildLo+$19                        ;INSERT|
-
-                REP #$20                                        ;INSERT|
-                RTS                                             ;INSERT|
-
-
-
-
-    db "Mod Cursors:"
-modInvCursorXTbl:
-    dw $0000,$1010
-
-modInvCursorYTbl_V0:
-    dw $3A3A,$4A4A
-
-modInvCursorYTbl_V1:
-    dw $4A4A,$5F5F
-
-modInvCursorYTbl_V2:
-    dw $8F8F,$9F9F
-
-initInvItemPtrTbl:
-                PHA
-                PHX
-                PHY
-
-                LDY.W #$0000
-         .loop: LDA.W objHudDataIdx,Y
-                ASL
-                TAX
-                LDA.W objGfxBase,X
+                LDX.W #$0000
+         .loop: LDA.L itemTile,X
                 STA.L invItemPtrTbl,X
-                INY : INY
-                CPY.W objTableEnd
+                INX : INX
+                CPX.W #$0026
                 BCS .loop
 
-                PLY
-                PLX
-                PLA
+;InitHudSteakMod:
+InitHudSpritesMod:
 
                 RTL
 

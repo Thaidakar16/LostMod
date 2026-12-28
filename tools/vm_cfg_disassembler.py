@@ -299,7 +299,7 @@ def parse_snes(value: str) -> Tuple[int, int]:
 
 def parse_anim_oam_count_overrides(
     values: Sequence[str], bank: int
-) -> Dict[int, int]:
+    ) -> Dict[int, int]:
     overrides: Dict[int, int] = {}
     for value in values:
         try:

@@ -205,33 +205,21 @@ A2AH7                   = $4379    ; ch7 HDMA table addr high (running)
 NTRL7                   = $437A    ; ch7 HDMA line counter
 
 ; WRAM variables
-zp_00                   = $0000  ; refs=44 (r27/w17) [LDA:27,STA:17], 18 site(s); indexed (,X/,Y) -> array/table
-zp_02                   = $0002  ; refs=9 (r6/w3) [LDA:4,STX:2,LDX:2,STA:1], 6 site(s); indexed (,X/,Y) -> array/table
-zp_03                   = $0003  ; refs=9 (r9/w0) [LDA:9], 7 site(s); indexed (,X/,Y) -> array/table
-zp_04                   = $0004  ; refs=9 (r6/w3) [LDA:4,STY:2,LDY:2,STA:1], 6 site(s); indexed (,X/,Y) -> array/table
-zp_05                   = $0005  ; refs=5 (r5/w0) [LDA:5], 5 site(s); indexed (,X/,Y) -> array/table
-zp_06                   = $0006  ; refs=8 (r4/w4) [STA:3,LDA:3,STX:1,ADC:1], 4 site(s); indexed (,X/,Y) -> array/table
-zp_07                   = $0007  ; refs=4 (r4/w0) [LDA:4], 4 site(s)
-zp_08                   = $0008  ; refs=3 (r2/w1) [LDA:2,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-zp_09                   = $0009  ; refs=4 (r4/w0) [LDA:4], 4 site(s)
-zp_0A                   = $000A  ; refs=3 (r2/w1) [LDA:2,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-zp_0B                   = $000B  ; refs=2 (r2/w0) [LDA:2], 2 site(s)
-zp_0C                   = $000C  ; refs=3 (r2/w1) [LDA:2,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-zp_0D                   = $000D  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
-zp_0E                   = $000E  ; refs=3 (r2/w1) [LDA:2,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-zp_0F                   = $000F  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
-zp_10                   = $0010  ; refs=41 (r26/w15) [STA:15,LDA:14,INC:12], 7 site(s); indexed (,X/,Y) -> array/table
-zp_12                   = $0012  ; refs=28 (r25/w3) [INC:12,LDY:12,STA:3,LDA:1], 6 site(s); indexed (,X/,Y) -> array/table
-zp_14                   = $0014  ; refs=14 (r9/w5) [STA:5,INC:4,LDA:3,SBC:2], 6 site(s); indexed (,X/,Y) -> array/table
-zp_15                   = $0015  ; refs=2 (r0/w2) [STA:2], 2 site(s)
-zp_16                   = $0016  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_18                   = $0018  ; refs=9 (r3/w6) [STA:6,INC:2,LDA:1], 4 site(s); indexed (,X/,Y) -> array/table
-zp_1A                   = $001A  ; refs=7 (r5/w2) [INC:2,LDY:2,STY:1,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
-zp_1C                   = $001C  ; refs=16 (r5/w11) [STA:11,INC:4,LDA:1], 6 site(s); indexed (,X/,Y) -> array/table
-zp_1E                   = $001E  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
-zp_20                   = $0020  ; refs=8 (r3/w5) [STA:5,LDA:3], 5 site(s); indexed (,X/,Y) -> array/table
-zp_22                   = $0022  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
-zp_24                   = $0024  ; refs=10 (r5/w5) [LDA:3,STA:3,STZ:2,LSR:2], 5 site(s); indexed (,X/,Y) -> array/table
+saveA                   = $0000
+saveX                   = $0002
+saveY                   = $0004
+zp_06                   = $0006
+decompSrcAddr           = $0010  ; refs=41 (r26/w15) [STA:15,LDA:14,INC:12], 7 site(s); indexed (,X/,Y) -> array/table
+decompSrcBank           = $0012  ; refs=28 (r25/w3) [INC:12,LDY:12,STA:3,LDA:1], 6 site(s); indexed (,X/,Y) -> array/table
+decompCounter           = $0014  ; refs=14 (r9/w5) [STA:5,INC:4,LDA:3,SBC:2], 6 site(s); indexed (,X/,Y) -> array/table
+decompCounterHi         = $0015  ; refs=2 (r0/w2) [STA:2], 2 site(s)
+decompDestAddr          = $0018  ; refs=9 (r3/w6) [STA:6,INC:2,LDA:1], 4 site(s); indexed (,X/,Y) -> array/table
+decompDestBank          = $001A  ; refs=7 (r5/w2) [INC:2,LDY:2,STY:1,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
+decompWindowDestAddr    = $001C  ; refs=16 (r5/w11) [STA:11,INC:4,LDA:1], 6 site(s); indexed (,X/,Y) -> array/table
+decompWindowDestBank    = $001E  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
+decompWindowSrcAddr     = $0020  ; refs=8 (r3/w5) [STA:5,LDA:3], 5 site(s); indexed (,X/,Y) -> array/table
+decompWindowSrcBank     = $0022  ; refs=4 (r1/w3) [STA:3,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
+decompLzFlags           = $0024  ; refs=10 (r5/w5) [LDA:3,STA:3,STZ:2,LSR:2], 5 site(s); indexed (,X/,Y) -> array/table
 zp_26                   = $0026  ; refs=6 (r3/w3) [STA:3,DEC:2,LDA:1], 3 site(s); indexed (,X/,Y) -> array/table
 vramByteToggle          = $0028  ; refs=5 (r2/w3) [LDA:2,STA:2,STZ:1], 3 site(s); indexed (,X/,Y) -> array/table
 zp_29                   = $0029  ; refs=2 (r1/w1) [STA:1,LDA:1], 1 site(s)
@@ -240,24 +228,19 @@ zp_2B                   = $002B  ; refs=6 (r3/w3) [INC:3,STA:3], 3 site(s)
 zp_2C                   = $002C  ; refs=31 (r15/w16) [STA:15,INC:10,LDA:3,LDX:2], 15 site(s); indexed (,X/,Y) -> array/table
 zp_2E                   = $002E  ; refs=49 (r13/w36) [STA:32,LDA:10,STX:3,LDX:2], 18 site(s); indexed (,X/,Y) -> array/table
 zp_30                   = $0030  ; refs=21 (r3/w18) [STA:14,STY:3,LDA:2,STX:1], 14 site(s); indexed (,X/,Y) -> array/table
-zp_33                   = $0033  ; refs=2 (r0/w2) [STA:2], 2 site(s)
 
 tmp32                   = $0032  ; General Purpose scratch
+tmp32Hi                 = $0033  ; High byte of tmp32
 tmp34                   = $0034  ; General Purpose scratch
 tmp36                   = $0036  ; General Purpose scratch
 tmp38                   = $0038  ; General Purpose scratch
 tmp3A                   = $003A  ; General Purpose scratch
-zp_3C                   = $003C  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table ; Probably Unused General Purpose Scratch
 
 refillSaveX             = $003E  ; refs=19 (r12/w7) [LDX:8,STX:4,LDA:2,STA:2], 6 site(s); indexed (,X/,Y) -> array/table
 refillSaveY             = $0040  ; refs=16 (r9/w7) [LDY:6,STY:4,LDA:2,STA:2], 6 site(s); indexed (,X/,Y) -> array/table
 curObjIdx               = $0042  ; refs=168 (r152/w16) [LDX:74,LDY:48,ADC:14,CPX:11], 51 site(s); indexed (,X/,Y) -> array/table
 playerCamX              = $0044  ; refs=29 (r25/w4) [LDA:17,SBC:5,STA:4,ADC:2], 18 site(s); indexed (,X/,Y) -> array/table
 playerCamY              = $0046  ; refs=40 (r36/w4) [LDA:25,SBC:6,STA:4,LDX:3], 21 site(s); indexed (,X/,Y) -> array/table
-zp_48                   = $0048  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_4A                   = $004A  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_4C                   = $004C  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_4E                   = $004E  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 levelTileMapPtr         = $0050  ; refs=7 (r4/w3) [LDA:4,STA:2,STX:1], 6 site(s); indexed (,X/,Y) -> array/table
 zp_52                   = $0052  ; refs=3 (r1/w2) [STY:1,LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
 tileVisualPtr           = $0054  ; refs=16 (r14/w2) [LDA:14,STX:1,STA:1], 6 site(s); indexed (,X/,Y) -> array/table
@@ -266,21 +249,8 @@ levelBg2TileMapPtr      = $0058  ; refs=7 (r4/w3) [LDA:4,STA:2,STX:1], 5 site(s)
 zp_5A                   = $005A  ; refs=3 (r1/w2) [STY:1,LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
 Bg2tileVisualPtr        = $005C  ; refs=12 (r9/w3) [LDA:9,STA:2,STX:1], 4 site(s); indexed (,X/,Y) -> array/table
 zp_5E                   = $005E  ; refs=3 (r1/w2) [STY:1,LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-
-;dunno why these have 2 names, im too scared to overwrite the name on either.
-zp_60                   = $0060  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_62                   = $0062  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_64                   = $0064  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
-zp_66                   = $0066  ; refs=2 (r1/w1) [LDA:1,STA:1], 1 site(s); indexed (,X/,Y) -> array/table
 zp_68                   = $0068  ; refs=7 (r4/w3) [LDA:4,STA:3], 3 site(s); indexed (,X/,Y) -> array/table
 zp_6A                   = $006A  ; refs=3 (r1/w2) [STX:1,LDA:1,STA:1], 2 site(s); indexed (,X/,Y) -> array/table
-
-expandSrcPtr            = $0060   ; 3 bytes: lo, hi, bank of source pointer
-expandDstPtr            = $0063   ; 3 bytes: lo, hi, bank of dest pointer
-expandColCtr            = $0066   ; 2 bytes: inner (column) loop counter
-expandRowCtr            = $0068   ; 2 bytes: outer (row) loop counter
-expandNewEnd            = $006A   ; 2 bytes: return value (new data end offset)
-
 zp_6C                   = $006C  ; refs=58 (r30/w28) [STA:24,LDX:19,LDA:7,STX:4], 18 site(s); indexed (,X/,Y) -> array/table
 zp_6E                   = $006E  ; refs=55 (r30/w25) [STA:21,LDY:16,LDA:9,STY:4], 16 site(s); indexed (,X/,Y) -> array/table
 scriptPC                = $0070  ; refs=148 (r139/w9) [LDA:135,STA:9,ADC:4], 33 site(s); indexed (,X/,Y) -> array/table
@@ -457,7 +427,6 @@ OlafShownInvSlot0       = $042A
 OlafShownInvSlot1       = $042C
 OlafShownInvSlot2       = $042E
 OlafShownInvSlot3       = $0430
-
 
 erikInvSel              = $0432  ; refs=17 (r10/w7) [LDA:9,STA:6,LDY:1,STZ:1], 8 site(s); indexed (,X/,Y) -> array/table
 vikingInvSel            = erikInvSel
@@ -671,6 +640,7 @@ prevLevelIndex          = $19BF  ; refs=2 (r0/w2) [STA:2], 2 site(s)
 levelIndex              = $19C1  ; refs=7 (r6/w1) [LDA:6,STA:1], 4 site(s)
 ram_19C3                = $19C3  ; refs=3 (r1/w2) [STA:2,CMP:1], 2 site(s)
 ram_19C5                = $19C5  ; refs=4 (r2/w2) [STZ:1,ORA:1,STA:1,AND:1], 3 site(s)
+
 ram_19C7                = $19C7  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 ram_19C9                = $19C9  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 ram_19CB                = $19CB  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
@@ -686,7 +656,7 @@ targetLevelIndex        = $19DD  ; refs=10 (r3/w7) [STA:6,LDA:3,STX:1], 6 site(s
 objSizeMode             = $19DF  ; refs=2 (r2/w0) [LDA:1,LDY:1], 2 site(s)
 ram_19E2                = $19E2  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 gameModeFlags           = $19E3  ; global mode bitfield (bit0=alt video layout, bit3=in-game vs menu, ...)
-ram_19E4                = $19E4  ; refs=3 (r3/w0) [LDX:2,LDA:1], 2 site(s)
+levelTileVramStart      = $19E4  ; refs=3 (r3/w0) [LDX:2,LDA:1], 2 site(s)
 ram_19E5                = $19E5  ; refs=2 (r2/w0) [LDA:1,ORA:1], 1 site(s)
 hudGfxVramAddr          = $19E6  ; refs=4 (r4/w0) [LDA:3,LDX:1], 3 site(s)
 bg12nbaShadow           = $19E7  ; shadow of BG12NBA (BG1/2 char base) for the current scene
@@ -702,7 +672,7 @@ levelWidthMetaTiles     = $19F0  ; refs=10 (r10/w0) [CPX:5,LDA:3,LDX:2], 4 site(
 levelHeightMetaTiles    = $19F2  ; refs=10 (r10/w0) [CPY:5,LDA:3,LDY:2], 4 site(s)
 levelWrapFlags          = $19F4  ; refs=6 (r6/w0) [LDA:6], 6 site(s)
 ram_19F5                = $19F5  ; refs=2 (r2/w0) [LDA:2], 1 site(s)
-ram_19F7                = $19F7  ; refs=2 (r2/w0) [LDA:2], 1 site(s)
+levelTileGfxEntryIdx    = $19F7  ; refs=2 (r2/w0) [LDA:2], 1 site(s)
 ram_19F9                = $19F9  ; refs=2 (r2/w0) [LDA:1,CMP:1], 2 site(s)
 levelWidthMetaTilesBg2  = $19FB  ; refs=11 (r11/w0) [LDA:4,CPX:4,LDX:2,CMP:1], 4 site(s)
 levelHeightMetaTilesBg2 = $19FD  ; refs=11 (r11/w0) [LDA:4,CPY:4,LDY:2,CMP:1], 4 site(s)
@@ -713,7 +683,6 @@ ram_1A04                = $1A04  ; refs=1 (r1/w0) [LDA:1], 1 site(s)
 parallaxScaleX          = $1A06  ; refs=7 (r6/w1) [LDA:6,STA:1], 5 site(s)
 parallaxScaleY          = $1A08  ; refs=7 (r6/w1) [LDA:6,STA:1], 5 site(s)
 
-
 placeX                  = $1A0A  ; refs=6 (r5/w1) [LDA:5,STA:1], 3 site(s); indexed (,X/,Y) -> array/table
 placeY                  = $1A0C  ; refs=4 (r4/w0) [LDA:4], 2 site(s); indexed (,X/,Y) -> array/table
 placeHalfW              = $1A0E  ; refs=4 (r4/w0) [LDA:2,ADC:1,SBC:1], 2 site(s); indexed (,X/,Y) -> array/table
@@ -721,7 +690,6 @@ placeHalfH              = $1A10  ; refs=4 (r4/w0) [LDA:2,ADC:1,SBC:1], 2 site(s)
 placeType               = $1A12  ; refs=2 (r2/w0) [LDA:2], 2 site(s); indexed (,X/,Y) -> array/table
 placeFlags              = $1A14  ; refs=3 (r3/w0) [LDX:2,LDA:1], 2 site(s); indexed (,X/,Y) -> array/table
 placeOamPool            = $1A16  ; refs=2 (r2/w0) [LDA:2], 2 site(s); indexed (,X/,Y) -> array/table
-
 
 ram_7000                = $7000  ; refs=1 (r0/w1) [STA:1], 1 site(s)
 ram_70E1                = $70E1  ; refs=1 (r0/w1) [STA:1], 1 site(s)
@@ -823,12 +791,16 @@ QueueOrRunAudioCommand      = $858002
 ;       1561      objTouchSlots    16 bytes per object: slot n = index of the object that satisfied touch query n
 ;==============================================================
 
-; HUD GRAPHICS BUFFER IS $7E6000 to $7E6FFF
-; my vars: (IS THERE A SINGLE FREE VWRAM SPOT???!!!)
-; YES!!! (probably)
-; We are going to assume that from 3810 to 3FFF is completely free.
 
 modFlags = $0310                  ; low bit represents whether the mod is active or not. 0 = inactive, 1 = active
+
+expandSrcPtr            = $0060   ; 3 bytes: lo, hi, bank of source pointer
+expandDstPtr            = $0063   ; 3 bytes: lo, hi, bank of dest pointer
+expandColCtr            = $0066   ; 2 bytes: inner (column) loop counter
+;These are probably not the safest as they are used for other things,
+; but they are working right now without much issues. Will fix later.
+expandRowCtr            = $0068   ; 2 bytes: outer (row) loop counter
+expandNewEnd            = $006A   ; 2 bytes: return value (new data end offset)
 
 ;Renames of existing variables:
 ; colDmaVramDest0         = $16CD   ;reused by P1
@@ -1073,21 +1045,21 @@ Boot:
 ; --------------------------------------------------------
 ;  Boot_ClearWram   [24 ins, returns ?]
 ;    callers: irqcfg_808968
-;    writes:    zp_00
+;    writes:    
 ;    calls:     InitGameState, LoadSplashScreenLevel, ScreenReinitHdmaOff, InitInterruptMode, WindowWipeThenHdmaOff
 ; --------------------------------------------------------
 Boot_ClearWram:
                 LDA.W #$0000                                    ;808029|
                 LDY.W #$0000                                    ;80802C|
 
-         .loop: STA.W zp_00,Y                                   ;80802F|800000
+         .loop: STA.W $0000,Y                                   ;80802F|800000
                 INY                                             ;808032|
                 INY                                             ;808033|
                 CPY.W #$0200                                    ;808034|
                 BCC .loop                                       ;808037|80802F
 
                 LDY.W #$0206                                    ;808039|
-        .loop2: STA.W zp_00,Y                                   ;80803C|800000
+        .loop2: STA.W $0000,Y                                   ;80803C|800000
                 INY                                             ;80803F|
                 INY                                             ;808040|
                 CPY.W #$0300                                    ;808041|
@@ -1100,7 +1072,7 @@ Boot_ClearWram:
                 STZ.W modTmp6                                   ;INSERT|
 
                 LDY.W #$032E                                    ;808046|
-        .loop3: STA.W zp_00,Y                                   ;808049|800000
+        .loop3: STA.W $0000,Y                                   ;808049|800000
                 INY                                             ;80804C|
                 INY                                             ;80804D|
                 CPY.W #$0000                                    ;80804E|
@@ -2963,9 +2935,9 @@ NMI_Handler:
                 REP #$30                                        ;808B06|
                 PEA.W $0000                                     ;808B08|
                 PLD                                             ;808B0B|
-                STA.B zp_00                                     ;808B0C|000000
-                STX.B zp_02                                     ;808B0E|000002
-                STY.B zp_04                                     ;808B10|000004
+                STA.B saveA                                     ;808B0C|000000
+                STX.B saveX                                     ;808B0E|000002
+                STY.B saveY                                     ;808B10|000004
                 INC.W frameCounter                              ;808B12|800338   ; ++frameCounter   ; ++frameCounter (every NMI, before the RDNMI gate)
                 LDA.W RDNMI                                     ;808B15|804210   ; RDNMI: was an NMI actually asserted?   ; RDNMI bit7: real NMI? If 0, skip all PPU work (BEQ +)
                 BIT.W #$0080                                    ;808B18|
@@ -2989,9 +2961,9 @@ NMI_Handler:
 
              +: JSR.W ReadJoypads                               ;808B29|809281   ; consume auto-joypad read -> $03C2/$03C4
                 STZ.W vblankCmd                                 ;808B2C|800333   ; issue VBlank command to NMI   ; clear vblankCmd: release the slot to the main thread
-         .skip: LDA.B zp_00                                     ;808B2F|000000
-                LDX.B zp_02                                     ;808B31|000002
-                LDY.B zp_04                                     ;808B33|000004
+         .skip: LDA.B saveA                                     ;808B2F|000000
+                LDX.B saveX                                     ;808B31|000002
+                LDY.B saveY                                     ;808B33|000004
                 PLD                                             ;808B35|
                 PLB                                             ;808B36|
                 PLP                                             ;808B37|
@@ -3294,9 +3266,9 @@ IRQ_Handler:
                 REP #$30                                        ;808C41|
                 PEA.W $0000                                     ;808C43|
                 PLD                                             ;808C46|
-                STA.B zp_00                                     ;808C47|000000
-                STX.B zp_02                                     ;808C49|000002
-                STY.B zp_04                                     ;808C4B|000004
+                STA.B saveA                                     ;808C47|000000
+                STX.B saveX                                     ;808C49|000002
+                STY.B saveY                                     ;808C4B|000004
                 SEP #$30                                        ;808C4D|
                 LDA.W TIMEUP                                    ;808C4F|804211   ; TIMEUP: acknowledge the IRQ
                 AND.B #$80                                      ;808C52|
@@ -3359,9 +3331,9 @@ SEAM_END_LINE   = 115     ; E
          .skip: JSL.L sub_858000                                ;808C82|858000   ; far raster/extra-effect handler (bank 85)
 
          .exit: REP #$30                                        ;808C86|
-                LDA.B zp_00                                     ;808C88|000000   ; restore stuff
-                LDX.B zp_02                                     ;808C8A|000002
-                LDY.B zp_04                                     ;808C8C|000004
+                LDA.B saveA                                     ;808C88|000000   ; restore stuff
+                LDX.B saveX                                     ;808C8A|000002
+                LDY.B saveY                                     ;808C8C|000004
                 PLD                                             ;808C8E|
                 PLB                                             ;808C8F|
                 PLP                                             ;808C90|
@@ -4076,7 +4048,7 @@ WriteTileRectToVram:
 ;  CopyGfxRectToWram   [42 ins, returns RTS]
 ;    callers: StageHudPortrait, StageHudInvIcon, StageHudHealthTile
 ;    writes:    zp_2A, zp_2B, zp_2C, zp_2E, zp_30, tmp32
-;    reads:     zp_03, zp_07, zp_09, zp_0B, zp_0D ...
+;    reads:     
 ; --------------------------------------------------------
 CopyGfxRectToWram:
                 LDA.B $0D,S                                     ;808FCA|S+000D
@@ -5982,7 +5954,7 @@ data_809A3B:
 ;    writes HW: HDMAEN, VTIMEL
 ;    writes:    spawnGateFrame, objTableEnd, inactiveTimer, camScrollLockX, camScrollLockY, replayActive ...
 ;    reads:     levelIndex, targetLevelIndex
-;    calls:     sub_80A1D5, input_80A28E, InitOAM, sub_809B7B, sub_80DF6F, sub_809B89, +25 more
+;    calls:     sub_80A1D5, input_80A28E, InitOAM, sub_809B7B, sub_80DF6F, initInitialLevelData, +25 more
 ; --------------------------------------------------------
 
 ;== hdr 809ACC ==
@@ -6027,8 +5999,8 @@ ScreenReinitHdmaOff:
                 STA.W prevLevelIndex                            ;809B21|8019BF
                 LDA.W targetLevelIndex                          ;809B24|8019DD
                 STA.W levelIndex                                ;809B27|8019C1
+                JSR.W initInitialLevelData                      ;809B2A|809B89
                 JSL.L modVarsSet                                ;INSERT|
-                JSR.W sub_809B89                                ;809B2A|809B89
                 JSR.W oam_809BC3                                ;809B2D|809BC3
                 LDX.W #$0000                                    ;809B30|
                 JSR.W sub_809C5C                                ;809B33|809C5C
@@ -6081,16 +6053,16 @@ sub_809B7B:
 
 
 ; --------------------------------------------------------
-;  sub_809B89   [24 ins, returns RTS]
+;  initInitialLevelData   [24 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    bg2AutoScrollX, bg2AutoScrollY, parallaxScaleX, parallaxScaleY
 ;    reads:     parallaxScaleX, parallaxScaleY
 ;    calls:     DecompressGfxEntryToWram7E
 ; --------------------------------------------------------
-sub_809B89:
+initInitialLevelData:
                 ASL A                                           ;809B89|
                 TAX                                             ;809B8A|
-                LDA.W data_80F5CB,X                             ;809B8B|80F5CB
+                LDA.W initialLevelDataGfxIdxTbl,X               ;809B8B|80F5CB
                 LDX.W #$19C7                                    ;809B8E|
                 JSR.W DecompressGfxEntryToWram7E                ;809B91|80BCCA
                 LDA.W parallaxScaleX                            ;809B94|801A06
@@ -6214,7 +6186,7 @@ oam_809BC3:
 ;  sub_809C5C   [32 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    levelTileMapPtr, zp_52, tileVisualPtr, zp_56
-;    reads:     gameModeFlags, ram_19E4, tilemapBaseLeft, ram_19F5, ram_19F7, ram_19F9
+;    reads:     gameModeFlags, levelTileVramStart, tilemapBaseLeft, ram_19F5, levelTileGfxEntryIdx, ram_19F9
 ;    calls:     DecompressGfxEntryToWram, DecompressGfxEntryToVram
 ; --------------------------------------------------------
 sub_809C5C:
@@ -6241,8 +6213,8 @@ sub_809C5C:
                 LDA.W ram_19F9                                  ;809C7D|8019F9
                 JSR.W DecompressGfxEntryToWram                  ;809C80|80BCCD
                 PHX                                             ;809C83|
-                LDX.W ram_19E4                                  ;809C84|8019E4
-                LDA.W ram_19F7                                  ;809C87|8019F7
+                LDX.W levelTileVramStart                        ;809C84|8019E4
+                LDA.W levelTileGfxEntryIdx                      ;809C87|8019F7
                 JSR.W DecompressGfxEntryToVram                  ;809C8A|80BD06
                 PLX                                             ;809C8D|
                 RTS                                             ;809C8E|
@@ -6255,8 +6227,8 @@ sub_809C5C:
                 PLX                                             ;809C99|
 
         .skip2: PHX                                             ;809C9A|
-                LDX.W ram_19E4                                  ;809C9B|8019E4
-                LDA.W ram_19F7                                  ;809C9E|8019F7
+                LDX.W levelTileVramStart                        ;809C9B|8019E4
+                LDA.W levelTileGfxEntryIdx                      ;809C9E|8019F7
                 JSR.W DecompressGfxEntryToVram                  ;809CA1|80BD06
                 PLX                                             ;809CA4|
                 RTS                                             ;809CA5|
@@ -6418,7 +6390,7 @@ ShiftObjPlacementBoxes:
 ;  sub_809CA6   [32 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    tmp32, levelBg2TileMapPtr, zp_5A, Bg2tileVisualPtr, zp_5E
-;    reads:     tmp32, tileVisualPtr, ram_19E4, ram_19F9, ram_1A00, ram_1A02 ...
+;    reads:     tmp32, tileVisualPtr, levelTileVramStart, ram_19F9, ram_1A00, ram_1A02 ...
 ;    calls:     DecompressGfxEntryToWram, sub_80BBFF, DecompressGfxEntryToVram
 ; --------------------------------------------------------
 sub_809CA6:
@@ -6445,7 +6417,7 @@ sub_809CA6:
                 JSR.W sub_80BBFF                                ;809CD3|80BBFF
                 LSR A                                           ;809CD6|
                 STA.B tmp32                                     ;809CD7|000032
-                LDA.W ram_19E4                                  ;809CD9|8019E4
+                LDA.W levelTileVramStart                        ;809CD9|8019E4
                 CLC                                             ;809CDC|
                 ADC.W #$4000                                    ;809CDD|
                 SEC                                             ;809CE0|
@@ -6490,17 +6462,17 @@ sub_809CEC:
 ;  color_809D14   [42 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    zp_2A, zp_2C, zp_2E, zp_30, dialogueBoxColorLo
-;    reads:     zp_00, zp_2A
+;    reads:     zp_2A
 ;    calls:     DecompressGfxEntryToWram7E
 ; --------------------------------------------------------
 color_809D14:
-                LDA.W zp_00,Y                                   ;809D14|800000
+                LDA.W $0000,Y                                   ;809D14|800000
                 INY                                             ;809D17|
                 INY                                             ;809D18|
                 CMP.W #$FFFF                                    ;809D19|
                 BEQ .skip                                       ;809D1C|809D33
                 PHA                                             ;809D1E|
-                LDA.W zp_00,Y                                   ;809D1F|800000
+                LDA.W $0000,Y                                   ;809D1F|800000
                 INY                                             ;809D22|
                 AND.W #$00FF                                    ;809D23|
                 ASL A                                           ;809D26|
@@ -6545,33 +6517,33 @@ color_809D14:
 ;  LoadPalCycleSceneData   [34 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    palCycleActiveMask, palCyclePeriod, palCycleTimer, palCycleFromIdx, palCycleToIdx, palCycleExtraListPtr
-;    reads:     zp_00
+;    reads:     
 ; --------------------------------------------------------
 LoadPalCycleSceneData:
-                LDA.W zp_00,Y                                   ;809D6A|800000
+                LDA.W $0000,Y                                   ;809D6A|800000
                 STA.W palCycleActiveMask                        ;809D6D|801935
                 INY                                             ;809D70|
                 INY                                             ;809D71|
                 LDX.W #$0000                                    ;809D72|
 
-         .loop: LDA.W zp_00,Y                                   ;809D75|800000
+         .loop: LDA.W $0000,Y                                   ;809D75|800000
                 AND.W #$00FF                                    ;809D78|
                 BEQ .skip                                       ;809D7B|809DAE
                 STA.W palCyclePeriod,X                          ;809D7D|801947
                 STA.W palCycleTimer,X                           ;809D80|801957
                 INY                                             ;809D83|
-                LDA.W zp_00,Y                                   ;809D84|800000
+                LDA.W $0000,Y                                   ;809D84|800000
                 AND.W #$00FF                                    ;809D87|
                 STA.W palCycleFromIdx,X                         ;809D8A|801967
                 INY                                             ;809D8D|
-                LDA.W zp_00,Y                                   ;809D8E|800000
+                LDA.W $0000,Y                                   ;809D8E|800000
                 AND.W #$00FF                                    ;809D91|
                 STA.W palCycleToIdx,X                           ;809D94|801977
                 INY                                             ;809D97|
                 TYA                                             ;809D98|
                 STA.W palCycleExtraListPtr,X                    ;809D99|801987
 
-        .loop2: LDA.W zp_00,Y                                   ;809D9C|800000
+        .loop2: LDA.W $0000,Y                                   ;809D9C|800000
                 CMP.W #$FFFF                                    ;809D9F|
                 BEQ +                                           ;809DA2|809DA8
                 INY                                             ;809DA4|
@@ -6593,12 +6565,12 @@ LoadPalCycleSceneData:
 ; --------------------------------------------------------
 ;  sub_809DB0   [12 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
-;    reads:     zp_00
+;    reads:     
 ; --------------------------------------------------------
 sub_809DB0:
                 LDY.W #$1A0A                                    ;809DB0|
 
-         .loop: LDA.W zp_00,Y                                   ;809DB3|800000
+         .loop: LDA.W $0000,Y                                   ;809DB3|800000
                 INC A                                           ;809DB6|
                 BEQ .skip                                       ;809DB7|809DC1
                 TYA                                             ;809DB9|
@@ -7038,7 +7010,7 @@ sub_809FF3:
 ;  SpawnScreenModeSprites   [37 ins, returns ?]
 ;    callers: SpawnPlayers
 ;    writes:    curObjIdx, zp_6C , zp_6E 
-;    reads:     zp_00, zp_02, zp_04, zp_06, zp_08, zp_0A ...
+;    reads:     ScreenModeSetupTable to ScreenModeSetupTable+$36
 ;    calls:     SpawnObject
 ;    operands: Y = index into ScreenModeSetupTable
 ;    Spawns the fixed decorative sprites used by non-gameplay screens (intro/password/Try-Again),
@@ -7048,11 +7020,11 @@ sub_809FF3:
 
 SpawnScreenModeSprites:
                 PHY                                             ;80A015|
-                LDA.W zp_00,Y                                   ;80A016|800000
+                LDA.W $0000,Y                                   ;80A016|800000
                 STA.B zp_6C                                     ;80A019|00006C
-                LDA.W zp_02,Y                                   ;80A01B|800002
+                LDA.W $0002,Y                                   ;80A01B|800002
                 STA.B zp_6E                                     ;80A01E|00006E
-                LDA.W zp_04,Y                                   ;80A020|800004
+                LDA.W $0004,Y                                   ;80A020|800004
                 ORA.W ram_19D5                                  ;80A023|8019D5
                 TAX                                             ;80A026|
                 LDY.W #$FFFF                                    ;80A027|
@@ -7061,11 +7033,11 @@ SpawnScreenModeSprites:
                 JSR.W SpawnObject                               ;80A02F|80EC56
                 PLY                                             ;80A032|
                 PHY                                             ;80A033|
-                LDA.W zp_06,Y                                   ;80A034|800006
+                LDA.W $0006,Y                                   ;80A034|800006
                 STA.B zp_6C                                     ;80A037|00006C
-                LDA.W zp_08,Y                                   ;80A039|800008
+                LDA.W $0008,Y                                   ;80A039|800008
                 STA.B zp_6E                                     ;80A03C|00006E
-                LDA.W zp_0A,Y                                   ;80A03E|80000A
+                LDA.W $000A,Y                                   ;80A03E|80000A
                 ORA.W ram_19D5                                  ;80A041|8019D5
                 TAX                                             ;80A044|
                 LDY.W #$FFFF                                    ;80A045|
@@ -7073,11 +7045,11 @@ SpawnScreenModeSprites:
                 LDA.W #$0000                                    ;80A04A|
                 JSR.W SpawnObject                               ;80A04D|80EC56
                 PLY                                             ;80A050|
-                LDA.W zp_0C,Y                                   ;80A051|80000C
+                LDA.W $000C,Y                                   ;80A051|80000C
                 STA.B zp_6C                                     ;80A054|00006C
-                LDA.W zp_0E,Y                                   ;80A056|80000E
+                LDA.W $000E,Y                                   ;80A056|80000E
                 STA.B zp_6E                                     ;80A059|00006E
-                LDA.W zp_10,Y                                   ;80A05B|800010
+                LDA.W decompSrcAddr,Y                           ;80A05B|800010
                 ORA.W ram_19D5                                  ;80A05E|8019D5
                 TAX                                             ;80A061|
                 LDY.W #$FFFF                                    ;80A062|
@@ -7186,13 +7158,13 @@ RunGameplayFrame_NoBlank:
 ;  sub_80A115   [39 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    gfxLoadedId, gfxLoadedBase
-;    reads:     zp_00, zp_02, zp_04, zp_05
+;    reads:     
 ;    calls:     DecompressGfxEntryToWram, WriteTileRectToVram
 ; --------------------------------------------------------
 sub_80A115:
                 LDX.W #$0000                                    ;80A115|
 
-         .loop: LDA.W zp_00,Y                                   ;80A118|800000
+         .loop: LDA.W $0000,Y                                   ;80A118|800000
                 CMP.W #$FFFF                                    ;80A11B|
                 BEQ .skip                                       ;80A11E|80A15D
                 PHX                                             ;80A120|
@@ -7203,13 +7175,13 @@ sub_80A115:
                 JSR.W DecompressGfxEntryToWram                  ;80A12B|80BCCD
                 PLY                                             ;80A12E|
                 PLX                                             ;80A12F|
-                LDA.W zp_02,Y                                   ;80A130|800002
+                LDA.W $0002,Y                                   ;80A130|800002
                 STA.W gfxLoadedBase,X                           ;80A133|800D29
                 PHA                                             ;80A136|
-                LDA.W zp_04,Y                                   ;80A137|800004
+                LDA.W $0004,Y                                   ;80A137|800004
                 AND.W #$00FF                                    ;80A13A|
                 PHA                                             ;80A13D|
-                LDA.W zp_05,Y                                   ;80A13E|800005
+                LDA.W $0005,Y                                   ;80A13E|800005
                 AND.W #$00FF                                    ;80A141|
                 PHA                                             ;80A144|
                 PEA.W Reset                                     ;80A145|808000
@@ -7238,7 +7210,7 @@ sub_80A115:
 ;  sub_80A160   [58 ins, returns RTS]
 ;    callers: ScreenReinitHdmaOff
 ;    writes:    zp_2E, zp_30, mulMultiplicand, mulMultiplierLo, gfxSetId, gfxSetByte3 ...
-;    reads:     zp_00, zp_02, zp_03, zp_04, zp_2E, zp_30 ...
+;    reads:     zp_2E, zp_30 ...
 ;    calls:     Mul8x16, GetGfxEntryPtr, DecompressGfxEntryToWram
 ; --------------------------------------------------------
 sub_80A160:
@@ -7248,18 +7220,18 @@ sub_80A160:
                 STA.B zp_30                                     ;80A168|000030
                 LDX.W #$0000                                    ;80A16A|
 
-         .loop: LDA.W zp_00,Y                                   ;80A16D|800000
+         .loop: LDA.W $0000,Y                                   ;80A16D|800000
                 CMP.W #$FFFF                                    ;80A170|
                 BEQ .skip2                                      ;80A173|80A1D2
                 PHX                                             ;80A175|
                 PHY                                             ;80A176|
                 PHA                                             ;80A177|
                 STA.W gfxSetId,X                                ;80A178|800C49
-                LDA.W zp_03,Y                                   ;80A17B|800003
+                LDA.W $0003,Y                                   ;80A17B|800003
                 AND.W #$00FF                                    ;80A17E|
                 STA.W gfxSetByte3,X                             ;80A181|800C69
                 STA.B mulMultiplicand                           ;80A184|0000AC
-                LDA.W zp_02,Y                                   ;80A186|800002
+                LDA.W $0002,Y                                   ;80A186|800002
                 AND.W #$00FF                                    ;80A189|
                 ASL A                                           ;80A18C|
                 ASL A                                           ;80A18D|
@@ -7270,7 +7242,7 @@ sub_80A160:
                 JSR.W Mul8x16                                   ;80A193|809152
                 LDA.B mulResult                                 ;80A196|0000B2
                 STA.W gfxSetFrameBytes,X                        ;80A198|800CC9
-                LDA.W zp_04,Y                                   ;80A19B|800004
+                LDA.W $0004,Y                                   ;80A19B|800004
                 AND.W #$00FF                                    ;80A19E|
                 BNE .skip                                       ;80A1A1|80A1B1
                 TXY                                             ;80A1A3|
@@ -12218,7 +12190,7 @@ DecompressGfxEntryToWram7E:
 ;          A clobbered.  DP is set to 0 for the call and restored.
 ;    Keep the destination inside one bank: if the running dest
 ;    pointer passes $FFFF it continues at (bank+1):$8000, not
-;    :$0000 (data_80F437 is $80 for every bank).  X/Y returned
+;    :$0000 (always8080tbl is $80 for every bank).  X/Y returned
 ;    follow the same rule.
 ;    Uses tmp32 and the 4KB LZ window at $7E:2000-$2FFF.
 ;    Every output byte is written to the dest AND to the window.
@@ -12256,7 +12228,7 @@ DecompressGfxEntryToWram:
          .skip: STA.B tmp32                                     ;80BCF5|000032
                 PLY                                             ;80BCF7|
                 INY                                             ;80BCF8|
-                LDA.W data_80F437,Y                             ;80BCF9|80F437
+                LDA.W always8080tbl,Y                           ;80BCF9|80F437
                 XBA                                             ;80BCFC|
                 AND.W #$FF00                                    ;80BCFD|
                 CLC                                             ;80BD00|
@@ -12339,146 +12311,139 @@ DecompressGfxEntryToVram:
 ;    A single 32-byte tile is 2 + 4*(1+8) = 38 bytes.
 ;
 ;    Bytes go out through StreamByteToVram in pairs, so keep the
-;    output size even.  Uses zp_10..zp_14, zp_1C..zp_26, zp_28,
-;    zp_29, zp_33, tmp32.
+;    output size even.
 ; --------------------------------------------------------
 DecompressToVram:
                 LDA.B $07,S                                     ;80BD26|S+0007
-                STA.B zp_10                                     ;80BD28|000010
+                STA.B decompSrcAddr                             ;80BD28|000010
                 LDA.B $09,S                                     ;80BD2A|S+0009
-                STA.B zp_12                                     ;80BD2C|000012
+                STA.B decompSrcBank                             ;80BD2C|000012
                 LDA.B $05,S                                     ;80BD2E|S+0005
                 STA.W VMADDL                                    ;80BD30|802116   ; set VRAM addr (low) for upcoming write
                 LDA.B $03,S                                     ;80BD33|S+0003
-                STA.B zp_20                                     ;80BD35|000020
-                STA.B zp_1C                                     ;80BD37|00001C
+                STA.B decompWindowSrcAddr                       ;80BD35|000020
+                STA.B decompWindowDestAddr                      ;80BD37|00001C
                 LDA.W #$007E                                    ;80BD39|
-                STA.B zp_22                                     ;80BD3C|000022
-                STA.B zp_1E                                     ;80BD3E|00001E
-                LDA.B [zp_10]                                   ;80BD40|000010
-                STA.B zp_14                                     ;80BD42|000014
-                INC.B zp_10                                     ;80BD44|000010
-                BNE .skip                                       ;80BD46|80BD55
-                INC.B zp_12                                     ;80BD48|000012
-                LDY.B zp_12                                     ;80BD4A|000012
-                LDA.W data_80F437,Y                             ;80BD4C|80F437
+                STA.B decompWindowSrcBank                       ;80BD3C|000022
+                STA.B decompWindowDestBank                      ;80BD3E|00001E
+                LDA.B [decompSrcAddr]                           ;80BD40|000010
+                STA.B decompCounter                             ;80BD42|000014
+                INC.B decompSrcAddr                             ;80BD44|000010
+                BNE +                                           ;80BD46|80BD55
+                INC.B decompSrcBank                             ;80BD48|000012
+                LDY.B decompSrcBank                             ;80BD4A|000012
+                LDA.W always8080tbl,Y                           ;80BD4C|80F437
                 XBA                                             ;80BD4F|
                 AND.W #$FF00                                    ;80BD50|
-                STA.B zp_10                                     ;80BD53|000010
+                STA.B decompSrcAddr                             ;80BD53|000010
 
-         .skip: SEP #$20                                        ;80BD55|
-                LDA.B [zp_10]                                   ;80BD57|000010
-                STA.B zp_15                                     ;80BD59|000015
+             +: SEP #$20                                        ;80BD55|
+                LDA.B [decompSrcAddr]                           ;80BD57|000010
+                STA.B decompCounterHi                           ;80BD59|000015
                 REP #$20                                        ;80BD5B|
-                INC.B zp_10                                     ;80BD5D|000010
-                BNE .skip2                                      ;80BD5F|80BD6E
-                INC.B zp_12                                     ;80BD61|000012
-                LDY.B zp_12                                     ;80BD63|000012
-                LDA.W data_80F437,Y                             ;80BD65|80F437
+                INC.B decompSrcAddr                             ;80BD5D|000010
+                BNE +                                           ;80BD5F|80BD6E
+                INC.B decompSrcBank                             ;80BD61|000012
+                LDY.B decompSrcBank                             ;80BD63|000012
+                LDA.W always8080tbl,Y                           ;80BD65|80F437
                 XBA                                             ;80BD68|
                 AND.W #$FF00                                    ;80BD69|
-                STA.B zp_10                                     ;80BD6C|000010
+                STA.B decompSrcAddr                             ;80BD6C|000010
 
-        .skip2: LDA.B zp_14                                     ;80BD6E|000014
+             +: LDA.B decompCounter                             ;80BD6E|000014
                 STA.W decompOutLen                              ;80BD70|8016A1
                 LDA.W #$0000                                    ;80BD73|
                 SEC                                             ;80BD76|
-                SBC.B zp_14                                     ;80BD77|000014
-                STA.B zp_14                                     ;80BD79|000014
+                SBC.B decompCounter                             ;80BD77|000014
+                STA.B decompCounter                             ;80BD79|000014
                 LDY.W #$0FFE                                    ;80BD7B|
                 LDA.W #$0000                                    ;80BD7E|
 
-         .loop: STA.B [zp_20],Y                                 ;80BD81|000020
+             -: STA.B [decompWindowSrcAddr],Y                   ;80BD81|000020
                 DEY                                             ;80BD83|
                 DEY                                             ;80BD84|
-                BPL .loop                                       ;80BD85|80BD81
+                BPL -                                           ;80BD85|80BD81
                 LDX.W #$1000                                    ;80BD87|
-                STZ.B zp_24                                     ;80BD8A|000024
+                STZ.B decompLzFlags                             ;80BD8A|000024
 
-; --------------------------------------------------------
-;  sub_80BD8C   [97 ins, returns RTS]
-;    callers: sub_80BD8C
-;    writes:    zp_10, zp_1C, zp_24, zp_26, tmp32, zp_33
-;    reads:     zp_03, zp_10, zp_12, zp_14, zp_1C, zp_20 ...
-;    calls:     StreamByteToVram, sub_80BD8C
-; --------------------------------------------------------
-sub_80BD8C:
-                LSR.B zp_24                                     ;80BD8C|000024
-                LDA.B zp_24                                     ;80BD8E|000024
+
+     .mainloop:
+                LSR.B decompLzFlags                             ;80BD8C|000024
+                LDA.B decompLzFlags                             ;80BD8E|000024
                 BIT.W #$0100                                    ;80BD90|
-                BNE .skip2                                      ;80BD93|80BDAF
-                LDA.B [zp_10]                                   ;80BD95|000010
-                INC.B zp_10                                     ;80BD97|000010
-                BNE .skip                                       ;80BD99|80BDAA
+                BNE .lz                                         ;80BD93|80BDAF
+                LDA.B [decompSrcAddr]                           ;80BD95|000010
+                INC.B decompSrcAddr                             ;80BD97|000010
+                BNE +                                           ;80BD99|80BDAA
                 PHA                                             ;80BD9B|
-                INC.B zp_12                                     ;80BD9C|000012
-                LDY.B zp_12                                     ;80BD9E|000012
-                LDA.W data_80F437,Y                             ;80BDA0|80F437
+                INC.B decompSrcBank                             ;80BD9C|000012
+                LDY.B decompSrcBank                             ;80BD9E|000012
+                LDA.W always8080tbl,Y                           ;80BDA0|80F437
                 XBA                                             ;80BDA3|
                 AND.W #$FF00                                    ;80BDA4|
-                STA.B zp_10                                     ;80BDA7|000010
+                STA.B decompSrcAddr                             ;80BDA7|000010
                 PLA                                             ;80BDA9|
 
-         .skip: ORA.W #$FF00                                    ;80BDAA|
-                STA.B zp_24                                     ;80BDAD|000024
+             +: ORA.W #$FF00                                    ;80BDAA|
+                STA.B decompLzFlags                             ;80BDAD|000024
 
-        .skip2: LSR A                                           ;80BDAF|
-                BCC .skip5                                      ;80BDB0|80BDE4
+           .lz: LSR A                                           ;80BDAF|
+                BCC .lzRun                                      ;80BDB0|80BDE4
                 SEP #$20                                        ;80BDB2|
-                LDA.B [zp_10]                                   ;80BDB4|000010
-                STA.B [zp_1C]                                   ;80BDB6|00001C
+                LDA.B [decompSrcAddr]                           ;80BDB4|000010
+                STA.B [decompWindowDestAddr]                    ;80BDB6|00001C
                 JSR.W StreamByteToVram                          ;80BDB8|80BE52
                 REP #$20                                        ;80BDBB|
-                INC.B zp_14                                     ;80BDBD|000014
-                BNE .skip3                                      ;80BDBF|80BDC5
+                INC.B decompCounter                             ;80BDBD|000014
+                BNE +                                           ;80BDBF|80BDC5
 
-         .loop: LDY.W decompOutLen                              ;80BDC1|8016A1
+         .exit: LDY.W decompOutLen                              ;80BDC1|8016A1
                 RTS                                             ;80BDC4|
 
 
-        .skip3: INC.B zp_10                                     ;80BDC5|000010
-                BNE .skip4                                      ;80BDC7|80BDD6
-                INC.B zp_12                                     ;80BDC9|000012
-                LDY.B zp_12                                     ;80BDCB|000012
-                LDA.W data_80F437,Y                             ;80BDCD|80F437
+             +: INC.B decompSrcAddr                             ;80BDC5|000010
+                BNE +                                           ;80BDC7|80BDD6
+                INC.B decompSrcBank                             ;80BDC9|000012
+                LDY.B decompSrcBank                             ;80BDCB|000012
+                LDA.W always8080tbl,Y                           ;80BDCD|80F437
                 XBA                                             ;80BDD0|
                 AND.W #$FF00                                    ;80BDD1|
-                STA.B zp_10                                     ;80BDD4|000010
+                STA.B decompSrcAddr                             ;80BDD4|000010
 
-        .skip4: INC.B zp_1C                                     ;80BDD6|00001C
+             +: INC.B decompWindowDestAddr                      ;80BDD6|00001C
                 DEX                                             ;80BDD8|
-                BNE sub_80BD8C                                  ;80BDD9|80BD8C
+                BNE .mainloop                                   ;80BDD9|80BD8C
                 LDX.W #$1000                                    ;80BDDB|
-                LDA.B zp_03,S                                   ;80BDDE|000003
-                STA.B zp_1C                                     ;80BDE0|00001C
-                BRA sub_80BD8C                                  ;80BDE2|80BD8C
+                LDA.B $03,S                                     ;80BDDE|000003
+                STA.B decompWindowDestAddr                      ;80BDE0|00001C
+                BRA .mainloop                                   ;80BDE2|80BD8C
 
 
-        .skip5: LDA.B [zp_10]                                   ;80BDE4|000010
+        .lzRun: LDA.B [decompSrcAddr]                           ;80BDE4|000010
                 STA.B tmp32                                     ;80BDE6|000032
-                INC.B zp_10                                     ;80BDE8|000010
-                BNE .skip6                                      ;80BDEA|80BDF9
-                INC.B zp_12                                     ;80BDEC|000012
-                LDY.B zp_12                                     ;80BDEE|000012
-                LDA.W data_80F437,Y                             ;80BDF0|80F437
+                INC.B decompSrcAddr                             ;80BDE8|000010
+                BNE +                                           ;80BDEA|80BDF9
+                INC.B decompSrcBank                             ;80BDEC|000012
+                LDY.B decompSrcBank                             ;80BDEE|000012
+                LDA.W always8080tbl,Y                           ;80BDF0|80F437
                 XBA                                             ;80BDF3|
                 AND.W #$FF00                                    ;80BDF4|
-                STA.B zp_10                                     ;80BDF7|000010
+                STA.B decompSrcAddr                             ;80BDF7|000010
 
-        .skip6: SEP #$20                                        ;80BDF9|
-                LDA.B [zp_10]                                   ;80BDFB|000010
-                STA.B zp_33                                     ;80BDFD|000033
+             +: SEP #$20                                        ;80BDF9|
+                LDA.B [decompSrcAddr]                           ;80BDFB|000010
+                STA.B tmp32Hi                                   ;80BDFD|000033
                 REP #$20                                        ;80BDFF|
-                INC.B zp_10                                     ;80BE01|000010
-                BNE .skip7                                      ;80BE03|80BE12
-                INC.B zp_12                                     ;80BE05|000012
-                LDY.B zp_12                                     ;80BE07|000012
-                LDA.W data_80F437,Y                             ;80BE09|80F437
+                INC.B decompSrcAddr                             ;80BE01|000010
+                BNE +                                           ;80BE03|80BE12
+                INC.B decompSrcBank                             ;80BE05|000012
+                LDY.B decompSrcBank                             ;80BE07|000012
+                LDA.W always8080tbl,Y                           ;80BE09|80F437
                 XBA                                             ;80BE0C|
                 AND.W #$FF00                                    ;80BE0D|
-                STA.B zp_10                                     ;80BE10|000010
+                STA.B decompSrcAddr                             ;80BE10|000010
 
-        .skip7: LDA.B tmp32                                     ;80BE12|000032
+             +: LDA.B tmp32                                     ;80BE12|000032
                 AND.W #$0FFF                                    ;80BE14|
                 TAY                                             ;80BE17|
                 LDA.B tmp32                                     ;80BE18|000032
@@ -12491,14 +12456,15 @@ sub_80BD8C:
                 ADC.W #$0003                                    ;80BE22|
                 STA.B zp_26                                     ;80BE25|000026
 
-        .loop2: SEP #$20                                        ;80BE27|
-                LDA.B [zp_20],Y                                 ;80BE29|000020
-                STA.B [zp_1C]                                   ;80BE2B|00001C
+       .lzLoop: SEP #$20                                        ;80BE27|
+                LDA.B [decompWindowSrcAddr],Y                   ;80BE29|000020
+                STA.B [decompWindowDestAddr]                    ;80BE2B|00001C
                 JSR.W StreamByteToVram                          ;80BE2D|80BE52
                 REP #$20                                        ;80BE30|
-                INC.B zp_14                                     ;80BE32|000014
-                BEQ .loop                                       ;80BE34|80BDC1
-                INC.B zp_1C                                     ;80BE36|00001C
+                INC.B decompCounter                             ;80BE32|000014
+                BEQ .exit                                       ;80BE34|80BDC1
+
+                INC.B decompWindowDestAddr                      ;80BE36|00001C
                 INY                                             ;80BE38|
                 CPY.W #$1000                                    ;80BE39|
                 BCC +                                           ;80BE3C|80BE41
@@ -12507,12 +12473,12 @@ sub_80BD8C:
              +: DEX                                             ;80BE41|
                 BNE +                                           ;80BE42|80BE4B
                 LDX.W #$1000                                    ;80BE44|
-                LDA.B zp_03,S                                   ;80BE47|000003
-                STA.B zp_1C                                     ;80BE49|00001C
+                LDA.B $03,S                                     ;80BE47|000003
+                STA.B decompWindowDestAddr                      ;80BE49|00001C
 
              +: DEC.B zp_26                                     ;80BE4B|000026
-                BNE .loop2                                      ;80BE4D|80BE27
-                JMP.W sub_80BD8C                                ;80BE4F|80BD8C
+                BNE .lzLoop                                     ;80BE4D|80BE27
+                JMP.W .mainLoop                                 ;80BE4F|80BD8C
 
 
 ; --------------------------------------------------------
@@ -12553,185 +12519,170 @@ StreamByteToVram:
 ;    Y (register, on entry) = dest bank.
 ;    OUT:  Y = bytes output.
 ;    Same stream format as DecompressToVram.
-;    Each output byte is written to dest [zp_18] and to the
-;    window [zp_1C].  Source and dest pointers rebase to $8000
-;    when they cross a bank boundary (data_80F437).
+;    Each output byte is written to dest [decompDestAddr] and to the
+;    window [decompWindowDestAddr].Source and dest pointers rebase to $8000
+;    when they cross a bank boundary (always8080tbl).
 ;
 ;    Mod note: the INSERT block that clears gameModeFlags
 ;    (when modFlags bit 0 and gameModeFlags bit 0 are set) sits
 ;    on the fall-through path taken when the last output byte
 ;    was a LITERAL.  When the stream ends on a match, the code
-;    jumps to sub_80BF04, past the INSERT block, so the hook
+;    jumps to .exit, past the INSERT block, so the hook
 ;    does not run.
 ; --------------------------------------------------------
 DecompressToWram:
                 LDA.B $07,S                                     ;80BE69|S+0007
-                STA.B zp_10                                     ;80BE6B|000010
+                STA.B decompSrcAddr                             ;80BE6B|000010
                 LDA.B $09,S                                     ;80BE6D|S+0009
-                STA.B zp_12                                     ;80BE6F|000012
+                STA.B decompSrcBank                             ;80BE6F|000012
                 LDA.B $05,S                                     ;80BE71|S+0005
-                STA.B zp_18                                     ;80BE73|000018
-                STY.B zp_1A                                     ;80BE75|00001A
+                STA.B decompDestAddr                            ;80BE73|000018
+                STY.B decompDestBank                            ;80BE75|00001A
                 LDA.B $03,S                                     ;80BE77|S+0003
-                STA.B zp_20                                     ;80BE79|000020
-                STA.B zp_1C                                     ;80BE7B|00001C
+                STA.B decompWindowSrcAddr                       ;80BE79|000020
+                STA.B decompWindowDestAddr                      ;80BE7B|00001C
                 LDA.W #$007E                                    ;80BE7D|
-                STA.B zp_22                                     ;80BE80|000022
-                STA.B zp_1E                                     ;80BE82|00001E
-                LDA.B [zp_10]                                   ;80BE84|000010
-                STA.B zp_14                                     ;80BE86|000014
-                INC.B zp_10                                     ;80BE88|000010
-                BNE .skip                                       ;80BE8A|80BE99
-                INC.B zp_12                                     ;80BE8C|000012
-                LDY.B zp_12                                     ;80BE8E|000012
-                LDA.W data_80F437,Y                             ;80BE90|80F437
+                STA.B decompWindowSrcBank                       ;80BE80|000022
+                STA.B decompWindowDestBank                      ;80BE82|00001E
+                LDA.B [decompSrcAddr]                           ;80BE84|000010
+                STA.B decompCounter                             ;80BE86|000014
+                INC.B decompSrcAddr                             ;80BE88|000010
+                BNE +                                           ;80BE8A|80BE99
+                INC.B decompSrcBank                             ;80BE8C|000012
+                LDY.B decompSrcBank                             ;80BE8E|000012
+                LDA.W always8080tbl,Y                           ;80BE90|80F437
                 XBA                                             ;80BE93|
                 AND.W #$FF00                                    ;80BE94|
-                STA.B zp_10                                     ;80BE97|000010
+                STA.B decompSrcAddr                             ;80BE97|000010
 
-         .skip: SEP #$20                                        ;80BE99|
-                LDA.B [zp_10]                                   ;80BE9B|000010
-                STA.B zp_15                                     ;80BE9D|000015
+             +: SEP #$20                                        ;80BE99|
+                LDA.B [decompSrcAddr]                           ;80BE9B|000010
+                STA.B decompCounterHi                           ;80BE9D|000015
                 REP #$20                                        ;80BE9F|
-                INC.B zp_10                                     ;80BEA1|000010
-                BNE .skip2                                      ;80BEA3|80BEB2
-                INC.B zp_12                                     ;80BEA5|000012
-                LDY.B zp_12                                     ;80BEA7|000012
-                LDA.W data_80F437,Y                             ;80BEA9|80F437
+                INC.B decompSrcAddr                             ;80BEA1|000010
+                BNE +                                           ;80BEA3|80BEB2
+                INC.B decompSrcBank                             ;80BEA5|000012
+                LDY.B decompSrcBank                             ;80BEA7|000012
+                LDA.W always8080tbl,Y                           ;80BEA9|80F437
                 XBA                                             ;80BEAC|
                 AND.W #$FF00                                    ;80BEAD|
-                STA.B zp_10                                     ;80BEB0|000010
+                STA.B decompSrcAddr                             ;80BEB0|000010
 
-        .skip2: LDA.B zp_14                                     ;80BEB2|000014
+             +: LDA.B decompCounter                             ;80BEB2|000014
                 STA.W decompOutLen                              ;80BEB4|8016A1
                 LDA.W #$0000                                    ;80BEB7|
                 SEC                                             ;80BEBA|
-                SBC.B zp_14                                     ;80BEBB|000014
-                STA.B zp_14                                     ;80BEBD|000014
+                SBC.B decompCounter                             ;80BEBB|000014
+                STA.B decompCounter                             ;80BEBD|000014
                 LDY.W #$0FFE                                    ;80BEBF|
                 LDA.W #$0000                                    ;80BEC2|
 
-         .loop: STA.B [zp_20],Y                                 ;80BEC5|000020
+             -: STA.B [decompWindowSrcAddr],Y                   ;80BEC5|000020
                 DEY                                             ;80BEC7|
                 DEY                                             ;80BEC8|
-                BPL .loop                                       ;80BEC9|80BEC5
+                BPL -                                           ;80BEC9|80BEC5
                 LDX.W #$1000                                    ;80BECB|
-                STZ.B zp_24                                     ;80BECE|000024
+                STZ.B decompLzFlags                             ;80BECE|000024
 
-; --------------------------------------------------------
-;  loc_80BED0   [26 ins, returns ?]
-;    callers: sub_80BF04
-;    writes:    zp_10, zp_18, zp_1C, zp_24
-;    reads:     zp_10, zp_12, zp_14, zp_24
-; --------------------------------------------------------
-loc_80BED0:
-                LSR.B zp_24                                     ;80BED0|000024
-                LDA.B zp_24                                     ;80BED2|000024
+     .mainloop:
+                LSR.B decompLzFlags                             ;80BED0|000024
+                LDA.B decompLzFlags                             ;80BED2|000024
                 BIT.W #$0100                                    ;80BED4|
-                BNE .skip2                                      ;80BED7|80BEF3
-                LDA.B [zp_10]                                   ;80BED9|000010
-                INC.B zp_10                                     ;80BEDB|000010
-                BNE .skip                                       ;80BEDD|80BEEE
+                BNE .lz                                         ;80BED7|80BEF3
+                LDA.B [decompSrcAddr]                           ;80BED9|000010
+                INC.B decompSrcAddr                             ;80BEDB|000010
+                BNE +                                           ;80BEDD|80BEEE
                 PHA                                             ;80BEDF|
-                INC.B zp_12                                     ;80BEE0|000012
-                LDY.B zp_12                                     ;80BEE2|000012
-                LDA.W data_80F437,Y                             ;80BEE4|80F437
+                INC.B decompSrcBank                             ;80BEE0|000012
+                LDY.B decompSrcBank                             ;80BEE2|000012
+                LDA.W always8080tbl,Y                           ;80BEE4|80F437
                 XBA                                             ;80BEE7|
                 AND.W #$FF00                                    ;80BEE8|
-                STA.B zp_10                                     ;80BEEB|000010
+                STA.B decompSrcAddr                             ;80BEEB|000010
                 PLA                                             ;80BEED|
 
-         .skip: ORA.W #$FF00                                    ;80BEEE|
-                STA.B zp_24                                     ;80BEF1|000024
+             +: ORA.W #$FF00                                    ;80BEEE|
+                STA.B decompLzFlags                             ;80BEF1|000024
 
-        .skip2: LSR A                                           ;80BEF3|
-                BCC loc_80BF38                                  ;80BEF4|80BF38
+           .lz: LSR A                                           ;80BEF3|
+                BCC .lzRun                                      ;80BEF4|80BF38
                 SEP #$20                                        ;80BEF6|
-                LDA.B [zp_10]                                   ;80BEF8|000010
-                STA.B [zp_18]                                   ;80BEFA|000018
-                STA.B [zp_1C]                                   ;80BEFC|00001C
+                LDA.B [decompSrcAddr]                           ;80BEF8|000010
+                STA.B [decompDestAddr]                          ;80BEFA|000018
+                STA.B [decompWindowDestAddr]                    ;80BEFC|00001C
                 REP #$20                                        ;80BEFE|
-                INC.B zp_14                                     ;80BF00|000014
-                BNE loc_80BF08                                  ;80BF02|80BF08
+                INC.B decompCounter                             ;80BF00|000014
+                BNE +                                           ;80BF02|80BF08
 
 
                 LDA.W modFlags                                  ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
-                BEQ sub_80BF04                                  ;INSERT|
+                BEQ .exit                                       ;INSERT|
                 LDA.W gameModeFlags                             ;INSERT|
                 BIT.W #$0001                                    ;INSERT|
-                BEQ sub_80BF04                                  ;INSERT|
+                BEQ .exit                                       ;INSERT|
                 LDA.W #$0000                                    ;INSERT|
                 STA.W gameModeFlags                             ;INSERT|
 
-; --------------------------------------------------------
-;  sub_80BF04   [90 ins, returns RTS]
-;    callers: sub_80BF04
-;    writes:    zp_10, zp_18, zp_1C, zp_26, tmp32, zp_33
-;    reads:     zp_03, zp_10, zp_12, zp_14, zp_18, zp_1A ...
-;    calls:     sub_80BF04, loc_80BED0
-; --------------------------------------------------------
-sub_80BF04:
-                LDY.W decompOutLen                              ;80BF04|8016A1
+         .exit: LDY.W decompOutLen                              ;80BF04|8016A1
                 RTS                                             ;80BF07|
 
 
-loc_80BF08:
-                INC.B zp_10                                     ;80BF08|000010
-                BNE .skip                                       ;80BF0A|80BF19
+             +: INC.B decompSrcAddr                             ;80BF08|000010
+                BNE +                                           ;80BF0A|80BF19
 
-                INC.B zp_12                                     ;80BF0C|000012  ; Bank Check: increment bank if we hit a bank boundry
-                LDY.B zp_12                                     ;80BF0E|000012
-                LDA.W data_80F437,Y                             ;80BF10|80F437
+                INC.B decompSrcBank                             ;80BF0C|000012  ; Bank Check: increment bank if we hit a bank boundry
+                LDY.B decompSrcBank                             ;80BF0E|000012
+                LDA.W always8080tbl,Y                           ;80BF10|80F437
                 XBA                                             ;80BF13|
                 AND.W #$FF00                                    ;80BF14|
-                STA.B zp_10                                     ;80BF17|000010
+                STA.B decompSrcAddr                             ;80BF17|000010
 
-         .skip: INC.B zp_18                                     ;80BF19|000018
-                BNE .skip2                                      ;80BF1B|80BF2A
+             +: INC.B decompDestAddr                            ;80BF19|000018
+                BNE +                                           ;80BF1B|80BF2A
 
-                INC.B zp_1A                                     ;80BF1D|00001A ; Bank Check: increment bank if we hit a bank boundry
-                LDY.B zp_1A                                     ;80BF1F|00001A
-                LDA.W data_80F437,Y                             ;80BF21|80F437
+                INC.B decompDestBank                            ;80BF1D|00001A ; Bank Check: increment bank if we hit a bank boundry
+                LDY.B decompDestBank                            ;80BF1F|00001A
+                LDA.W always8080tbl,Y                           ;80BF21|80F437
                 XBA                                             ;80BF24|
                 AND.W #$FF00                                    ;80BF25|
-                STA.B zp_18                                     ;80BF28|000018
+                STA.B decompDestAddr                            ;80BF28|000018
 
-        .skip2: INC.B zp_1C                                     ;80BF2A|00001C
+             +: INC.B decompWindowDestAddr                      ;80BF2A|00001C
                 DEX                                             ;80BF2C|
-                BNE loc_80BED0                                  ;80BF2D|80BED0
+                BNE .mainloop                                   ;80BF2D|80BED0
                 LDX.W #$1000                                    ;80BF2F|
-                LDA.B zp_03,S                                   ;80BF32|000003
-                STA.B zp_1C                                     ;80BF34|00001C
-                BRA loc_80BED0                                  ;80BF36|80BED0
+                LDA.B $03,S                                     ;80BF32|000003
+                STA.B decompWindowDestAddr                      ;80BF34|00001C
+                BRA .mainloop                                   ;80BF36|80BED0
 
 
-loc_80BF38:
-                LDA.B [zp_10]                                   ;80BF38|000010
+        .lzRun:
+                LDA.B [decompSrcAddr]                           ;80BF38|000010
                 STA.B tmp32                                     ;80BF3A|000032
-                INC.B zp_10                                     ;80BF3C|000010
-                BNE .skip                                       ;80BF3E|80BF4D
-                INC.B zp_12                                     ;80BF40|000012
-                LDY.B zp_12                                     ;80BF42|000012
-                LDA.W data_80F437,Y                             ;80BF44|80F437
+                INC.B decompSrcAddr                             ;80BF3C|000010
+                BNE +                                           ;80BF3E|80BF4D
+                INC.B decompSrcBank                             ;80BF40|000012
+                LDY.B decompSrcBank                             ;80BF42|000012
+                LDA.W always8080tbl,Y                           ;80BF44|80F437
                 XBA                                             ;80BF47|
                 AND.W #$FF00                                    ;80BF48|
-                STA.B zp_10                                     ;80BF4B|000010
+                STA.B decompSrcAddr                             ;80BF4B|000010
 
-         .skip: SEP #$20                                        ;80BF4D|
-                LDA.B [zp_10]                                   ;80BF4F|000010
-                STA.B zp_33                                     ;80BF51|000033
+             +: SEP #$20                                        ;80BF4D|
+                LDA.B [decompSrcAddr]                           ;80BF4F|000010
+                STA.B tmp32Hi                                   ;80BF51|000033
                 REP #$20                                        ;80BF53|
-                INC.B zp_10                                     ;80BF55|000010
-                BNE .skip2                                      ;80BF57|80BF66
-                INC.B zp_12                                     ;80BF59|000012
-                LDY.B zp_12                                     ;80BF5B|000012
-                LDA.W data_80F437,Y                             ;80BF5D|80F437
+                INC.B decompSrcAddr                             ;80BF55|000010
+                BNE +                                           ;80BF57|80BF66
+                INC.B decompSrcBank                             ;80BF59|000012
+                LDY.B decompSrcBank                             ;80BF5B|000012
+                LDA.W always8080tbl,Y                           ;80BF5D|80F437
                 XBA                                             ;80BF60|
                 AND.W #$FF00                                    ;80BF61|
-                STA.B zp_10                                     ;80BF64|000010
+                STA.B decompSrcAddr                             ;80BF64|000010
 
-        .skip2: LDA.B tmp32                                     ;80BF66|000032
+             +: LDA.B tmp32                                     ;80BF66|000032
                 AND.W #$0FFF                                    ;80BF68|
                 TAY                                             ;80BF6B|
                 LDA.B tmp32                                     ;80BF6C|000032
@@ -12744,28 +12695,28 @@ loc_80BF38:
                 ADC.W #$0003                                    ;80BF76|
                 STA.B zp_26                                     ;80BF79|000026
 
-         .loop: SEP #$20                                        ;80BF7B|
-                LDA.B [zp_20],Y                                 ;80BF7D|000020
-                STA.B [zp_18]                                   ;80BF7F|000018
-                STA.B [zp_1C]                                   ;80BF81|00001C
+       .lzLoop: SEP #$20                                        ;80BF7B|
+                LDA.B [decompWindowSrcAddr],Y                   ;80BF7D|000020
+                STA.B [decompDestAddr]                          ;80BF7F|000018
+                STA.B [decompWindowDestAddr]                    ;80BF81|00001C
                 REP #$20                                        ;80BF83|
-                INC.B zp_14                                     ;80BF85|000014
+                INC.B decompCounter                             ;80BF85|000014
                 BNE +                                           ;80BF87|80BF8C
-                JMP.W sub_80BF04                                ;80BF89|80BF04
+                JMP.W .exit                                     ;80BF89|80BF04
 
 
-             +: INC.B zp_18                                     ;80BF8C|000018
-                BNE .skip3                                      ;80BF8E|80BF9F
+             +: INC.B decompDestAddr                            ;80BF8C|000018
+                BNE +                                           ;80BF8E|80BF9F
                 PHY                                             ;80BF90|
-                INC.B zp_1A                                     ;80BF91|00001A
-                LDY.B zp_1A                                     ;80BF93|00001A
-                LDA.W data_80F437,Y                             ;80BF95|80F437
+                INC.B decompDestBank                            ;80BF91|00001A
+                LDY.B decompDestBank                            ;80BF93|00001A
+                LDA.W always8080tbl,Y                           ;80BF95|80F437
                 XBA                                             ;80BF98|
                 AND.W #$FF00                                    ;80BF99|
-                STA.B zp_18                                     ;80BF9C|000018
+                STA.B decompDestAddr                            ;80BF9C|000018
                 PLY                                             ;80BF9E|
 
-        .skip3: INC.B zp_1C                                     ;80BF9F|00001C
+             +: INC.B decompWindowDestAddr                      ;80BF9F|00001C
                 INY                                             ;80BFA1|
                 CPY.W #$1000                                    ;80BFA2|
                 BCC +                                           ;80BFA5|80BFAA
@@ -12774,12 +12725,12 @@ loc_80BF38:
              +: DEX                                             ;80BFAA|
                 BNE +                                           ;80BFAB|80BFB4
                 LDX.W #$1000                                    ;80BFAD|
-                LDA.B zp_03,S                                   ;80BFB0|000003
-                STA.B zp_1C                                     ;80BFB2|00001C
+                LDA.B $03,S                                     ;80BFB0|000003
+                STA.B decompWindowDestAddr                      ;80BFB2|00001C
 
              +: DEC.B zp_26                                     ;80BFB4|000026
-                BNE .loop                                       ;80BFB6|80BF7B
-                JMP.W loc_80BED0                                ;80BFB8|80BED0
+                BNE .lzLoop                                     ;80BFB6|80BF7B
+                JMP.W .mainLoop                                 ;80BFB8|80BED0
 
 
 ; --------------------------------------------------------
@@ -15898,8 +15849,8 @@ Op_SetBackdropRGB2:
 ; --------------------------------------------------------
 ;  Op_ClearBackdrop   [133 ins, returns RTS]
 ;    callers: DialogBox_TriggerGate, selectMenuHandler
-;    writes:    zp_00, tmp32, vmAcc, backdropColorR, backdropColorG, backdropColorB ...
-;    reads:     zp_00, tmp32, curObjIdx, scriptPC, vmAcc, oamSrcAttr ...
+;    writes:    tmp32, vmAcc, backdropColorR, backdropColorG, backdropColorB ...
+;    reads:     tmp32, curObjIdx, scriptPC, vmAcc, oamSrcAttr ...
 ;    calls:     hwmath_809011, VM_GetRandom, SetupCgramGpDma, Op_SubAcc_Fld
 ; --------------------------------------------------------
 ;--------------------------------------------------------------
@@ -16031,7 +15982,7 @@ Op_LoadAcc_Ram:
                 INY                                             ;80D005|
                 INY                                             ;80D006|
                 TAX                                             ;80D007|
-                LDA.B zp_00,X                                   ;80D008|000000
+                LDA.B $0000,X                                   ;80D008|000000
                 STA.B vmAcc                                     ;80D00A|00008E
                 RTS                                             ;80D00C|
 
@@ -16133,7 +16084,7 @@ Op_StoreAcc_Ram:
                 INY                                             ;80D059|
                 TAX                                             ;80D05A|
                 LDA.B vmAcc                                     ;80D05B|00008E
-                STA.B zp_00,X                                   ;80D05D|000000
+                STA.B $0000,X                                   ;80D05D|000000
                 RTS                                             ;80D05F|
 
 
@@ -16227,8 +16178,8 @@ Op_AddAcc_Ram_Facing:
 ; --------------------------------------------------------
 ;  Op_AddAcc_Ram   [14 ins, returns RTS]
 ;    callers: Op_SubAcc_Fld
-;    writes:    zp_00
-;    reads:     zp_00, curObjIdx, scriptPC, vmAcc, objFlags
+;    writes:    
+;    reads:     curObjIdx, scriptPC, vmAcc, objFlags
 ;    calls:     Op_SubAcc_TFld
 ; --------------------------------------------------------
 ;--------------------------------------------------------------
@@ -16241,10 +16192,10 @@ Op_AddAcc_Ram:
                 INY                                             ;80D0B2|
                 INY                                             ;80D0B3|
                 TAX                                             ;80D0B4|
-                LDA.B zp_00,X                                   ;80D0B5|000000
+                LDA.B $0000,X                                   ;80D0B5|000000
                 CLC                                             ;80D0B7|
                 ADC.B vmAcc                                     ;80D0B8|00008E
-                STA.B zp_00,X                                   ;80D0BA|000000
+                STA.B $0000,X                                   ;80D0BA|000000
                 RTS                                             ;80D0BC|
 
 
@@ -16347,8 +16298,8 @@ Op_SubAcc_Ram_Facing:
 ; --------------------------------------------------------
 ;  Op_SubAcc_Ram   [14 ins, returns RTS]
 ;    callers: Op_AddAcc_Fld
-;    writes:    zp_00
-;    reads:     zp_00, curObjIdx, scriptPC, vmAcc, objFlags
+;    writes:    
+;    reads:     curObjIdx, scriptPC, vmAcc, objFlags
 ;    calls:     Op_AddAcc_TFld
 ; --------------------------------------------------------
 ;--------------------------------------------------------------
@@ -16361,10 +16312,10 @@ Op_SubAcc_Ram:
                 INY                                             ;80D118|
                 INY                                             ;80D119|
                 TAX                                             ;80D11A|
-                LDA.B zp_00,X                                   ;80D11B|000000
+                LDA.B $0000,X                                   ;80D11B|000000
                 SEC                                             ;80D11D|
                 SBC.B vmAcc                                     ;80D11E|00008E
-                STA.B zp_00,X                                   ;80D120|000000
+                STA.B $0000,X                                   ;80D120|000000
                 RTS                                             ;80D122|
 
 
@@ -16386,8 +16337,8 @@ Op_SubAcc_TFld_Facing:
 ;    callers: Op_AddAcc_Ram
 ;    reads HW:  RDMPYL
 ;    writes HW: WRMPYA, WRMPYB
-;    writes:    zp_00, tmp32, tmp34, tmp36, refillSaveX, refillSaveY ...
-;    reads:     zp_00, tmp32, tmp34, tmp36, refillSaveX, refillSaveY ...
+;    writes:    tmp32, tmp34, tmp36, refillSaveX, refillSaveY ...
+;    reads:     tmp32, tmp34, tmp36, refillSaveX, refillSaveY ...
 ;    calls:     VM_GetOperandImm, VM_GetOperandFld, VM_GetOperandRam, VM_GetOperandTFld, VM_GetRandom, VM_TestBit_Imm, +26 more
 ; --------------------------------------------------------
 ;--------------------------------------------------------------
@@ -16442,9 +16393,9 @@ Op_AndAcc_Ram:
                 INY                                             ;80D164|
                 INY                                             ;80D165|
                 TAX                                             ;80D166|
-                LDA.B zp_00,X                                   ;80D167|000000
+                LDA.B $0000,X                                   ;80D167|000000
                 AND.B vmAcc                                     ;80D169|00008E
-                STA.B zp_00,X                                   ;80D16B|000000
+                STA.B $0000,X                                   ;80D16B|000000
                 RTS                                             ;80D16D|
 
 
@@ -16499,9 +16450,9 @@ Op_OrAcc_Ram:
                 INY                                             ;80D1A1|
                 INY                                             ;80D1A2|
                 TAX                                             ;80D1A3|
-                LDA.B zp_00,X                                   ;80D1A4|000000
+                LDA.B $0000,X                                   ;80D1A4|000000
                 ORA.B vmAcc                                     ;80D1A6|00008E
-                STA.B zp_00,X                                   ;80D1A8|000000
+                STA.B $0000,X                                   ;80D1A8|000000
                 RTS                                             ;80D1AA|
 
 
@@ -16556,9 +16507,9 @@ Op_XorAcc_Ram:
                 INY                                             ;80D1DE|
                 INY                                             ;80D1DF|
                 TAX                                             ;80D1E0|
-                LDA.B zp_00,X                                   ;80D1E1|000000
+                LDA.B $0000,X                                   ;80D1E1|000000
                 EOR.B vmAcc                                     ;80D1E3|00008E
-                STA.B zp_00,X                                   ;80D1E5|000000
+                STA.B $0000,X                                   ;80D1E5|000000
                 RTS                                             ;80D1E7|
 
 
@@ -17482,10 +17433,10 @@ Op_SetBitFromAcc_Ram:
                 INY                                             ;80D506|
                 INY                                             ;80D507|
                 TAX                                             ;80D508|
-                LDA.B zp_00,X                                   ;80D509|000000
+                LDA.B $0000,X                                   ;80D509|000000
                 AND.B tmp32                                     ;80D50B|000032
                 ORA.B vmAcc                                     ;80D50D|00008E
-                STA.B zp_00,X                                   ;80D50F|000000
+                STA.B $0000,X                                   ;80D50F|000000
                 RTS                                             ;80D511|
 
 
@@ -17572,9 +17523,9 @@ Op_AndBitAcc_Ram:
                 INY                                             ;80D57C|
                 INY                                             ;80D57D|
                 TAX                                             ;80D57E|
-                LDA.B zp_00,X                                   ;80D57F|000000
+                LDA.B $0000,X                                   ;80D57F|000000
                 AND.B vmAcc                                     ;80D581|00008E
-                STA.B zp_00,X                                   ;80D583|000000
+                STA.B $0000,X                                   ;80D583|000000
                 RTS                                             ;80D585|
 
 
@@ -17657,9 +17608,9 @@ Op_XorBitAcc_Ram:
                 INY                                             ;80D5E9|
                 INY                                             ;80D5EA|
                 TAX                                             ;80D5EB|
-                LDA.B zp_00,X                                   ;80D5EC|000000
+                LDA.B $0000,X                                   ;80D5EC|000000
                 EOR.B vmAcc                                     ;80D5EE|00008E
-                STA.B zp_00,X                                   ;80D5F0|000000
+                STA.B $0000,X                                   ;80D5F0|000000
                 RTS                                             ;80D5F2|
 
 
@@ -17741,9 +17692,9 @@ Op_OrBitAcc_Ram:
                 INY                                             ;80D656|
                 INY                                             ;80D657|
                 TAX                                             ;80D658|
-                LDA.B zp_00,X                                   ;80D659|000000
+                LDA.B $0000,X                                   ;80D659|000000
                 ORA.B vmAcc                                     ;80D65B|00008E
-                STA.B zp_00,X                                   ;80D65D|000000
+                STA.B $0000,X                                   ;80D65D|000000
                 RTS                                             ;80D65F|
 
 
@@ -19210,7 +19161,7 @@ VM_TestBit_Fld:
 ; --------------------------------------------------------
 ;  VM_TestBit_Ram   [14 ins, returns RTS]
 ;    callers: Op_SubAcc_TFld
-;    reads:     zp_00, scriptPC
+;    reads:     scriptPC
 ; --------------------------------------------------------
 VM_TestBit_Ram:
                 LDA.B [scriptPC],Y                              ;80DC97|000070
@@ -19221,7 +19172,7 @@ VM_TestBit_Ram:
                 INY                                             ;80DCA0|
                 INY                                             ;80DCA1|
                 TAX                                             ;80DCA2|
-                LDA.B zp_00,X                                   ;80DCA3|000000
+                LDA.B $0000,X                                   ;80DCA3|000000
                 PLX                                             ;80DCA5|
                 AND.W data_X_to_Mask_16,X                       ;80DCA6|80F3F7
                 BEQ .exit                                       ;80DCA9|80DCAE
@@ -19318,14 +19269,14 @@ VM_GetOperandFld:
 ; --------------------------------------------------------
 ;  VM_GetOperandRam   [6 ins, returns RTS]
 ;    callers: Op_SubAcc_TFld
-;    reads:     zp_00, scriptPC
+;    reads:     scriptPC
 ; --------------------------------------------------------
 VM_GetOperandRam:
                 LDA.B [scriptPC],Y                              ;80DD00|000070
                 INY                                             ;80DD02|
                 INY                                             ;80DD03|
                 TAX                                             ;80DD04|
-                LDA.B zp_00,X                                   ;80DD05|000000
+                LDA.B $0000,X                                   ;80DD05|000000
                 RTS                                             ;80DD07|
 
 
@@ -19360,7 +19311,7 @@ VM_SetOperandByType_Shr3:
 ; --------------------------------------------------------
 ;  VM_SetOperandByType   [35 ins, returns RTS]
 ;    callers: Op_SubAcc_TFld
-;    writes:    zp_00, objBoxTop
+;    writes:    objBoxTop
 ;    reads:     curObjIdx, scriptPC, objTarget
 ;    calls:     VM_SetOperandTable
 ; --------------------------------------------------------
@@ -19396,7 +19347,7 @@ VM_SetOperandTable:
                 INY                                             ;80DD49|
                 TAX                                             ;80DD4A|
                 PLA                                             ;80DD4B|
-                STA.B zp_00,X                                   ;80DD4C|000000
+                STA.B $0000,X                                   ;80DD4C|000000
                 RTS                                             ;80DD4E|
 
 
@@ -21311,134 +21262,136 @@ DmaWramStagingUpload:
          .loop: PHX                                             ;80E636|
                 LDY.B zp_2A                                     ;80E637|00002A
                 LDX.B zp_2E                                     ;80E639|00002E
-                LDA.W zp_00,Y                                   ;80E63B|7E0000
-                STA.W zp_00,X                                   ;80E63E|7E0000
-                LDA.W zp_02,Y                                   ;80E641|7E0002
-                STA.W zp_02,X                                   ;80E644|7E0002
-                LDA.W zp_04,Y                                   ;80E647|7E0004
-                STA.W zp_04,X                                   ;80E64A|7E0004
-                LDA.W zp_06,Y                                   ;80E64D|7E0006
-                STA.W zp_06,X                                   ;80E650|7E0006
-                LDA.W zp_08,Y                                   ;80E653|7E0008
-                STA.W zp_08,X                                   ;80E656|7E0008
-                LDA.W zp_0A,Y                                   ;80E659|7E000A
-                STA.W zp_0A,X                                   ;80E65C|7E000A
-                LDA.W zp_0C,Y                                   ;80E65F|7E000C
-                STA.W zp_0C,X                                   ;80E662|7E000C
-                LDA.W zp_0E,Y                                   ;80E665|7E000E
-                STA.W zp_0E,X                                   ;80E668|7E000E
-                LDA.W zp_10,Y                                   ;80E66B|7E0010
-                STA.W zp_10,X                                   ;80E66E|7E0010
-                LDA.W zp_12,Y                                   ;80E671|7E0012
-                STA.W zp_12,X                                   ;80E674|7E0012
-                LDA.W zp_14,Y                                   ;80E677|7E0014
-                STA.W zp_14,X                                   ;80E67A|7E0014
-                LDA.W zp_16,Y                                   ;80E67D|7E0016
-                STA.W zp_16,X                                   ;80E680|7E0016
-                LDA.W zp_18,Y                                   ;80E683|7E0018
-                STA.W zp_18,X                                   ;80E686|7E0018
-                LDA.W zp_1A,Y                                   ;80E689|7E001A
-                STA.W zp_1A,X                                   ;80E68C|7E001A
-                LDA.W zp_1C,Y                                   ;80E68F|7E001C
-                STA.W zp_1C,X                                   ;80E692|7E001C
-                LDA.W zp_1E,Y                                   ;80E695|7E001E
-                STA.W zp_1E,X                                   ;80E698|7E001E
-                LDA.W zp_20,Y                                   ;80E69B|7E0020
-                STA.W zp_20,X                                   ;80E69E|7E0020
-                LDA.W zp_22,Y                                   ;80E6A1|7E0022
-                STA.W zp_22,X                                   ;80E6A4|7E0022
-                LDA.W zp_24,Y                                   ;80E6A7|7E0024
-                STA.W zp_24,X                                   ;80E6AA|7E0024
-                LDA.W zp_26,Y                                   ;80E6AD|7E0026
-                STA.W zp_26,X                                   ;80E6B0|7E0026
-                LDA.W vramByteToggle,Y                          ;80E6B3|7E0028
-                STA.W vramByteToggle,X                          ;80E6B6|7E0028
-                LDA.W zp_2A,Y                                   ;80E6B9|7E002A
-                STA.W zp_2A,X                                   ;80E6BC|7E002A
-                LDA.W zp_2C,Y                                   ;80E6BF|7E002C
-                STA.W zp_2C,X                                   ;80E6C2|7E002C
-                LDA.W zp_2E,Y                                   ;80E6C5|7E002E
-                STA.W zp_2E,X                                   ;80E6C8|7E002E
-                LDA.W zp_30,Y                                   ;80E6CB|7E0030
-                STA.W zp_30,X                                   ;80E6CE|7E0030
-                LDA.W tmp32,Y                                   ;80E6D1|7E0032
-                STA.W tmp32,X                                   ;80E6D4|7E0032
-                LDA.W tmp34,Y                                   ;80E6D7|7E0034
-                STA.W tmp34,X                                   ;80E6DA|7E0034
-                LDA.W tmp36,Y                                   ;80E6DD|7E0036
-                STA.W tmp36,X                                   ;80E6E0|7E0036
-                LDA.W tmp38,Y                                   ;80E6E3|7E0038
-                STA.W tmp38,X                                   ;80E6E6|7E0038
-                LDA.W tmp3A,Y                                   ;80E6E9|7E003A
-                STA.W tmp3A,X                                   ;80E6EC|7E003A
-                LDA.W zp_3C,Y                                   ;80E6EF|7E003C
-                STA.W zp_3C,X                                   ;80E6F2|7E003C
-                LDA.W refillSaveX,Y                             ;80E6F5|7E003E
-                STA.W refillSaveX,X                             ;80E6F8|7E003E
-                LDA.W refillSaveY,Y                             ;80E6FB|7E0040
-                STA.W refillSaveY,X                             ;80E6FE|7E0040
-                LDA.W curObjIdx,Y                               ;80E701|7E0042
-                STA.W curObjIdx,X                               ;80E704|7E0042
-                LDA.W playerCamX,Y                              ;80E707|7E0044
-                STA.W playerCamX,X                              ;80E70A|7E0044
-                LDA.W playerCamY,Y                              ;80E70D|7E0046
-                STA.W playerCamY,X                              ;80E710|7E0046
-                LDA.W zp_48,Y                                   ;80E713|7E0048
-                STA.W zp_48,X                                   ;80E716|7E0048
-                LDA.W zp_4A,Y                                   ;80E719|7E004A
-                STA.W zp_4A,X                                   ;80E71C|7E004A
-                LDA.W zp_4C,Y                                   ;80E71F|7E004C
-                STA.W zp_4C,X                                   ;80E722|7E004C
-                LDA.W zp_4E,Y                                   ;80E725|7E004E
-                STA.W zp_4E,X                                   ;80E728|7E004E
-                LDA.W levelTileMapPtr,Y                         ;80E72B|7E0050
-                STA.W levelTileMapPtr,X                         ;80E72E|7E0050
-                LDA.W zp_52,Y                                   ;80E731|7E0052
-                STA.W zp_52,X                                   ;80E734|7E0052
-                LDA.W tileVisualPtr,Y                           ;80E737|7E0054
-                STA.W tileVisualPtr,X                           ;80E73A|7E0054
-                LDA.W zp_56,Y                                   ;80E73D|7E0056
-                STA.W zp_56,X                                   ;80E740|7E0056
-                LDA.W levelBg2TileMapPtr,Y                      ;80E743|7E0058
-                STA.W levelBg2TileMapPtr,X                      ;80E746|7E0058
-                LDA.W zp_5A,Y                                   ;80E749|7E005A
-                STA.W zp_5A,X                                   ;80E74C|7E005A
-                LDA.W Bg2tileVisualPtr,Y                        ;80E74F|7E005C
-                STA.W Bg2tileVisualPtr,X                        ;80E752|7E005C
-                LDA.W zp_5E,Y                                   ;80E755|7E005E
-                STA.W zp_5E,X                                   ;80E758|7E005E
-                LDA.W zp_60,Y                                   ;80E75B|7E0060
-                STA.W zp_60,X                                   ;80E75E|7E0060
-                LDA.W zp_62,Y                                   ;80E761|7E0062
-                STA.W zp_62,X                                   ;80E764|7E0062
-                LDA.W zp_64,Y                                   ;80E767|7E0064
-                STA.W zp_64,X                                   ;80E76A|7E0064
-                LDA.W zp_66,Y                                   ;80E76D|7E0066
-                STA.W zp_66,X                                   ;80E770|7E0066
-                LDA.W zp_68,Y                                   ;80E773|7E0068
-                STA.W zp_68,X                                   ;80E776|7E0068
-                LDA.W zp_6A,Y                                   ;80E779|7E006A
-                STA.W zp_6A,X                                   ;80E77C|7E006A
-                LDA.W zp_6C,Y                                   ;80E77F|7E006C
-                STA.W zp_6C,X                                   ;80E782|7E006C
-                LDA.W zp_6E,Y                                   ;80E785|7E006E
-                STA.W zp_6E,X                                   ;80E788|7E006E
-                LDA.W scriptPC,Y                                ;80E78B|7E0070
-                STA.W scriptPC,X                                ;80E78E|7E0070
-                LDA.W scriptPCBank,Y                            ;80E791|7E0072
-                STA.W scriptPCBank,X                            ;80E794|7E0072
-                LDA.W animPC,Y                                  ;80E797|7E0074
-                STA.W animPC,X                                  ;80E79A|7E0074
-                LDA.W animPCBank,Y                              ;80E79D|7E0076
-                STA.W animPCBank,X                              ;80E7A0|7E0076
-                LDA.W animWait,Y                                ;80E7A3|7E0078
-                STA.W animWait,X                                ;80E7A6|7E0078
-                LDA.W animRet,Y                                 ;80E7A9|7E007A
-                STA.W animRet,X                                 ;80E7AC|7E007A
-                LDA.W animOamFirst,Y                            ;80E7AF|7E007C
-                STA.W animOamFirst,X                            ;80E7B2|7E007C
-                LDA.W animOamFirstX4,Y                          ;80E7B5|7E007E
-                STA.W animOamFirstX4,X                          ;80E7B8|7E007E
+
+                LDA.W $0000,Y                                   ;80E63B|7E0000
+                STA.W $0000,X                                   ;80E63E|7E0000
+                LDA.W $0002,Y                                   ;80E641|7E0002
+                STA.W $0002,X                                   ;80E644|7E0002
+                LDA.W $0004,Y                                   ;80E647|7E0004
+                STA.W $0004,X                                   ;80E64A|7E0004
+                LDA.W $0006,Y                                   ;80E64D|7E0006
+                STA.W $0006,X                                   ;80E650|7E0006
+                LDA.W $0008,Y                                   ;80E653|7E0008
+                STA.W $0008,X                                   ;80E656|7E0008
+                LDA.W $000A,Y                                   ;80E659|7E000A
+                STA.W $000A,X                                   ;80E65C|7E000A
+                LDA.W $000C,Y                                   ;80E65F|7E000C
+                STA.W $000C,X                                   ;80E662|7E000C
+                LDA.W $000E,Y                                   ;80E665|7E000E
+                STA.W $000E,X                                   ;80E668|7E000E
+                LDA.W $0010,Y                                   ;80E66B|7E0010
+                STA.W $0010,X                                   ;80E66E|7E0010
+                LDA.W $0012,Y                                   ;80E671|7E0012
+                STA.W $0012,X                                   ;80E674|7E0012
+                LDA.W $0014,Y                                   ;80E677|7E0014
+                STA.W $0014,X                                   ;80E67A|7E0014
+                LDA.W $0016,Y                                   ;80E67D|7E0016
+                STA.W $0016,X                                   ;80E680|7E0016
+                LDA.W $0018,Y                                   ;80E683|7E0018
+                STA.W $0018,X                                   ;80E686|7E0018
+                LDA.W $001A,Y                                   ;80E689|7E001A
+                STA.W $001A,X                                   ;80E68C|7E001A
+                LDA.W $001C,Y                                   ;80E68F|7E001C
+                STA.W $001C,X                                   ;80E692|7E001C
+                LDA.W $001E,Y                                   ;80E695|7E001E
+                STA.W $001E,X                                   ;80E698|7E001E
+                LDA.W $0020,Y                                   ;80E69B|7E0020
+                STA.W $0020,X                                   ;80E69E|7E0020
+                LDA.W $0022,Y                                   ;80E6A1|7E0022
+                STA.W $0022,X                                   ;80E6A4|7E0022
+                LDA.W $0024,Y                                   ;80E6A7|7E0024
+                STA.W $0024,X                                   ;80E6AA|7E0024
+                LDA.W $0026,Y                                   ;80E6AD|7E0026
+                STA.W $0026,X                                   ;80E6B0|7E0026
+                LDA.W $0028,Y                                   ;80E6B3|7E0028
+                STA.W $0028,X                                   ;80E6B6|7E0028
+                LDA.W $002A,Y                                   ;80E6B9|7E002A
+                STA.W $002A,X                                   ;80E6BC|7E002A
+                LDA.W $002C,Y                                   ;80E6BF|7E002C
+                STA.W $002C,X                                   ;80E6C2|7E002C
+                LDA.W $002E,Y                                   ;80E6C5|7E002E
+                STA.W $002E,X                                   ;80E6C8|7E002E
+                LDA.W $0030,Y                                   ;80E6CB|7E0030
+                STA.W $0030,X                                   ;80E6CE|7E0030
+                LDA.W $0032,Y                                   ;80E6D1|7E0032
+                STA.W $0032,X                                   ;80E6D4|7E0032
+                LDA.W $0034,Y                                   ;80E6D7|7E0034
+                STA.W $0034,X                                   ;80E6DA|7E0034
+                LDA.W $0036,Y                                   ;80E6DD|7E0036
+                STA.W $0036,X                                   ;80E6E0|7E0036
+                LDA.W $0038,Y                                   ;80E6E3|7E0038
+                STA.W $0038,X                                   ;80E6E6|7E0038
+                LDA.W $003A,Y                                   ;80E6E9|7E003A
+                STA.W $003A,X                                   ;80E6EC|7E003A
+                LDA.W $003C,Y                                   ;80E6EF|7E003C
+                STA.W $003C,X                                   ;80E6F2|7E003C
+                LDA.W $003E,Y                                   ;80E6F5|7E003E
+                STA.W $003E,X                                   ;80E6F8|7E003E
+                LDA.W $0040,Y                                   ;80E6FB|7E0040
+                STA.W $0040,X                                   ;80E6FE|7E0040
+                LDA.W $0042,Y                                   ;80E701|7E0042
+                STA.W $0042,X                                   ;80E704|7E0042
+                LDA.W $0044,Y                                   ;80E707|7E0044
+                STA.W $0044,X                                   ;80E70A|7E0044
+                LDA.W $0046,Y                                   ;80E70D|7E0046
+                STA.W $0046,X                                   ;80E710|7E0046
+                LDA.W $0048,Y                                   ;80E713|7E0048
+                STA.W $0048,X                                   ;80E716|7E0048
+                LDA.W $004A,Y                                   ;80E719|7E004A
+                STA.W $004A,X                                   ;80E71C|7E004A
+                LDA.W $004C,Y                                   ;80E71F|7E004C
+                STA.W $004C,X                                   ;80E722|7E004C
+                LDA.W $004E,Y                                   ;80E725|7E004E
+                STA.W $004E,X                                   ;80E728|7E004E
+                LDA.W $0050,Y                                   ;80E72B|7E0050
+                STA.W $0050,X                                   ;80E72E|7E0050
+                LDA.W $0052,Y                                   ;80E731|7E0052
+                STA.W $0052,X                                   ;80E734|7E0052
+                LDA.W $0054,Y                                   ;80E737|7E0054
+                STA.W $0054,X                                   ;80E73A|7E0054
+                LDA.W $0056,Y                                   ;80E73D|7E0056
+                STA.W $0056,X                                   ;80E740|7E0056
+                LDA.W $0058,Y                                   ;80E743|7E0058
+                STA.W $0058,X                                   ;80E746|7E0058
+                LDA.W $005A,Y                                   ;80E749|7E005A
+                STA.W $005A,X                                   ;80E74C|7E005A
+                LDA.W $0060,Y                                   ;80E74F|7E005C
+                STA.W $0060,X                                   ;80E752|7E005C
+                LDA.W $005E,Y                                   ;80E755|7E005E
+                STA.W $005E,X                                   ;80E758|7E005E
+                LDA.W $0060,Y                                   ;80E75B|7E0060
+                STA.W $0060,X                                   ;80E75E|7E0060
+                LDA.W $0062,Y                                   ;80E761|7E0062
+                STA.W $0062,X                                   ;80E764|7E0062
+                LDA.W $0064,Y                                   ;80E767|7E0064
+                STA.W $0064,X                                   ;80E76A|7E0064
+                LDA.W $0066,Y                                   ;80E76D|7E0066
+                STA.W $0066,X                                   ;80E770|7E0066
+                LDA.W $0068,Y                                   ;80E773|7E0068
+                STA.W $0068,X                                   ;80E776|7E0068
+                LDA.W $006A,Y                                   ;80E779|7E006A
+                STA.W $006A,X                                   ;80E77C|7E006A
+                LDA.W $006C,Y                                   ;80E77F|7E006C
+                STA.W $006C,X                                   ;80E782|7E006C
+                LDA.W $006E,Y                                   ;80E785|7E006E
+                STA.W $006E,X                                   ;80E788|7E006E
+                LDA.W $0070,Y                                   ;80E78B|7E0070
+                STA.W $0070,X                                   ;80E78E|7E0070
+                LDA.W $0072,Y                                   ;80E791|7E0072
+                STA.W $0072,X                                   ;80E794|7E0072
+                LDA.W $0074,Y                                   ;80E797|7E0074
+                STA.W $0074,X                                   ;80E79A|7E0074
+                LDA.W $0076,Y                                   ;80E79D|7E0076
+                STA.W $0076,X                                   ;80E7A0|7E0076
+                LDA.W $0078,Y                                   ;80E7A3|7E0078
+                STA.W $0078,X                                   ;80E7A6|7E0078
+                LDA.W $007A,Y                                   ;80E7A9|7E007A
+                STA.W $007A,X                                   ;80E7AC|7E007A
+                LDA.W $007C,Y                                   ;80E7AF|7E007C
+                STA.W $007C,X                                   ;80E7B2|7E007C
+                LDA.W $007E,Y                                   ;80E7B5|7E007E
+                STA.W $007E,X                                   ;80E7B8|7E007E
+
                 LDA.B zp_2E                                     ;80E7BB|00002E
                 CLC                                             ;80E7BD|
                 ADC.W #$0200                                    ;80E7BE|
@@ -23587,7 +23540,7 @@ data_X_to_Inverse_Mask_16:
                 dw $FEFF,$FDFF,$FBFF,$F7FF                      ;80F427|
                 dw $EFFF,$DFFF,$BFFF,$7FFF                      ;80F42F|
 
-data_80F437:
+always8080tbl:
                 dw $8080,$8080,$8080,$8080                      ;80F437|
                 dw $8080,$8080,$8080,$8080                      ;80F43F|
                 dw $8080,$8080,$8080,$8080                      ;80F447|
@@ -23642,7 +23595,7 @@ terrainCheckTable:
                 db $FF,$01,$05,$06,$FF,$01,$02,$05              ;80F5BF|
                 db $06,$0A,$20,$FF                              ;80F5C7|
 
-data_80F5CB:
+initialLevelDataGfxIdxTbl:
                 dw $006F,$0071,$0073,$0075                      ;80F5CB|
                 dw $001A,$001C,$001E,$0020                      ;80F5D3|
                 dw $0022,$0024,$0026,$002F                      ;80F5DB|

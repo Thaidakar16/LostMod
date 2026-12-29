@@ -1,0 +1,2 @@
+I again don't have much to show this week. Again, I haven't been able to test things, so I can't confirm that anything works. Therefore, I will also not provide a video.
+I worked on how the new mini-HUDs work. I probably finished the update loop, but still have a little work to do on the Initialization.

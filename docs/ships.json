@@ -222,5 +222,12 @@
         "caption": "Disassembled apple script"
       }
     ]
+  },
+  {
+    "id": "week10-1",
+    "week": "Week 10",
+    "version": 1,
+    "notes": "Hud update cycle",
+    "details": "details/week10-1.txt"
   }
 ]

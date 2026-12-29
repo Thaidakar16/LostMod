@@ -12367,7 +12367,7 @@ DecompressToVram:
                 STZ.B decompLzFlags                             ;80BD8A|000024
 
 
-     .mainloop:
+     .mainLoop:
                 LSR.B decompLzFlags                             ;80BD8C|000024
                 LDA.B decompLzFlags                             ;80BD8E|000024
                 BIT.W #$0100                                    ;80BD90|
@@ -12412,11 +12412,11 @@ DecompressToVram:
 
              +: INC.B decompWindowDestAddr                      ;80BDD6|00001C
                 DEX                                             ;80BDD8|
-                BNE .mainloop                                   ;80BDD9|80BD8C
+                BNE .mainLoop                                   ;80BDD9|80BD8C
                 LDX.W #$1000                                    ;80BDDB|
                 LDA.B $03,S                                     ;80BDDE|000003
                 STA.B decompWindowDestAddr                      ;80BDE0|00001C
-                BRA .mainloop                                   ;80BDE2|80BD8C
+                BRA .mainLoop                                   ;80BDE2|80BD8C
 
 
         .lzRun: LDA.B [decompSrcAddr]                           ;80BDE4|000010
@@ -12584,7 +12584,7 @@ DecompressToWram:
                 LDX.W #$1000                                    ;80BECB|
                 STZ.B decompLzFlags                             ;80BECE|000024
 
-     .mainloop:
+     .mainLoop:
                 LSR.B decompLzFlags                             ;80BED0|000024
                 LDA.B decompLzFlags                             ;80BED2|000024
                 BIT.W #$0100                                    ;80BED4|
@@ -12650,11 +12650,11 @@ DecompressToWram:
 
              +: INC.B decompWindowDestAddr                      ;80BF2A|00001C
                 DEX                                             ;80BF2C|
-                BNE .mainloop                                   ;80BF2D|80BED0
+                BNE .mainLoop                                   ;80BF2D|80BED0
                 LDX.W #$1000                                    ;80BF2F|
                 LDA.B $03,S                                     ;80BF32|000003
                 STA.B decompWindowDestAddr                      ;80BF34|00001C
-                BRA .mainloop                                   ;80BF36|80BED0
+                BRA .mainLoop                                   ;80BF36|80BED0
 
 
         .lzRun:
@@ -26007,7 +26007,7 @@ BitReverseTable:
                 endwhile
 
 InitHudVarsMod:
-                LDA.W $#FFFF
+                LDA.W #$FFFF
 
                 STA.W hudShownVikingP1
                 STA.W hudShownVikingP2
